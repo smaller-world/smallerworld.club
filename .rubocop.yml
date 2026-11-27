@@ -25,6 +25,8 @@ Layout/BlockEndNewline:
   Enabled: true
 Layout/EndAlignment:
   Enabled: true
+Layout/EmptyLines:
+  Enabled: true
 Layout/ExtraSpacing:
   Enabled: true
 Layout/FirstArrayElementIndentation:
@@ -55,6 +57,9 @@ Layout/MultilineMethodCallBraceLayout:
   Enabled: true
   EnforcedStyle: symmetrical
 Layout/MultilineMethodCallIndentation:
+  Enabled: true
+  EnforcedStyle: indented
+Layout/MultilineOperationIndentation:
   Enabled: true
   EnforcedStyle: indented
 Layout/SpaceInsideArrayLiteralBrackets:
@@ -92,6 +97,8 @@ Style/MethodCallWithArgsParentheses:
     - puts
     - throw
 Style/MethodCallWithoutArgsParentheses:
+  Enabled: true
+Style/MultilineTernaryOperator:
   Enabled: true
 Style/RedundantParentheses:
   Enabled: true
