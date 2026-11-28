@@ -39,6 +39,10 @@ Layout/FirstHashElementIndentation:
   EnforcedStyle: consistent
 Layout/FirstMethodArgumentLineBreak:
   Enabled: true
+Layout/FirstMethodParameterLineBreak:
+  Enabled: true
+Layout/FirstParameterIndentation:
+  Enabled: true
 Layout/HashAlignment:
   Enabled: true
   EnforcedLastArgumentHashStyle: always_inspect
@@ -59,9 +63,15 @@ Layout/MultilineMethodCallBraceLayout:
 Layout/MultilineMethodCallIndentation:
   Enabled: true
   EnforcedStyle: indented
+Layout/MultilineMethodDefinitionBraceLayout:
+  Enabled: true
+Layout/MultilineMethodParameterLineBreaks:
+  Enabled: true
 Layout/MultilineOperationIndentation:
   Enabled: true
   EnforcedStyle: indented
+Layout/ParameterAlignment:
+  Enabled: true
 Layout/SpaceInsideArrayLiteralBrackets:
   EnforcedStyle: space
 
