@@ -271,8 +271,7 @@ class Views::Worlds::Show < Views::Base
           [ :new, primary_world, :invitation, recipient_id: @owner.id ],
           class: "underline underline-offset-4",
           data: {
-            controller: "redirect-back-to-self",
-            action: "redirect-back-to-self#visit",
+            controller: "return-to-self",
           },
         ) do
           raw(description_html) # rubocop:disable Rails/OutputSafety
@@ -311,8 +310,7 @@ class Views::Worlds::Show < Views::Base
                     variant: :outline,
                     size: :sm,
                     data: {
-                      controller: "redirect-back-to-self",
-                      action: "redirect-back-to-self#visit",
+                      controller: "return-to-self",
                     },
                   ) do |item|
                     item.media(variant: :image, class: "size-14 rounded-world-icon") do

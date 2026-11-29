@@ -31,6 +31,8 @@ class WorldKeyType < ApplicationRecord
   # == Associations ==
 
   belongs_to :world
+  has_many :world_posts, through: :world, source: :posts
+
   has_many :keys, class_name: "WorldKey", foreign_key: :type_id, inverse_of: :type # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :invitations,
     class_name: "WorldInvitation",
@@ -109,8 +111,8 @@ class WorldKeyType < ApplicationRecord
 
   sig { void }
   def remove_from_posts
-    Post.where(world_id:)
-      .where("? = ANY(visible_to_key_type_ids)", id)
-      .update_all([ "visible_to_key_type_ids = array_remove(visible_to_key_type_ids, ?::uuid)", id ]) # rubocop:disable Rails/SkipsModelValidations
+    world_posts
+      .where("? = ANY(posts.visible_to_key_type_ids)", id)
+      .update_all([ "visible_to_key_type_ids = array_remove(posts.visible_to_key_type_ids, ?::uuid)", id ]) # rubocop:disable Rails/SkipsModelValidations
   end
 end

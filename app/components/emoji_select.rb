@@ -31,8 +31,8 @@ class Components::EmojiSelect < Components::Input
             placeholder: " ",
             **mix(
               {
+                class: "emoji-select-input",
                 data: {
-                  slot: "emoji-select-input",
                   emoji_select_target: "input",
                   controller: "tooltip",
                   tooltip_trigger_value: "mouseenter",
@@ -52,7 +52,7 @@ class Components::EmojiSelect < Components::Input
               input_attributes,
             ),
           )
-          div(data: { slot: "emoji-select-placeholder" }) do
+          div(class: "emoji-select-placeholder") do
             Icon("huge/smile")
           end
         end

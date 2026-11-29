@@ -4,11 +4,11 @@
 class Views::WorldInvitations::New < Views::Base
   # == Initialization ==
 
-  sig { params(invitation: WorldInvitation, previous_url: T.nilable(String)).void }
-  def initialize(invitation:, previous_url:)
+  sig { params(invitation: WorldInvitation, return_url: T.nilable(String)).void }
+  def initialize(invitation:, return_url:)
     super()
     @invitation = invitation
-    @previous_url = previous_url
+    @return_url = return_url
     @world = T.let(invitation.world!, World)
     @recipient = T.let(invitation.recipient!, User)
   end
@@ -21,32 +21,17 @@ class Views::WorldInvitations::New < Views::Base
       page_title: "invite #{@recipient.name} to your world",
     ) do |app_layout|
       app_layout.with_navigation(class: "max-w-md") do
-        button_link_to(
-          @previous_url || [ @world, :keys ],
-          variant: :secondary,
-          icon: "huge/link-backward",
-        ) do
-          @previous_url ? "back" : "back to your friends"
+        if @return_url
+          button_link_to("back", @return_url, variant: :secondary, icon: "huge/link-backward")
+        else
+          button_back_to("your friends", [ @world, :keys ], variant: :secondary)
         end
       end
 
       app_layout.page_container(class: "max-w-md") do
-        div(class: "relative self-center") do
-          image_tag(
-            @world.page_icon_variant,
-            class: "world-icon",
-            data: {
-              world_icon_size: "sm",
-            },
-          )
-          div(class: "absolute inset-0 flex items-center justify-center") do
-            Icon("huge/key-02", class: "size-10 text-white")
-          end
-        end
-
         Components::WorldInvitationForm(
           invitation: @invitation,
-          previous_url: @previous_url,
+          return_url: @return_url,
         )
       end
     end

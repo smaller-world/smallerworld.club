@@ -962,6 +962,51 @@ class WorldKey
     sig { void }
     def muted_post_type_ids_will_change!; end
 
+    sig { returns(T::Boolean) }
+    def preserve_historical_access; end
+
+    sig { params(value: T::Boolean).returns(T::Boolean) }
+    def preserve_historical_access=(value); end
+
+    sig { returns(T::Boolean) }
+    def preserve_historical_access?; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def preserve_historical_access_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def preserve_historical_access_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def preserve_historical_access_came_from_user?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def preserve_historical_access_change; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def preserve_historical_access_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def preserve_historical_access_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def preserve_historical_access_in_database; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def preserve_historical_access_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def preserve_historical_access_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def preserve_historical_access_previously_was; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def preserve_historical_access_was; end
+
+    sig { void }
+    def preserve_historical_access_will_change!; end
+
     sig { returns(::String) }
     def recipient_id; end
 
@@ -1023,6 +1068,9 @@ class WorldKey
     def restore_muted_post_type_ids!; end
 
     sig { void }
+    def restore_preserve_historical_access!; end
+
+    sig { void }
     def restore_recipient_id!; end
 
     sig { void }
@@ -1066,6 +1114,12 @@ class WorldKey
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_muted_post_type_ids?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def saved_change_to_preserve_historical_access; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_preserve_historical_access?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::String, ::String])) }
     def saved_change_to_recipient_id; end
@@ -1201,6 +1255,9 @@ class WorldKey
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_muted_post_type_ids?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_preserve_historical_access?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_recipient_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end

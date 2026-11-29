@@ -45,12 +45,22 @@ class Views::WorldInvitations::Edit < Views::Base
             end
             item_content.description(class: "text-xs") do
               plain("you invited #{@recipient.name} to your world on ")
-              local_time(@world.created_at)
+              local_time(@world.created_at, class: "lowercase")
             end
           end
         end
 
-        Components::WorldInvitationForm(invitation: @invitation)
+        div(class: "flex flex-col gap-0.5") do
+          Components::WorldInvitationForm(invitation: @invitation)
+          Components::ConfirmDeleteButton(
+            url: @invitation,
+            variant: :link,
+            confirm_label: "really cancel",
+            class: "self-center text-muted-foreground",
+          ) do
+            "cancel invitation"
+          end
+        end
       end
     end
   end

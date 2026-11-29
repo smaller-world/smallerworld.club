@@ -8,7 +8,6 @@ class Views::WorldKeys::Edit < Views::Base
   def initialize(world_key:)
     super()
     @world_key = world_key
-    @key_type = T.let(@world_key.type!, WorldKeyType)
     @world = T.let(@world_key.world!, World)
     @recipient = T.let(@world_key.recipient!, User)
   end

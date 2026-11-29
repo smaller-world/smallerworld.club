@@ -159,7 +159,7 @@ class Components::Form < Superform::Rails::Form
     params(
       key: Symbol,
       attributes: T.untyped,
-      content: T.proc.params(field_label: Components::FieldLabel).returns(T.anything),
+      content: T.nilable(T.proc.params(field_label: Components::FieldLabel).returns(T.anything)),
     ).void
   end
   def label_for(key, **attributes, &content)

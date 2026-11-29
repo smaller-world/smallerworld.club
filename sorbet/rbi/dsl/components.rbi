@@ -493,8 +493,8 @@ module Components
   def WorldForm(world:, **attributes); end
 
   # source://app/components/world_invitation_form.rb:4
-  sig { params(invitation: ::WorldInvitation, previous_url: T.nilable(::String), attributes: T.untyped).void }
-  def WorldInvitationForm(invitation:, previous_url: T.unsafe(nil), **attributes); end
+  sig { params(invitation: ::WorldInvitation, return_url: T.nilable(::String), attributes: T.untyped).void }
+  def WorldInvitationForm(invitation:, return_url: T.unsafe(nil), **attributes); end
 
   # source://app/components/world_key_form.rb:4
   sig { params(world_key: ::WorldKey, attributes: T.untyped).void }
@@ -1026,8 +1026,8 @@ module Components
     def WorldForm(world:, **attributes); end
 
     # source://app/components/world_invitation_form.rb:4
-    sig { params(invitation: ::WorldInvitation, previous_url: T.nilable(::String), attributes: T.untyped).void }
-    def WorldInvitationForm(invitation:, previous_url: T.unsafe(nil), **attributes); end
+    sig { params(invitation: ::WorldInvitation, return_url: T.nilable(::String), attributes: T.untyped).void }
+    def WorldInvitationForm(invitation:, return_url: T.unsafe(nil), **attributes); end
 
     # source://app/components/world_key_form.rb:4
     sig { params(world_key: ::WorldKey, attributes: T.untyped).void }

@@ -56,7 +56,7 @@ class Components::PostCard < Components::Base
       )) do |card|
         card.header do
           card.description do
-            div(class: "flex-1 flex items-start gap-x-2 gap-y-1 flex-wrap") do
+            div(class: "flex-1 flex items-center gap-x-2 gap-y-1 flex-wrap") do
               Components::Badge(variant: :outline, class: "text-muted-foreground") do |badge|
                 if (emoji = @post.emoji)
                   div(
@@ -121,19 +121,20 @@ class Components::PostCard < Components::Base
           div(
             class: "post-card-body",
             data: {
-              slot: "post-card-body",
               controller: "expand",
               collapsed: ("false" unless @auto_collapse),
               user_expanded: (true unless @auto_collapse),
             },
           ) do
-            div(data: {
-              expand_target: "content",
-              slot: "expand-content",
-            }) do
+            div(
+              class: "post-card-expand-content",
+              data: {
+                expand_target: "content",
+              },
+            ) do
               @post.body.to_s
             end
-            div(data: { slot: "expand-control" }) do
+            div(class: "post-card-expand-control") do
               Components::Button(
                 variant: :ghost,
                 size: :sm,
@@ -195,8 +196,8 @@ class Components::PostCard < Components::Base
         type: :submit,
         variant: :ghost,
         size: :icon_xs,
+        class: "post-card-favorite-button",
         data: {
-          slot: "post-card-favorite-button",
           favorited: ("" if @post.favorited?),
         },
       ) do

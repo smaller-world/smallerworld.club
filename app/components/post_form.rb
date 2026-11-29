@@ -209,7 +209,7 @@ class Components::PostForm < Components::Base
 
       div(class: "flex flex-col items-stretch gap-3") do
         Components::Card(size: :sm) do |card|
-          card.content do
+          card.content(class: "flex flex-col gap-4") do
             Components::FieldSet(class: "flex-row") do |field_set|
               field_set.legend(variant: :label) do
                 "visible to:"
@@ -241,6 +241,24 @@ class Components::PostForm < Components::Base
                         action: ("post-draft#save" if can_save_draft?),
                       },
                     )
+                  end
+                end
+              end
+            end
+
+            [
+              [ "additionally visible to:", @post.visible_to_users ],
+              [ "hidden from:", @post.hidden_from_users ],
+            ].each do |label, users|
+              if (users = users.select(:name).load.presence)
+                Components::FieldSet(class: "flex-row gap-3") do |field_set|
+                  field_set.legend(variant: :label) { label }
+                  div(class: "flex min-w-0 flex-1 flex-wrap items-start justify-end gap-2") do
+                    users.each do |user|
+                      Components::Badge(variant: :secondary) do
+                        user.name
+                      end
+                    end
                   end
                 end
               end
