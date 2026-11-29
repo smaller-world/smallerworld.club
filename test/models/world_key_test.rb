@@ -73,6 +73,24 @@ class WorldKeyTest < ActiveSupport::TestCase
     assert_includes key.errors[:type], "must exist"
   end
 
+  test "preserves access only to posts the friend would lose when changing key types" do
+    key = create_member_key(world: @world, recipient: @recipient)
+    new_type = @world.key_types.find_by!(name: "chosen family")
+    old_type_post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id ])
+    shared_post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id, new_type.id ])
+    excluded_post = create_post(
+      world: @world,
+      visible_to_key_type_ids: [ key.type_id ],
+      hidden_from_user_ids: [ @recipient.id ],
+    )
+
+    key.update!(type: new_type, preserve_historical_access: true)
+
+    assert_equal [ @recipient.id ], old_type_post.reload.visible_to_user_ids
+    assert_empty shared_post.reload.visible_to_user_ids
+    assert_empty excluded_post.reload.visible_to_user_ids
+  end
+
   test "orders keys by their latest visible post" do
     older_key = @world.keys.create!(recipient: @recipient, type: @world.key_types.first!)
     create_post(world: @world, visible_to_key_type_ids: [ older_key.type_id ])

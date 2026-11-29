@@ -33,6 +33,7 @@ class WorldKeysController < ApplicationController
       format.html do
         world_key = find_world_key
         authorize!(world_key)
+        world_key.preserve_historical_access = true
         render Views::WorldKeys::Edit.new(world_key:)
       end
     end
@@ -44,8 +45,9 @@ class WorldKeysController < ApplicationController
       format.html do
         world_key = find_world_key
         authorize!(world_key)
-        world_key_params = params.expect(world_key: :type_id)
-        if world_key.update(world_key_params)
+        world_key_params = params.expect(world_key: [ :type_id, :preserve_historical_access ])
+        updated = world_key.with_lock { world_key.update(world_key_params) }
+        if updated
           refresh_or_redirect_to([ world_key.world, :keys ], status: :see_other)
         else
           render Views::WorldKeys::Edit.new(world_key:), status: :unprocessable_content

@@ -168,28 +168,13 @@ class Views::WorldKeys::Index < Views::Base
           .partition { |user| pending_invitation_for(recipient: user).nil? }
           .flatten.each do |user|
           if (invitation = pending_invitation_for(recipient: user))
-            Components::DropdownMenu() do |menu|
-              menu.with_trigger_button(
-                variant: :ghost,
-                anchor: :bottom,
-                class: "font-normal border-border",
-              ) do |button|
-                button.inline_start_icon("huge/tick-01")
-                span { user.name }
-              end
-              menu.with_content do |menu_content|
-                menu_content.link_item_to([ :edit, invitation ]) do
-                  Icon("huge/pencil-edit-01")
-                  span { "edit invitation" }
-                end
-                Components::Form(invitation, method: :delete) do
-                  menu_content.button_item(type: :submit, variant: :destructive) do
-                    Icon("huge/delete-01")
-                    span { "cancel invitation" }
-                  end
-                end
-              end
-            end
+            button_link_to(
+              user.name,
+              [ :edit, invitation ],
+              variant: :ghost,
+              icon: "huge/tick-01",
+              class: "font-normal border-border",
+            )
           else
             button_link_to(
               user.name,
