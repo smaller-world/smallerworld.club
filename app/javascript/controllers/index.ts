@@ -40,6 +40,7 @@ import ExpandController from "./expand_controller";
 import FieldErrorController from "./field_error_controller";
 import FlashTextController from "./flash_text_controller";
 import ForwardClickController from "./forward_click_controller";
+import ForwardEventController from "./forward_event_controller";
 import FrameReloadController from "./frame_reload_controller";
 import FrameResetController from "./frame_reset_controller";
 import ImageStackController from "./image_stack_controller";
@@ -49,6 +50,7 @@ import LexxyEditorController from "./lexxy_editor_controller";
 import LightboxController from "./lightbox_controller";
 import MediaStatusController from "./media_status_controller";
 import MessagingPlatformDropdownController from "./messaging_platform_dropdown_controller";
+import MirrorSelectedRadioGroupItemController from "./mirror_selected_radio_group_item_controller";
 import NotificationBadgeCountBridgeController from "./notification_badge_count_bridge_controller";
 import NotificationPermissionBridgeController from "./notification_permission_bridge_controller";
 import NotificationTokenBridgeController from "./notification_token_bridge_controller";
@@ -60,6 +62,7 @@ import PostDraftController from "./post_draft_controller";
 import PostDraftInfoController from "./post_draft_info_controller";
 import PostFormTypeController from "./post_form_type_controller";
 import PostTimestampController from "./post_timestamp_controller";
+import RadioGroupDirtyController from "./radio_group_dirty_controller";
 import RadioGroupItemController from "./radio_group_item_controller";
 import RadioToggleController from "./radio_toggle_controller";
 import ReportFormController from "./report_form_controller";
@@ -114,8 +117,14 @@ application.register("expand", ExpandController);
 application.register("event", EventController);
 application.register("lightbox", LightboxController);
 application.register("forward-click", ForwardClickController);
+application.register("forward-event", ForwardEventController);
 application.register("checkable-proxy", CheckableProxyController);
+application.register("radio-group-dirty", RadioGroupDirtyController);
 application.register("radio-group-item", RadioGroupItemController);
+application.register(
+  "mirror-selected-radio-group-item",
+  MirrorSelectedRadioGroupItemController,
+);
 application.register("radio-toggle", RadioToggleController);
 application.register("return-to-self", ReturnToSelfController);
 application.register("async-submission", AsyncSubmissionController);

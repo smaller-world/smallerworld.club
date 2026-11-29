@@ -135,7 +135,10 @@ class Components::WorldKeyGrantForm < Components::Base
 
   sig { params(form: Components::Form[WorldKeyGrant]).returns(T.untyped) }
   def qr_code_frame(form:)
-    turbo_frame_tag("world_key_grant_form_qr_code", data: { slot: "qr-code-frame" }) do
+    turbo_frame_tag(
+      "world_key_grant_form_qr_code",
+      class: "world-key-grant-form-qr-code-frame",
+    ) do
       if @grant.valid? && (key_type_id = @grant.key_type_id)
         url = grant_url(key_type_id:)
 
@@ -153,9 +156,8 @@ class Components::WorldKeyGrantForm < Components::Base
             type: :button,
             variant: :secondary,
             size: :xs,
-            class: "self-center",
+            class: "world-key-grant-form-copy-invite-link-button self-center",
             data: {
-              slot: "copy-invite-link-button",
               controller: "clipboard flash-text",
               clipboard_copy_value: url,
               flash_text_content_value: "invite link copied!",
@@ -168,7 +170,7 @@ class Components::WorldKeyGrantForm < Components::Base
             end
           end
           if (key_type = @grant.key_type)
-            p(data: { slot: "invite-link-warning" }) do
+            p(class: "world-key-grant-form-invite-link-warning") do
               plain("anyone with this link will be able to join your world as ")
               span(class: "text-key-foreground", data: { key_color: key_type.color }) do
                 key_type.name

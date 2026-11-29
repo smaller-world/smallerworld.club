@@ -222,6 +222,16 @@ class Post < ApplicationRecord
     User.where(id: recipient_ids)
   end
 
+  sig { returns(User::PrivateRelation) }
+  def visible_to_users
+    User.where(id: visible_to_user_ids)
+  end
+
+  sig { returns(User::PrivateRelation) }
+  def hidden_from_users
+    User.where(id: hidden_from_user_ids)
+  end
+
   # == Snippets ==
 
   sig { returns(T.nilable(String)) }
@@ -255,6 +265,7 @@ class Post < ApplicationRecord
       images.attachments.to_a
     else
       images.attachments
+        .includes(:blob)
         .index_by(&:id)
         .values_at(*T.unsafe(ordered_images_attachment_ids))
         .compact

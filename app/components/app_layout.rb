@@ -138,7 +138,7 @@ class Components::AppLayout < Components::Base
         end
         main do
           @navigation_block&.call
-          section(data: { slot: "alerts" }) do
+          section(class: "app-alerts") do
             Components::AppFlashes()
             @alert_blocks.each(&:call)
           end
@@ -169,7 +169,7 @@ class Components::AppLayout < Components::Base
     @navigation_block = ->() {
       section(
         hidden: hotwire_native_app?,
-        **mix({ data: { slot: "navigation" } }, attributes),
+        **mix({ class: "app-navigation" }, attributes),
         &content
       )
     }
@@ -182,14 +182,7 @@ class Components::AppLayout < Components::Base
 
   sig { params(element: Symbol, attributes: T.untyped, content: T.nilable(T.proc.void)).void }
   def page_container(element: :section, **attributes, &content)
-    public_send(
-      element,
-      **mix(
-        { data: { slot: "page-container" } },
-        **attributes,
-      ),
-      &content
-    )
+    public_send(element, **mix({ class: "page-container" }, attributes), &content)
   end
 
   private

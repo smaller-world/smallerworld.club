@@ -2,7 +2,8 @@
 
 **Status** — The `codex/key-types-update` branch has key type storage, core
 audience reads, the historical backfill, and legacy grant retirement. Owners can
-manage key types, share a signed key link, change a friend's key type, and
+manage key types, share a signed key link, send or edit a direct invitation, and
+change a friend's key type with the option to keep past access. Owners can also
 select key types in the post composer. The remaining work and production cutover
 are tracked below.
 
@@ -72,13 +73,14 @@ the new rules in [post access](post-access.md).
   [historical access decision](adr/0003-preserve-historical-post-audiences.md).
 - When changing a friend's key type, ask the owner whether the friend should
   keep access to posts shared with their old key type. The option starts
-  checked. If checked, add the friend to `visible_to_user_ids` on every post
-  already published in that world that selects the old key type, including posts
-  also shared with the new type. Skip posts that explicitly exclude the friend
-  in `hidden_from_user_ids`. Apply these updates in the same transaction as the
-  key change. Calculate eligibility before report suppression and add the friend
-  at most once, including on retries. If unchecked, leave the posts' individual
-  audiences as saved.
+  checked. If checked, add the friend to `visible_to_user_ids` on published
+  posts that select the old type and omit the new type. Skip posts that already
+  include the friend individually or explicitly exclude them in
+  `hidden_from_user_ids`. Posts shared with both types keep their saved
+  audience, so removing the new type later can end the friend's access. Apply
+  these updates in the same transaction as the key change. Calculate eligibility
+  before report suppression. If unchecked, leave the posts' individual audiences
+  as saved.
 - Revoking a key or leaving a world leaves individual inclusions and exclusions
   on the post. The next saved edit removes exceptions for anyone without a
   current key. If a friend rejoins before that edit, their saved exceptions take
@@ -104,10 +106,9 @@ the new rules in [post access](post-access.md).
 1. Finish individual audience editing and the walkthrough (checkpoints 5 and 6).
    The composer already handles key type selections. Add the pending-world gate,
    then verify publishing and editing through both walkthrough choices.
-2. Finish key management and its UI in parallel (checkpoint 4). Add key type
-   selection and submission to direct invitation forms and the option to
-   preserve past access when changing a friend's key type. Verify the key type
-   settings flows on the release candidate.
+2. Verify key management on the release candidate (checkpoint 4). Exercise
+   direct invitations, both choices in the key editor, revocation and rejoining,
+   and key type settings.
 3. Finish the remaining audience read and notification work (checkpoint 2).
    Decide whether explicit post-type subscriptions ship with key types or in a
    follow-up.
@@ -123,8 +124,7 @@ issuance, publishing, and audience reads activate together. GitHub deploys from
 `main` after CI passes, so review and rehearse the rollout before merging a
 change that activates the new rules.
 
-Kai owns the remaining UI. The direct invitation form still has a placeholder
-for key type selection. Replace it before cutover.
+Kai owns the remaining UI.
 
 ### 1. Agree on storage and the cutover approach
 
@@ -176,9 +176,8 @@ approved exceptions. Keep the new reads on the feature branch until cutover.
 - Broadcast placeholders already use the authorized card endpoint. Remove the
   placeholder on `403` as well as `401`. Newly eligible friends see the post on
   their next feed load.
-- Update the post-type edit links and direct invitation links that still
-  reference the retired `redirect-back-to-self` controller so they return to the
-  originating page.
+- Update the post-type edit links that still reference the retired
+  `redirect-back-to-self` controller so they return to the originating page.
 - Recheck visibility before rendering or sending a queued post notification. The
   release timing of [post-type subscriptions](#post-type-subscriptions) is open.
 
@@ -274,14 +273,17 @@ with the complete release candidate.
 The share screen lets an owner select a key type and shows a QR code and a
 copyable link. A signed-in friend can redeem the link immediately. A signed-out
 friend can save it with their phone number, then redeem it from Home after
-signing in. Browser tests cover both paths using the test sign-in helper. Direct
-invitation create and update accept `key_type_id`, and the forms still need the
-picker and submit control.
+signing in. Browser tests cover both paths using the test sign-in helper. Owners
+can select a key type when sending or editing a direct invitation. Sending from
+a friend's world returns the owner there, with the friends list as the fallback.
 
 The friends list shows each friend's type, and owners can change it in the key
-editor. Changing the type currently applies the new type's audience immediately
-and keeps any existing individual exceptions. Request tests cover that feed
-change, denial of a friend's attempt to change their own key, and revocation.
+editor. The checked-by-default option previews how many posts the friend would
+otherwise lose and adds individual inclusions for those posts in the key change
+transaction. A model test covers preservation for a post shared only with the
+old type, a post shared with both types, and an explicit exclusion. Request
+tests cover the feed change without preservation, denial of a friend's attempt
+to change their own key, and revocation.
 
 Owners can manage key types from the friends list and add or edit them while
 sharing a key. The key editor also links to each type's edit page. A key type
@@ -290,9 +292,12 @@ needs a name that's unique in its world and a selected color.
 The model blocks deletion for active keys and pending invitations. If a key has
 changed type, removing the old type deletes the accepted invitation and leaves
 the key in place. Tests also cover removal of the old type from post audiences.
-The checked-by-default option to keep past access and its transactional audience
-updates are both pending. Verify both choices, revocation and rejoining, and the
-settings flows on the candidate.
+
+On the release candidate, verify direct invitation create and edit, both key
+editor choices with a nonzero preservation count, revocation and rejoining, and
+key type settings. The browser suite covers signed key links and their
+redemption. It has no dedicated coverage for these owner flows or for rejoining
+after revocation.
 
 ### 5. Implement publishing and audience editing
 

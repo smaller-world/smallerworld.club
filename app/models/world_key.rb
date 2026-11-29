@@ -36,6 +36,10 @@
 class WorldKey < ApplicationRecord
   include Noticeable
 
+  # == Attributes ==
+
+  attribute :preserve_historical_access, :boolean, default: false
+
   # == Associations ==
 
   belongs_to :world, inverse_of: :keys
@@ -92,6 +96,7 @@ class WorldKey < ApplicationRecord
   after_initialize :set_invitation, unless: :invitation_id?
   after_create_commit :create_notification_for_world_owner!
   after_create_commit :broadcast_world_keys_page_refresh
+  after_update :update_visibility_on_posts, if: [ :preserve_historical_access?, :saved_change_to_type_id? ]
 
   # == Scopes ==
 
@@ -181,6 +186,17 @@ class WorldKey < ApplicationRecord
     scope.visible_to(recipient)
   end
 
+  sig do
+    params(new_type_id: String, previous_type_id: T.nilable(String))
+    .returns(Post::PrivateAssociationRelation)
+  end
+  def posts_to_preserve_access_for(new_type_id:, previous_type_id: type_id_in_database)
+    world_posts
+      .where("? = ANY(posts.visible_to_key_type_ids)", previous_type_id)
+      .where("? <> ALL(posts.visible_to_key_type_ids)", new_type_id)
+      .where("? <> ALL(posts.hidden_from_user_ids) AND ? <> ALL(posts.visible_to_user_ids)", recipient_id, recipient_id)
+  end
+
   private
 
   # == Helpers ==
@@ -218,5 +234,14 @@ class WorldKey < ApplicationRecord
   sig { void }
   def broadcast_world_keys_page_refresh
     broadcast_refresh_to(world!, :keys)
+  end
+
+  sig { void }
+  def update_visibility_on_posts
+    posts_to_preserve_access_for(new_type_id: type_id, previous_type_id: type_id_before_last_save)
+      .update_all([ # rubocop:disable Rails/SkipsModelValidations
+        "visible_to_user_ids = ARRAY_APPEND(posts.visible_to_user_ids, ?::uuid)",
+        recipient_id,
+      ])
   end
 end

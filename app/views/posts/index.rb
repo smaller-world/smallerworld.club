@@ -57,7 +57,7 @@ class Views::Posts::Index < Views::Base
               if allowed_to?(:post?, @world)
                 plain("you haven't written anything yet...")
               else
-                plain("#{@world} doesn't have any #{post_type_plural}")
+                plain("#{@world.name} doesn't have any #{post_type_plural}")
               end
             end
             # empty.description do

@@ -11,28 +11,31 @@
 
     main {
       @apply flex flex-1 flex-col gap-6 p-4;
-      @apply not-native:has-data-[slot="navigation"]:pt-1;
-    }
 
-    [data-slot="navigation"] {
-      @apply flex w-full max-w-lg items-center justify-between gap-4 self-center;
-    }
-
-    [data-slot="alerts"] {
-      @apply hidden w-full max-w-lg flex-col gap-2.5 self-center;
-
-      &:has([role="alert"]:not([hidden])) {
-        @apply flex;
+      &:has(> .app-navigation) {
+        @apply not-native:pt-1;
       }
     }
+  }
 
-    [data-slot="page-container"] {
-      @apply flex w-full max-w-lg flex-col gap-6 self-center;
+  .app-alerts {
+    @apply hidden w-full max-w-lg flex-col gap-2.5 self-center;
+
+    &:has([role="alert"]:not([hidden])) {
+      @apply flex;
     }
+  }
+
+  .app-navigation {
+    @apply flex w-full max-w-lg items-center justify-between gap-4 self-center;
   }
 
   .app-header {
     @apply flex justify-center px-4 py-2;
+  }
+
+  .page-container {
+    @apply flex w-full max-w-lg flex-col gap-6 self-center;
   }
 }
 
