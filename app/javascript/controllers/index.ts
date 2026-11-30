@@ -39,6 +39,7 @@ import EventController from "./event_controller";
 import ExpandController from "./expand_controller";
 import FieldErrorController from "./field_error_controller";
 import FlashTextController from "./flash_text_controller";
+import FontWeightPreviewController from "./font_weight_preview_controller";
 import ForwardClickController from "./forward_click_controller";
 import ForwardEventController from "./forward_event_controller";
 import FrameReloadController from "./frame_reload_controller";
@@ -73,6 +74,8 @@ import StreamedLogMessageController from "./streamed_log_message_controller";
 import StreamedToastController from "./streamed_toast_controller";
 import SubmitController from "./submit_controller";
 import ToasterController from "./toaster_controller";
+import ToggleController from "./toggle_controller";
+import ToggleGroupController from "./toggle_group_controller";
 import TooltipController from "./tooltip_controller";
 // @ts-expect-error - Untyped package
 import TransitionController from "./transition_controller";
@@ -156,6 +159,9 @@ application.register(
 application.register("app-settings-bridge", AppSettingsBridgeController);
 
 // == General components
+application.register("toggle", ToggleController);
+application.register("toggle-group", ToggleGroupController);
+application.register("font-weight-preview", FontWeightPreviewController);
 application.register("clearable-file-input", ClearableFileInputController);
 application.register("current-time-zone-input", CurrentTimeZoneInputController);
 application.register("emoji-select", EmojiSelectController);

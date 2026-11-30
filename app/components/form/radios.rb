@@ -32,15 +32,12 @@ class Components::Form
       ).returns(T.untyped)
     end
     def view_template(&content)
-      Components::RadioGroup(**@attributes) do
+      Components::RadioGroup(**@attributes) do |radio_group|
         choices.each do |choice|
           if block_given?
             yield(choice)
           else
-            Components::Field(
-              orientation: :horizontal,
-              invalid: field.invalid?,
-            ) do |field|
+            radio_group.field(invalid: field.invalid?) do |field|
               choice.input(toggleable: @toggleable)
               choice.label(for: Superform::DOM.join(dom.id, choice.index))
             end

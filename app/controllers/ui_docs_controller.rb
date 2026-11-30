@@ -15,6 +15,8 @@ class UiDocsController < PublicController
     case component
     when "alerts"
       render Views::UiDocs::Alerts
+    when "toggles"
+      render Views::UiDocs::Toggles
     else
       redirect_to(ui_docs_path, alert: "no docs for: #{component}")
     end

@@ -34,7 +34,7 @@ class Components::Form
       ).returns(T.untyped)
     end
     def view_template(&content)
-      Components::CheckboxGroup(**@attributes) do
+      Components::CheckboxGroup(**@attributes) do |checkbox_group|
         if @include_hidden
           render @field.hidden(name: dom.array_name, value: nil)
         end
@@ -43,10 +43,7 @@ class Components::Form
           if block_given?
             yield(choice)
           else
-            Components::Field(
-              orientation: :horizontal,
-              invalid: field.invalid?,
-            ) do |field|
+            checkbox_group.field(invalid: field.invalid?) do |field|
               choice.input
               choice.label(for: Superform::DOM.join(dom.id, choice.index))
             end
