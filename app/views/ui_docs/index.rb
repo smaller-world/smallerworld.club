@@ -4,7 +4,7 @@
 class Views::UiDocs::Index < Views::Base
   # == Configuration ==
 
-  COMPONENTS = [ :alerts ].freeze
+  COMPONENTS = [ :alerts, :toggles ].freeze
 
   # == View ==
 
@@ -30,7 +30,7 @@ class Views::UiDocs::Index < Views::Base
           ) do
             COMPONENTS.each do |component|
               link_to(
-                component.to_s.titleize,
+                component.to_s,
                 ui_doc_path(component),
               )
             end

@@ -23,10 +23,7 @@ class Components::Form
 
     sig { override.void }
     def view_template
-      Components::RadioGroupItem(
-        toggleable: @toggleable,
-        **attributes,
-      )
+      Components::RadioGroupItem(toggleable: @toggleable, **attributes)
     end
 
     protected

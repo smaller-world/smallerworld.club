@@ -42,6 +42,8 @@
 @import "./forms.css";
 @import "./comboboxes.css";
 @import "./radio_groups.css";
+@import "./toggles.css";
+@import "./toggle_groups.css";
 @import "./checkboxes.css";
 @import "./switches.css";
 @import "./selects.css";
