@@ -2,201 +2,75 @@
 # frozen_string_literal: true
 
 class Views::UiDocs::Alerts < Views::Base
-  # == View ==
-
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: [ "ui", "alerts" ]) do |app_layout|
-      app_layout.page_container do
-        div(class: "mx-auto max-w-2xl space-y-10 py-8") do
-          # Back link
-          a(
-            href: ui_docs_path,
-            class: "inline-flex items-center gap-1 text-sm text-muted-foreground " \
-              "transition-colors hover:text-foreground",
-          ) do
+    Components::AppLayout(page_title: [ "ui", "alerts" ]) do |layout|
+      layout.page_container do
+        div(class: "mx-auto w-full max-w-2xl space-y-10 py-8") do
+          a(href: ui_docs_path, class: "inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground") do
             Icon("huge/arrow-left-01", class: "size-5")
-            plain("Components")
+            plain("components")
           end
 
-          # Header
-          div(class: "space-y-1") do
-            h1(class: "text-3xl font-bold tracking-tight") { "Alert" }
-            p(class: "text-muted-foreground") do
-              "Displays a callout for user attention."
+          header(class: "space-y-1") do
+            h1(class: "text-3xl font-bold tracking-tight") { "alert" }
+            p(class: "text-muted-foreground") { "a callout for something that needs attention." }
+          end
+
+          preview do
+            Components::Alert(class: "max-w-md") do |alert|
+              Icon("huge/checkmark-circle-01")
+              alert.title { "post saved" }
+              alert.description { "your draft is ready when you are." }
             end
           end
 
-          # Demo
-          div(class: "space-y-4") do
-            section_heading("Demo")
-            preview_card do
-              div(class: "grid w-full max-w-md items-start gap-4") do
-                render Components::Alert.new do |alert|
-                  Icon("huge/checkmark-circle-01", class: "size-4")
-                  alert.title { "Payment successful" }
-                  alert.description do
-                    "Your payment of $29.99 has been processed. A receipt has " \
-                      "been sent to your email address."
-                  end
-                end
-
-                render Components::Alert.new do |alert|
-                  Icon("huge/information-circle", class: "size-4")
-                  alert.title { "New feature available" }
-                  alert.description do
-                    "We've added dark mode support. You can enable it in your " \
-                      "account settings."
-                  end
-                end
-              end
-            end
-          end
-
-          # Usage
-          div(class: "space-y-4") do
-            section_heading("Usage")
-            code_block(<<~RUBY)
-              render Components::Alert.new do |alert|
-                Icon("huge/information-circle")
-                alert.title { "Heads up!" }
-                alert.description do
-                  "You can add components and dependencies to your app using the cli."
-                end
-                alert.action do
-                  render Components::Button.new(variant: :outline, size: :xs) {
-                    "Enable"
-                  }
-                end
+          section(class: "space-y-4") do
+            h2(class: "text-xl font-semibold tracking-tight") { "usage" }
+            p { "add an icon, title, description, or action as needed. the default variant is :default." }
+            snippet(<<~RUBY)
+              Components::Alert do |alert|
+                Icon("huge/checkmark-circle-01")
+                alert.title { "post saved" }
+                alert.description { "your draft is ready when you are." }
               end
             RUBY
           end
 
-          # Composition
-          div(class: "space-y-4") do
-            section_heading("Composition")
-            code_block(<<~TEXT, language: "text")
-              Alert
-              ├── Icon
-              ├── AlertTitle
-              ├── AlertDescription
-              └── AlertAction
-            TEXT
-          end
+          section(class: "space-y-6") do
+            h2(class: "text-xl font-semibold tracking-tight") { "examples" }
 
-          # Examples
-          div(class: "space-y-6") do
-            section_heading("Examples")
-
-            # Basic
-            div(class: "space-y-3") do
-              example_heading("Basic")
-              p(class: "text-sm text-muted-foreground") do
-                "A basic alert with an icon, title and description."
-              end
-              preview_card do
-                render Components::Alert.new(class: "max-w-md") do |alert|
-                  Icon("huge/checkmark-circle-01", class: "size-4")
-                  alert.title { "Account updated successfully" }
-                  alert.description do
-                    "Your profile information has been saved. Changes will be " \
-                      "reflected immediately."
-                  end
-                end
+            example("destructive", "use variant: :destructive when something goes wrong.") do
+              Components::Alert(variant: :destructive, class: "max-w-md") do |alert|
+                Icon("huge/alert-01")
+                alert.title { "couldn’t save your post" }
+                alert.description { "keep this page open and try again." }
               end
             end
 
-            # Destructive
-            div(class: "space-y-3") do
-              example_heading("Destructive")
-              p(class: "text-sm text-muted-foreground") do
-                plain("Use ")
-                code(class: "text-xs bg-muted px-1.5 py-0.5 rounded font-mono") do
-                  "variant: :destructive"
-                end
-                plain(" to create a destructive alert.")
-              end
-              preview_card do
-                render Components::Alert.new(variant: :destructive, class: "max-w-md") do |alert|
-                  Icon("huge/alert-01", class: "size-4")
-                  alert.title { "Payment failed" }
-                  alert.description do
-                    "Your payment could not be processed. Please check your " \
-                      "payment method and try again."
-                  end
-                end
+            example("with an action", "use alert.action for a short link or button.") do
+              Components::Alert(class: "max-w-md") do |alert|
+                alert.title { "more components" }
+                alert.description { "browse the other ui demos." }
+                alert.action { button_link_to("browse", ui_docs_path, variant: :outline, size: :xs) }
               end
             end
 
-            # Action
-            div(class: "space-y-3") do
-              example_heading("Action")
-              p(class: "text-sm text-muted-foreground") do
-                plain("Use ")
-                code(class: "text-xs bg-muted px-1.5 py-0.5 rounded font-mono") { "alert.action" }
-                plain(" to add a button or other action element to the alert.")
-              end
-              preview_card do
-                render Components::Alert.new(class: "max-w-md") do |alert|
-                  alert.title { "Dark mode is now available" }
-                  alert.description do
-                    "Enable it under your profile settings to get started."
-                  end
-                  alert.action do
-                    render Components::Button.new(size: :sm, variant: :default) do
-                      "Enable"
-                    end
-                  end
-                end
+            example("custom colors", "pass theme classes to the alert and its slots.") do
+              Components::Alert(class: "max-w-md bg-muted text-muted-foreground") do |alert|
+                Icon("huge/information-circle")
+                alert.title(class: "text-foreground") { "still a draft" }
+                alert.description { "only you can see this post." }
               end
             end
 
-            # Custom Colors
-            div(class: "space-y-3") do
-              example_heading("Custom Colors")
-              p(class: "text-sm text-muted-foreground") do
-                "You can customize the alert colors by adding custom classes."
-              end
-              preview_card do
-                render Components::Alert.new(
-                  class: "max-w-md border-amber-200 bg-amber-50 text-amber-900 " \
-                    "dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50",
-                ) do |alert|
-                  Icon("huge/alert-02", class: "size-4")
-                  alert.title { "Your subscription will expire in 3 days." }
-                  alert.description do
-                    "Renew now to avoid service interruption or upgrade to a paid " \
-                      "plan to continue using the service."
-                  end
-                end
+            example("right to left", "set dir on the alert to follow the reading direction.") do
+              Components::Alert(dir: :rtl, lang: "ar", class: "max-w-md") do |alert|
+                Icon("huge/checkmark-circle-01")
+                alert.title { "تم حفظ المسودة" }
+                alert.description { "يمكنك العودة إليها لاحقًا." }
               end
             end
-          end
-
-          # API Reference
-          div(class: "space-y-6") do
-            section_heading("API Reference")
-
-            api_section(
-              "Alert",
-              "The Alert component displays a callout for user attention.",
-              [ [ "variant", ":default | :destructive", ":default" ] ],
-            )
-
-            api_section(
-              "AlertTitle",
-              "Displays the title of the alert.",
-            )
-
-            api_section(
-              "AlertDescription",
-              "Displays the description or content of the alert.",
-            )
-
-            api_section(
-              "AlertAction",
-              "Displays an action element positioned in the top-right corner.",
-            )
           end
         end
       end
@@ -205,63 +79,24 @@ class Views::UiDocs::Alerts < Views::Base
 
   private
 
-  sig { params(text: String).void }
-  def section_heading(text)
-    h2(class: "text-xl font-semibold tracking-tight") { text }
-  end
-
-  sig { params(text: String).void }
-  def example_heading(text)
-    h3(class: "text-base font-medium") { text }
-  end
-
-  sig { params(code: String, language: String).void }
-  def code_block(code, language: "ruby")
-    pre(class: "rounded-lg border bg-muted/50 p-4 overflow-x-auto") do
-      code(class: "text-sm font-mono") { code.strip }
+  sig { params(title: String, description: String, content: T.proc.void).void }
+  def example(title, description, &content)
+    section(class: "space-y-3") do
+      h3(class: "font-semibold") { title }
+      p(class: "text-sm text-muted-foreground") { description }
+      preview(&content)
     end
   end
 
   sig { params(content: T.proc.void).void }
-  def preview_card(&content)
-    div(
-      class: "flex items-center justify-center rounded-lg border p-10",
-      &content
-    )
+  def preview(&content)
+    div(class: "flex flex-wrap items-center justify-center gap-4 rounded-lg border px-3 py-8 sm:p-10", &content)
   end
 
-  sig { params(name: String, description: String, rows: T::Array[T::Array[String]]).void }
-  def api_section(name, description, rows = [])
-    div(class: "space-y-3") do
-      h3(class: "font-semibold") do
-        code(class: "text-sm bg-muted px-1.5 py-0.5 rounded font-mono") { name }
-      end
-      p(class: "text-sm text-muted-foreground") { description }
-      api_table(rows) if rows.any?
-    end
-  end
-
-  sig { params(rows: T::Array[T::Array[String]]).void }
-  def api_table(rows)
-    table(class: "w-full text-sm") do
-      thead do
-        tr(class: "border-b") do
-          th(class: "text-left py-2 font-medium text-muted-foreground") { "Prop" }
-          th(class: "text-left py-2 font-medium text-muted-foreground") { "Type" }
-          th(class: "text-left py-2 font-medium text-muted-foreground") { "Default" }
-        end
-      end
-      tbody do
-        rows.each do |row|
-          tr(class: "border-b last:border-0") do
-            row.each do |cell|
-              td(class: "py-2") do
-                code(class: "text-xs bg-muted px-1.5 py-0.5 rounded font-mono") { cell }
-              end
-            end
-          end
-        end
-      end
+  sig { params(source: String).void }
+  def snippet(source)
+    pre(class: "overflow-x-auto rounded-lg border bg-muted/50 p-4 text-sm") do
+      code { source.strip }
     end
   end
 end

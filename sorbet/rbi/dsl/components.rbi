@@ -452,6 +452,35 @@ module Components
   sig { params(message: ::String).void }
   def Todo(message:); end
 
+  # source://app/components/toggle.rb:4
+  sig do
+    params(
+      pressed: T::Boolean,
+      disabled: T::Boolean,
+      variant: ::Symbol,
+      size: ::Symbol,
+      attributes: T.untyped,
+      content: T.proc.params(instance: Components::Toggle).void
+    ).void
+  end
+  def Toggle(pressed: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), **attributes, &content); end
+
+  # source://app/components/toggle_group.rb:4
+  sig do
+    params(
+      multiple: T::Boolean,
+      selected: T.nilable(T.any(::String, T::Array[::String])),
+      disabled: T::Boolean,
+      variant: T.nilable(::Symbol),
+      size: T.nilable(::Symbol),
+      spacing: ::Integer,
+      orientation: ::Symbol,
+      attributes: T.untyped,
+      content: T.proc.params(instance: Components::ToggleGroup).void
+    ).void
+  end
+  def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
+
   # source://app/components/uppy.rb:4
   sig do
     params(
@@ -984,6 +1013,35 @@ module Components
     # source://app/components/todo.rb:4
     sig { params(message: ::String).void }
     def Todo(message:); end
+
+    # source://app/components/toggle.rb:4
+    sig do
+      params(
+        pressed: T::Boolean,
+        disabled: T::Boolean,
+        variant: ::Symbol,
+        size: ::Symbol,
+        attributes: T.untyped,
+        content: T.proc.params(instance: Components::Toggle).void
+      ).void
+    end
+    def Toggle(pressed: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), **attributes, &content); end
+
+    # source://app/components/toggle_group.rb:4
+    sig do
+      params(
+        multiple: T::Boolean,
+        selected: T.nilable(T.any(::String, T::Array[::String])),
+        disabled: T::Boolean,
+        variant: T.nilable(::Symbol),
+        size: T.nilable(::Symbol),
+        spacing: ::Integer,
+        orientation: ::Symbol,
+        attributes: T.untyped,
+        content: T.proc.params(instance: Components::ToggleGroup).void
+      ).void
+    end
+    def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/uppy.rb:4
     sig do
