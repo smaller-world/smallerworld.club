@@ -12,7 +12,7 @@ class Views::UserReports::New < Views::Base
     @report = report
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

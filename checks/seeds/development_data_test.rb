@@ -32,7 +32,7 @@ class DevelopmentDataTest < ActiveSupport::TestCase
         end
       end
     end
-    assert_not User.v1_checks_disabled?
+    assert_not SmallerWorld.application.v1_checks_disabled?
     assert_not Post.suppressed_turbo_broadcasts?
     assert_not WorldKey.suppressed_turbo_broadcasts?
 
@@ -150,7 +150,7 @@ class DevelopmentDataTest < ActiveSupport::TestCase
     DevelopmentData.stub(:create_users, -> { raise "seed failed" }) do
       assert_raises(RuntimeError) { DevelopmentData.seed! }
     end
-    assert_not User.v1_checks_disabled?
+    assert_not SmallerWorld.application.v1_checks_disabled?
     assert_not Post.suppressed_turbo_broadcasts?
     assert_not WorldKey.suppressed_turbo_broadcasts?
     assert_enqueued_with(job: DeliverNotificationJob) do

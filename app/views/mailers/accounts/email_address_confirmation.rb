@@ -10,7 +10,7 @@ class Views::Mailers::Accounts::EmailAddressConfirmation < Views::Mailers::Base
     @user = user
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

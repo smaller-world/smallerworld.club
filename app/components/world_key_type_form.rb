@@ -13,7 +13,7 @@ class Components::WorldKeyTypeForm < Components::Base
     @return_url = return_url
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

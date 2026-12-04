@@ -20,7 +20,7 @@ class Components::PostForm < Components::Base
     @key_types = T.let(@world.key_types, WorldKeyType::PrivateCollectionProxy)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -55,260 +55,13 @@ class Components::PostForm < Components::Base
       ),
     ) do |form|
       div(class: "flex flex-col gap-4") do
-        div(class: "flex gap-4 justify-between") do
-          div(class: "flex gap-0.5") do
-            form.wrapped(
-              form.field(:type_id).select(
-                @post.world_post_types.select(:id, :icon, :name),
-                data: {
-                  post_form_type_target: "select",
-                  action: "change->post-form-type#update",
-                },
-              ) do |select|
-                select.with_trigger do
-                  "post type"
-                end
-                select.with_content do |select_content|
-                  select_content.group do
-                    select.options.each do |post_type|
-                      select_content.item(
-                        value: post_type.id,
-                      ) do
-                        div(class: "flex items-center gap-2") do
-                          Icon(post_type.icon)
-                          span { post_type.name }
-                        end
-                      end
-                    end
-                  end
-                end
-              end,
-              label: false,
-              error: false,
-            )
-            button_link_to(
-              "edit",
-              [ :edit, @post_type ],
-              size: :sm,
-              class: "text-muted-foreground font-normal px-2 mt-0.5",
-              data: {
-                post_form_type_target: "editAnchor",
-                controller: "return-to-self",
-              },
-            )
-          end
-        end
-
-        Components::FieldGroup(class: "flex-row gap-3") do
-          form.wrapped(
-            form.field(:emoji).emoji(data: {
-              action: token_list("change->post-draft#save" => can_save_draft?),
-            }),
-            label: false,
-            error: false,
-            **mix({ class: "flex-0" }, form.error_tooltip_attributes_for(:emoji)),
-          )
-          form.wrapped(
-            form.field(:title).text(
-              placeholder: "a title!",
-              data: {
-                action: ("change->post-draft#save" if can_save_draft?),
-              },
-            ),
-            label: false,
-            class: "flex-1",
-          )
-        end
-
-        Components::Field(invalid: form.invalid?(:body)) do |field|
-          form.Field(:body).lexxy(
-            placeholder: "something i want to share...",
-            required: !@restore_draft,
-            class: "min-h-36",
-            data: {
-              action: token_list(
-                "keydown.meta+enter->submit#request",
-                "lexxy:change->post-draft#save" => can_save_draft?,
-              ),
-            },
-          )
-          form.error_for(:body, class: "text-center")
-          field.description(
-            class: [
-              "text-center text-xs transition-opacity",
-              "data-fade:opacity-50 data-fade:duration-400",
-            ],
-            data: {
-              post_draft_target: "savedTimestampLabel",
-            },
-          ) do
-            "write freely! your posts are encrypted."
-          end
-        end
+        type_row(form)
+        title_row(form)
+        body_field(form)
       end
-
-      div(class: "flex flex-col gap-2", data: { controller: "transition-group" }) do
-        unless @post.images.attached?
-          Components::Button(
-            type: :button,
-            variant: :outline,
-            class: "self-center",
-            data: {
-              transition_group_target: "item",
-              controller: "transition",
-              action: "transition#leave transition:transitioned->transition-group#startNext",
-              transition_leave: "transition-all duration-100 ease-out",
-              transition_leave_end: "opacity-0 scale-95",
-            },
-          ) do |button|
-            button.inline_start_icon("huge/image-01")
-            span { "add pics" }
-          end
-        end
-
-        form.wrapped(
-          form.field(:images).uppy_group(
-            value: @post.ordered_images_blobs,
-            max_number_of_files: 4,
-            allowed_file_types: [
-              "image/png",
-              "image/jpeg",
-              "image/gif",
-              "image/heic",
-              "image/webp",
-              "image/svg+xml",
-              "image/avif",
-            ],
-            preview_fit: :contain,
-            class: "grid grid-cols-2 mt-1",
-            dropzone_class: "aspect-square",
-            data: {
-              action: token_list(
-                "uppy:error->field-error#show",
-                "uppy:uploaded->post-draft#save" => can_save_draft?,
-                "uppy-group:removed->post-draft#save" => can_save_draft?,
-              ),
-            },
-          ),
-          label: "add up to 4 pics",
-          error: {
-            data: {
-              field_error_target: "error",
-            },
-          },
-          class: class_names("hidden" => !@post.images.attached?),
-          data: {
-            transition_group_target: "item",
-            controller: "field-error transition",
-            action: "transition-group:start->transition#enter",
-            transition_enter: "transition-all duration-200 ease-in",
-            transition_enter_start: "opacity-0 scale-95",
-          },
-        )
-      end
-
+      images_field(form)
       div(class: "flex flex-col items-stretch gap-3") do
-        Components::Card(size: :sm) do |card|
-          card.content(class: "flex flex-col gap-4") do
-            Components::FieldSet(class: "flex-row") do |field_set|
-              field_set.legend(variant: :label) do
-                "visible to:"
-              end
-              form.Field(:visible_to_key_type_ids).checkboxes(
-                @key_types,
-                class: "flex-1 flex-row flex-wrap justify-end gap-2",
-              ) do |choice|
-                choice.label(
-                  class: "w-auto cursor-pointer has-data-checked:border-key-foreground",
-                  data: {
-                    key_color: choice.item.color,
-                  },
-                ) do
-                  Components::Field(
-                    orientation: :horizontal,
-                    class: "w-auto px-2 py-1 gap-1.5",
-                  ) do |field|
-                    Icon(
-                      "huge/key-02",
-                      class: "size-3.5 text-key-foreground",
-                    )
-                    field.title(class: "text-xs text-key-foreground") do
-                      choice.item.name
-                    end
-                    choice.input(
-                      class: "visually-hidden",
-                      data: {
-                        action: ("post-draft#save" if can_save_draft?),
-                      },
-                    )
-                  end
-                end
-              end
-            end
-
-            [
-              [ "additionally visible to:", @post.visible_to_users ],
-              [ "hidden from:", @post.hidden_from_users ],
-            ].each do |label, users|
-              if (users = users.select(:name).load.presence)
-                Components::FieldSet(class: "flex-row gap-3") do |field_set|
-                  field_set.legend(variant: :label) { label }
-                  div(class: "flex min-w-0 flex-1 flex-wrap items-start justify-end gap-2") do
-                    users.each do |user|
-                      Components::Badge(variant: :secondary) do
-                        user.name
-                      end
-                    end
-                  end
-                end
-              end
-            end
-          end
-        end
-
-        if @post.new_record?
-          form.Field(:quiet).radios(
-            [ [ false, :loud ], [ true, :quiet ] ],
-            class: "grid-cols-2",
-          ) do |choice|
-            choice.label(class: "cursor-pointer") do
-              Components::Field(
-                orientation: :horizontal,
-                invalid: form.invalid?(:quiet),
-                class: "px-3 py-2",
-              ) do |field|
-                field.content(class: "flex flex-col gap-0.5") do
-                  div(class: "flex items-center gap-1.5") do
-                    icon = if choice.item == :loud
-                      "huge/notification-01"
-                    else
-                      "huge/notification-snooze-01"
-                    end
-                    Icon(icon, class: "size-3")
-                    field.title(class: "text-xs") do
-                      plain("post ")
-                      plain(choice.item == :loud ? "loudly" : "quietly")
-                    end
-                  end
-                  field.description(class: "text-xs leading-tight") do
-                    if choice.item == :loud
-                      "send notifications"
-                    else
-                      "no notifs"
-                    end
-                  end
-                end
-                choice.input(
-                  class: "visually-hidden",
-                  data: {
-                    action: ("post-draft#save" if can_save_draft?),
-                  },
-                )
-              end
-            end
-          end
-        end
-
+        visibility_card(form)
         form.submit(size: :lg) do |button|
           if @post.new_record?
             button.inline_start_icon("huge/mail-send-01")
@@ -329,5 +82,280 @@ class Components::PostForm < Components::Base
   sig { returns(T::Boolean) }
   def can_save_draft?
     @post.new_record? && !@restore_draft
+  end
+
+  sig { params(form: Components::Form[Post]).void }
+  def type_row(form)
+    div(class: "flex gap-4 justify-between") do
+      div(class: "flex gap-0.5") do
+        form.wrapped(
+          form.field(:type_id).select(
+            @post.world_post_types.select(:id, :icon, :name),
+            data: {
+              post_form_type_target: "select",
+              action: "change->post-form-type#update",
+            },
+          ) do |select|
+            select.with_trigger do
+              "post type"
+            end
+            select.with_content do |select_content|
+              select_content.group do
+                select.options.each do |post_type|
+                  select_content.item(value: post_type.id) do
+                    div(class: "flex items-center gap-2") do
+                      Icon(post_type.icon)
+                      span { post_type.name }
+                    end
+                  end
+                end
+              end
+            end
+          end,
+          label: false,
+          error: false,
+        )
+        button_link_to(
+          "edit",
+          [ :edit, @post_type ],
+          size: :sm,
+          class: "text-muted-foreground font-normal px-2 mt-0.5",
+          data: {
+            post_form_type_target: "editAnchor",
+            controller: "return-to-self",
+          },
+        )
+      end
+    end
+  end
+
+  sig { params(form: Components::Form[Post]).void }
+  def title_row(form)
+    Components::FieldGroup(class: "flex-row gap-3") do
+      form.wrapped(
+        form.field(:emoji).emoji(data: {
+          action: token_list("change->post-draft#save" => can_save_draft?),
+        }),
+        label: false,
+        error: false,
+        **mix({ class: "flex-0" }, form.error_tooltip_attributes_for(:emoji)),
+      )
+      form.wrapped(
+        form.field(:title).text(
+          placeholder: "a title!",
+          data: {
+            action: token_list("change->post-draft#save" => can_save_draft?),
+          },
+        ),
+        label: false,
+        class: "flex-1",
+      )
+    end
+  end
+
+  sig { params(form: Components::Form[Post]).void }
+  def body_field(form)
+    Components::Field(invalid: form.invalid?(:body)) do |field|
+      form.Field(:body).lexxy(
+        placeholder: "something i want to share...",
+        required: !@restore_draft,
+        class: "min-h-36",
+        data: {
+          action: token_list(
+            "keydown.meta+enter->submit#request",
+            "lexxy:change->post-draft#save" => can_save_draft?,
+          ),
+        },
+      )
+      form.error_for(:body, class: "text-center")
+      field.description(
+        class: [
+          "text-center text-xs transition-opacity",
+          "data-fade:opacity-50 data-fade:duration-400",
+        ],
+        data: {
+          post_draft_target: "savedTimestampLabel",
+        },
+      ) do
+        "write freely! your posts are encrypted."
+      end
+    end
+  end
+
+  sig { params(form: Components::Form[Post]).void }
+  def images_field(form)
+    div(class: "flex flex-col gap-2", data: { controller: "transition-group" }) do
+      unless @post.images.attached?
+        Components::Button(
+          type: :button,
+          variant: :outline,
+          class: "self-center",
+          data: {
+            transition_group_target: "item",
+            controller: "transition",
+            action: "transition#leave transition:transitioned->transition-group#startNext",
+            transition_leave: "transition-all duration-100 ease-out",
+            transition_leave_end: "opacity-0 scale-95",
+          },
+        ) do |button|
+          button.inline_start_icon("huge/image-01")
+          span { "add pics" }
+        end
+      end
+
+      form.wrapped(
+        form.field(:images).uppy_group(
+          value: @post.ordered_images_blobs,
+          max_number_of_files: 4,
+          allowed_file_types: [
+            "image/png",
+            "image/jpeg",
+            "image/gif",
+            "image/heic",
+            "image/webp",
+            "image/svg+xml",
+            "image/avif",
+          ],
+          preview_fit: :contain,
+          class: "grid grid-cols-2 mt-1",
+          dropzone_class: "aspect-square",
+          data: {
+            action: token_list(
+              "uppy:error->field-error#show",
+              "uppy:uploaded->post-draft#save" => can_save_draft?,
+              "uppy-group:removed->post-draft#save" => can_save_draft?,
+            ),
+          },
+        ),
+        label: "add up to 4 pics",
+        error: {
+          data: {
+            field_error_target: "error",
+          },
+        },
+        class: class_names("hidden" => !@post.images.attached?),
+        data: {
+          transition_group_target: "item",
+          controller: "field-error transition",
+          action: "transition-group:start->transition#enter",
+          transition_enter: "transition-all duration-200 ease-in",
+          transition_enter_start: "opacity-0 scale-95",
+        },
+      )
+    end
+  end
+
+  sig { params(form: Components::Form[Post]).void }
+  def visibility_card(form)
+    Components::Card(size: :sm) do |card|
+      card.content(class: "flex flex-col gap-4") do
+        Components::FieldSet(class: "flex-row items-start") do |field_set|
+          field_set.legend(variant: :label, class: "mb-0") do
+            "visible to:"
+          end
+          form.Field(:visible_to_key_type_ids).checkboxes(
+            @key_types,
+            class: "flex-1 flex-row flex-wrap justify-end gap-2",
+          ) do |choice|
+            choice.label(
+              class: "w-auto cursor-pointer has-data-checked:border-key-foreground",
+              data: {
+                key_color: choice.item.color,
+              },
+            ) do
+              Components::Field(
+                orientation: :horizontal,
+                class: "w-auto px-2 py-1 gap-1.5",
+              ) do |field|
+                Icon(
+                  "huge/key-02",
+                  class: "size-3.5 text-key-foreground",
+                )
+                field.title(class: "text-xs text-key-foreground") do
+                  choice.item.name
+                end
+                choice.input(
+                  class: "visually-hidden",
+                  data: {
+                    action: token_list("post-draft#save" => can_save_draft?),
+                  },
+                )
+              end
+            end
+          end
+        end
+
+        [
+          [ "additionally visible to:", @post.visible_to_users ],
+          [ "hidden from:", @post.hidden_from_users ],
+        ].each do |label, users|
+          if (users = users.select(:name).load.presence)
+            Components::FieldSet(class: "flex-row gap-3") do |field_set|
+              field_set.legend(variant: :label) { label }
+              div(class: "flex min-w-0 flex-1 flex-wrap items-start justify-end gap-2") do
+                users.each do |user|
+                  Components::Badge(variant: :secondary) do
+                    user.name
+                  end
+                end
+              end
+            end
+          end
+        end
+
+        Components::Dialog() do |dialog|
+          dialog.with_trigger_button(variant: :outline, size: :sm, class: "self-center") do |button|
+            button.inline_start_icon("huge/settings-01")
+            span { "advanced settings" }
+          end
+          dialog.with_content do |dialog_content|
+            dialog_content.header do |dialog_header|
+              dialog_header.title do
+                "visibility settings"
+              end
+            end
+            visibility_dialog_content(form)
+          end
+        end
+      end
+    end
+  end
+
+  sig { returns(T::Hash[WorldKeyType, T::Array[WorldKey]]) }
+  def world_keys_by_type
+    @post.world_keys.includes(:recipient, :type).group_by(&:type!)
+  end
+
+  sig { params(form: Components::Form[Post]).void }
+  def visibility_dialog_content(form)
+    div(class: "flex flex-col gap-2") do
+      world_keys_by_type.each do |key_type, world_keys|
+        Components::Table(class: "table-fixed") do |table|
+          table.header do
+            table.row(class: "font-heading") do
+              table.cell do
+                key_type.name
+              end
+              table.cell(class: "w-36") do
+                plain("TODO")
+              end
+            end
+          end
+          table.body do
+            world_keys.each do |world_key|
+              recipient = world_key.recipient!
+              table.row do
+                table.cell do
+                  recipient.name
+                end
+                table.cell do
+                  plain("TODO")
+                end
+              end
+            end
+          end
+        end
+      end
+    end
   end
 end

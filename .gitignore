@@ -10,6 +10,15 @@ sorbet/rbi/hidden-definitions/errors.txt
 # == ESLint
 .eslintcache
 
+# == OS files
+# macOS:
+**/.DS_Store
+**/.DS_Store?
+**/*.swp
+
+# Windows:
+**/Thumbs.db
+
 # == Rails
 # Ignore bundler config.
 /.bundle
@@ -28,7 +37,7 @@ sorbet/rbi/hidden-definitions/errors.txt
 !/tmp/sockets/
 !/tmp/sockets/.keep
 
-## Ignore pidfiles, but keep the directory.
+# Ignore pidfiles, but keep the directory.
 /tmp/pids/*
 !/tmp/pids/
 !/tmp/pids/.keep
@@ -52,26 +61,3 @@ sorbet/rbi/hidden-definitions/errors.txt
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 /config/credentials/*.key
-
-# == Agents
-.cursor/hooks/state/
-
-# == IDE
-# VSCode (keeping workspace configurations):
-**/.vscode/*
-!**/.vscode/tasks.json
-!**/.vscode/extensions.json
-!**/.vscode/settings.json
-#!.vscode/launch.json
-
-# IntelliJ:
-**/.idea/
-
-# == OS
-# macOS:
-**/.DS_Store
-**/.DS_Store?
-**/*.swp
-
-# Windows:
-**/Thumbs.db

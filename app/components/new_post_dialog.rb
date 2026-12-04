@@ -23,7 +23,7 @@ class Components::NewPostDialog < Components::Base
     @open = open
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.params(dialog: Components::Dialog).void).void }
   def view_template(&content)

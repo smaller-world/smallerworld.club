@@ -178,6 +178,9 @@ module GeneratedPathHelpersModule
   def post_type_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def pwa_manifest_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def rails_blob_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

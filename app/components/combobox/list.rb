@@ -4,7 +4,7 @@
 class Components::Combobox::List < Components::Base
   register_element :el_option
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

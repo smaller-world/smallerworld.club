@@ -10,10 +10,11 @@
 #  emoji                         :string
 #  favorited_at                  :timestamptz
 #  hidden_from_user_ids          :uuid             default([]), not null, is an Array
+#  notify_by_default             :boolean          default(TRUE), not null
 #  ordered_images_attachment_ids :uuid             default([]), not null, is an Array
 #  plain_body                    :text             not null
-#  quiet                         :boolean          default(FALSE), not null
 #  title                         :string
+#  user_ids_to_notify            :uuid             default([]), not null, is an Array
 #  v1_attributes                 :jsonb
 #  visible_to_key_type_ids       :uuid             default([]), not null, is an Array
 #  visible_to_user_ids           :uuid             default([]), not null, is an Array
@@ -26,7 +27,7 @@
 #
 #  index_posts_on_favorited_at            (favorited_at)
 #  index_posts_on_hidden_from_user_ids    (hidden_from_user_ids) USING gin
-#  index_posts_on_quiet                   (quiet)
+#  index_posts_on_notify_by_default       (notify_by_default)
 #  index_posts_on_type_id_and_created_at  (type_id,created_at)
 #  index_posts_on_world_id                (world_id)
 #

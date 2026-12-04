@@ -46,7 +46,7 @@ class Components::AppLayout < Components::Base
     @alert_blocks = T.let([], T::Array[T.proc.void])
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)
@@ -72,12 +72,11 @@ class Components::AppLayout < Components::Base
         meta(name: "application-name", content: SmallerWorld.application.site_name)
         meta(name: "mobile-web-app-capable", content: "yes")
         meta(name: "view-transition", content: "same-origin")
+        meta(name: "env", content: Rails.env)
 
         csrf_meta_tags
         csp_meta_tag
         action_cable_meta_tag
-
-        meta(name: "env", content: Rails.env)
 
         # == Turbo
         meta(name: "turbo-refresh-scroll", content: "preserve")
@@ -89,6 +88,7 @@ class Components::AppLayout < Components::Base
         link(rel: "shortcut icon", href: "/favicon.ico")
         link(rel: "icon", href: "/favicon-96x96.png", type: "image/png", sizes: "96x96")
         link(rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png")
+        link(rel: "manifest", href: pwa_manifest_path(format: :json))
 
         # == Fonts
         link(rel: "preconnect", href: "https://fonts.googleapis.com")
@@ -243,7 +243,7 @@ class Components::AppLayout < Components::Base
   sig { void }
   def confetti_canvas
     canvas(
-      id: Rails.configuration.x.confetti_canvas_id,
+      id: SmallerWorld.application.confetti_canvas_id,
       class: "fixed inset-0 pointer-events-none z-50",
       data: {
         turbo_permanent: true,

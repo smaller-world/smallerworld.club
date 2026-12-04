@@ -11,7 +11,7 @@ class Components::AsyncWorldPostItem < Components::Base
     @newly_created = newly_created
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

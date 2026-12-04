@@ -19,7 +19,7 @@ class Components::WorldPostFiltersForm < Components::Base
     @current_post_type = current_post_type
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

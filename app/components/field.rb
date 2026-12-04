@@ -29,7 +29,7 @@ class Components::Field < Components::Base
     @invalid = invalid
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)

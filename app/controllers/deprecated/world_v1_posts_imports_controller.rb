@@ -31,9 +31,7 @@ class Deprecated::WorldV1PostsImportsController < ApplicationController
       format.html do
         world = find_world
         authorize!(world, to: :manage?)
-        enqueued_job = world.import_v1_posts_later(
-          limit: Rails.configuration.x.v1_posts_import_limit,
-        )
+        enqueued_job = world.import_v1_posts_later(limit: SmallerWorld.application.v1_posts_import_limit)
         redirect_to(
           [ world, :v1_posts_import, import_job_id: enqueued_job.provider_job_id ],
           status: :see_other,

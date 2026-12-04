@@ -3,7 +3,7 @@
 
 class Components::Form
   class Checkbox < Superform::Rails::Components::Checkbox
-    # == Component ==
+    # == Template ==
 
     sig { override.void }
     def view_template

@@ -35,7 +35,7 @@ class Components::DropdownMenu::Content < Components::Base
     @open = open
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.bind(T.self_type).void).void }
   def view_template(&content)

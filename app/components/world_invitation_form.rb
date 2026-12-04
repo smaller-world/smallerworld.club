@@ -19,7 +19,7 @@ class Components::WorldInvitationForm < Components::Base
     @recipient = T.let(@invitation.recipient!, User)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

@@ -12,7 +12,7 @@ class Views::Admin::Users::Index < Views::Base
     @users = users
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -53,13 +53,14 @@ class Views::Admin::Users::Index < Views::Base
         section(class: "flex flex-col gap-3") do
           h2(class: "text-xl") { "seed baseline" }
           p(class: "text-sm text-muted-foreground") do
-            "these scenarios and the graph describe the seed baseline and may be stale after " \
-              "local edits. other local accounts appear above too."
+            "the scenarios below describe the seed baseline. the graph also shows rowan's local " \
+              "post visibility setup. the list above shows the accounts in this database."
           end
           div(class: "overflow-x-auto") do
             image_tag(
               "development-seed-graph.svg",
-              alt: "seed baseline: directed keys and pending invitations; full scenarios follow below",
+              alt: "seed baseline with directed keys and pending invitations. rowan's local world has " \
+                "alex and blair in chosen family, casey and drew in new friends, and ellis and frankie in acquaintances.",
               class: "min-w-xl",
             )
           end

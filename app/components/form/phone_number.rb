@@ -3,7 +3,7 @@
 
 class Components::Form
   class PhoneNumber < Input
-    # == Component ==
+    # == Template ==
 
     sig { override(allow_incompatible: true).void }
     def view_template

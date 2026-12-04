@@ -10,7 +10,7 @@ class Components::Input < Components::Base
     @invalid = invalid
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

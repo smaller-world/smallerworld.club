@@ -98,7 +98,7 @@ class UserTest < ActiveSupport::TestCase
     config = SmallerWorld.application.config.x
     previous = config.v1_checks_disabled
     config.v1_checks_disabled = false
-    assert_not User.v1_checks_disabled?
+    assert_not SmallerWorld.application.v1_checks_disabled?
     lookups = []
     V1::User.stub(:exists?, ->(**attributes) {
       lookups << attributes

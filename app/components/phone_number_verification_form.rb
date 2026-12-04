@@ -15,7 +15,7 @@ class Components::PhoneNumberVerificationForm < Components::Base
     @verification_request = verification_request
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

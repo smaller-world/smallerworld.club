@@ -43,7 +43,7 @@ class Components::Form
       { id: dom.id, name: dom.array_name }
     end
 
-    # == Component ==
+    # == Template ==
 
     sig { override.void }
     def view_template

@@ -22,7 +22,7 @@ class Components::RadioGroupItem < Components::Input
     @toggleable = toggleable
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

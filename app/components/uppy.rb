@@ -42,7 +42,7 @@ class Components::Uppy < Components::Input
     @clear_button_block = T.let(nil, T.nilable(T.proc.void))
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)

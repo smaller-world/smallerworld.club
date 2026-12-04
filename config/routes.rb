@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   get :up, to: "rails/health#show", as: :rails_health_check
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # == Well-known
@@ -141,7 +141,7 @@ Rails.application.routes.draw do
 
   # == Installation
   get "/install",
-    to: redirect(Rails.configuration.x.install_url, status: 302),
+    to: redirect(SmallerWorld.application.install_url, status: 302),
     as: :install
 
   # == Contact Us
@@ -150,12 +150,12 @@ Rails.application.routes.draw do
   get "/support" => redirect("/contact", status: 302)
 
   # == Tools
-  get "/src" => redirect(Rails.configuration.x.github_url, status: 302)
-  get "/fly" => redirect(Rails.configuration.x.fly_url, status: 302)
-  get "/logs" => redirect(Rails.configuration.x.logs_url, status: 302)
-  get "/metrics" => redirect(Rails.configuration.x.metrics_url, status: 302)
-  get "/sentry" => redirect(Rails.configuration.x.sentry_url, status: 302)
-  get "/ci" => redirect(Rails.configuration.x.ci_url, status: 302)
+  get "/src" => redirect(SmallerWorld.application.github_url, status: 302)
+  get "/fly" => redirect(SmallerWorld.application.fly_url, status: 302)
+  get "/logs" => redirect(SmallerWorld.application.logs_url, status: 302)
+  get "/metrics" => redirect(SmallerWorld.application.metrics_url, status: 302)
+  get "/sentry" => redirect(SmallerWorld.application.sentry_url, status: 302)
+  get "/ci" => redirect(SmallerWorld.application.ci_url, status: 302)
 
   # == V1 Redirects
   scope controller: "v1_redirects" do

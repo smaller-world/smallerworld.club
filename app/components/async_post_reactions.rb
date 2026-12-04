@@ -13,7 +13,7 @@ class Components::AsyncPostReactions < Components::Base
     @post = post
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

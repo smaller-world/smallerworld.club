@@ -19,7 +19,7 @@ class Components::WorldNextPageControl < Components::Base
     @pagy = pagy
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

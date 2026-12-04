@@ -17,7 +17,7 @@ class Components::RadioGroup < Components::Base
     @invalid = invalid
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(block: T.proc.void).void }
   def view_template(&block)

@@ -11,7 +11,7 @@ class Components::WorldForm < Components::Base
     @world_owner = T.let(@world.owner!, User)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

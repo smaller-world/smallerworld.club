@@ -11,7 +11,7 @@ class Views::PostCards::Show < Views::Base
     @replied = replied
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
