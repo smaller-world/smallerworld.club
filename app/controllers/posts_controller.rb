@@ -109,7 +109,7 @@ class PostsController < ApplicationController
     respond_to do |format|
       format.html do
         post = find_post
-        authorize!(post, to: :edit?)
+        authorize!(post)
         render Views::Posts::Edit.new(post:)
       end
     end
@@ -121,18 +121,7 @@ class PostsController < ApplicationController
       format.html do
         world = find_world
         authorize!(world, to: :post?)
-        post_params = params.expect(
-          post: [
-            :type_id,
-            :emoji,
-            :title,
-            :body,
-            :quiet,
-            images: [],
-            visible_to_key_type_ids: [],
-          ],
-        )
-        post = world.posts.build(**post_params)
+        post = world.posts.build(**post_params(user_ids_to_notify: []))
         if post.save
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
         else
@@ -148,17 +137,6 @@ class PostsController < ApplicationController
       format.html do
         post = find_post
         authorize!(post)
-        post_params = params.expect(
-          post: [
-            :type_id,
-            :emoji,
-            :title,
-            :body,
-            :quiet,
-            images: [],
-            visible_to_key_type_ids: [],
-          ],
-        )
         if post.update(post_params)
           world = post.world!
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
@@ -243,5 +221,23 @@ class PostsController < ApplicationController
   sig { returns(World) }
   def find_world
     World.friendly.find(params.fetch(:world_id))
+  end
+
+  sig do
+    params(additional_keys: Symbol, additional_nested_keys: T.untyped)
+    .returns(ActionController::Parameters)
+  end
+  def post_params(*additional_keys, **additional_nested_keys)
+    params.expect(post: [
+      :type_id,
+      :emoji,
+      :title,
+      :body,
+      *additional_keys,
+      images: [],
+      visible_to_key_type_ids: [],
+      visible_to_user_ids: [],
+      hidden_from_user_ids: [],
+    ])
   end
 end

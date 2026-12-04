@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Views::Errors::InvalidWorldKeyGrant < Views::Base
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

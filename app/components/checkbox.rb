@@ -20,7 +20,7 @@ class Components::Checkbox < Components::Input
     @readonly = readonly
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

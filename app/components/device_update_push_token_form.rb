@@ -10,7 +10,7 @@ class Components::DeviceUpdatePushTokenForm < Components::Base
     @current_device = current_device
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

@@ -11,7 +11,7 @@ class Components::AppFlashAlert < Components::Base
     @type = type
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

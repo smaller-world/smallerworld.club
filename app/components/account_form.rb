@@ -10,7 +10,7 @@ class Components::AccountForm < Components::Base
     @user = user
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

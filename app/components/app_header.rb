@@ -5,7 +5,7 @@ class Components::AppHeader < Components::Base
   include Phlex::Rails::Helpers::FormWith
   include Phlex::Rails::Helpers::CurrentPage
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

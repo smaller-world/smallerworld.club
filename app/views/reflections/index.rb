@@ -18,7 +18,7 @@ class Views::Reflections::Index < Views::Base
     @time_zone = time_zone
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

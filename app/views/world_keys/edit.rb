@@ -12,7 +12,7 @@ class Views::WorldKeys::Edit < Views::Base
     @recipient = T.let(@world_key.recipient!, User)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

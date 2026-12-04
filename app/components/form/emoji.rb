@@ -10,7 +10,7 @@ class Components::Form
       super(field, **attributes)
     end
 
-    # == Component ==
+    # == Template ==
 
     sig { override(allow_incompatible: true).void }
     def view_template

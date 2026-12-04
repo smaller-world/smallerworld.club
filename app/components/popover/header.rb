@@ -4,7 +4,7 @@
 class Components::Popover::Header < Components::Base
   include Slot
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)

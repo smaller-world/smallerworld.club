@@ -84,8 +84,8 @@ class Notification < ApplicationRecord
 
   sig { void }
   def deliver
+    message = self.message or return
     recipient = recipient!
-    message = self.message
     data = T.let({ "target_url" => message.target_url }, T::Hash[String, T.untyped])
     apple_data = T.let({}, T::Hash[T.untyped, T.untyped])
     world = message.world
@@ -115,7 +115,7 @@ class Notification < ApplicationRecord
 
   # == Methods ==
 
-  sig { returns(Message) }
+  sig { returns(T.nilable(Message)) }
   def message
     noticeable!.notification_message(recipient: recipient!)
   end

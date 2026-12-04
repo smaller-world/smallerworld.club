@@ -48,7 +48,7 @@ class Components::Form < Superform::Rails::Form
     @vibrate_on_submit = vibrate_on_submit
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { params(content: T.proc.void).void }
   def around_template(&content)

@@ -6,7 +6,7 @@ class Views::UiDocs::Index < Views::Base
 
   COMPONENTS = [ :alerts, :toggles ].freeze
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

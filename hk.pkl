@@ -4,11 +4,14 @@ import "package://github.com/jdx/hk/releases/download/v1.50.0/hk@1.50.0#/Builtin
 
 exclude =
   List(
+    ".bundle/**/*",
     ".kamal/hooks/*.sample",
-    "vendor/**/*",
-    "node_modules/**/*",
-    "tmp/**/*",
+    "app/assets/builds/**/*",
     "app/components/shadcn/**/*",
+    "node_modules/**/*",
+    "storage/**/*",
+    "tmp/**/*",
+    "vendor/**/*",
   )
 
 local linters = new Mapping<String, Step> {

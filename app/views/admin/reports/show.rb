@@ -18,7 +18,7 @@ class Views::Admin::Reports::Show < Views::Base
     @reporter = T.let(@report.reporter!, User)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

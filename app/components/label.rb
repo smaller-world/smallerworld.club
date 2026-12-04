@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Components::Label < Components::Base
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

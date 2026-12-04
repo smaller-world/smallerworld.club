@@ -17,7 +17,7 @@ class Components::DropdownMenu < Components::Base
     @content_block = T.let(nil, T.nilable(T.proc.void))
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

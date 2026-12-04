@@ -13,7 +13,7 @@ class Views::WorldInvitations::New < Views::Base
     @recipient = T.let(invitation.recipient!, User)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

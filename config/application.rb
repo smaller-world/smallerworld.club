@@ -18,37 +18,6 @@ module SmallerWorld
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults(8.1)
 
-    # == Custom Configuration ==
-
-    # Site title and tagline
-    config.x.site.name = "smaller world"
-    config.x.site.tagline = "a place to share your feelings with friends"
-    config.x.email_disclaimer =
-      "we will only email you about important announcements. we will not spam you or " \
-        "send you marketing emails."
-
-    config.x.confetti_canvas_id = "confetti_canvas"
-
-    # V1
-    config.x.v1_checks_disabled = false
-    config.x.v1_url = "https://old.smallerworld.club"
-    config.x.v1_posts_import_limit = 20
-
-    # Cloudflare Turnstile server-side test secret keys.
-    # See: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
-    config.x.turnstile_test_secret_keys.always_passes_key = "1x0000000000000000000000000000000AA"
-    config.x.turnstile_test_secret_keys.always_fails_key  = "2x0000000000000000000000000000000AA"
-    config.x.turnstile_test_secret_keys.already_spent_key = "3x0000000000000000000000000000000AA"
-    config.x.turnstile_test_site_keys.always_passes_key = "1x00000000000000000000AA"
-
-    config.x.github_url = "https://github.com/smaller-world/smallerworld.club"
-    config.x.fly_url = "https://fly.io/apps/smallerworld"
-    config.x.logs_url = "https://fly-metrics.net/d/fly-logs/fly-logs?orgId=256205&var-app=smallerworld"
-    config.x.metrics_url = "https://fly-metrics.net/d/fly-app/fly-app?orgId=256205&var-app=smallerworld"
-    config.x.sentry_url = "https://smallerworld.sentry.io/issues/?limit=5&project=4511453980327936&query=error.unhandled%3Atrue%20is%3Aunresolved&sort=freq&statsPeriod=14d"
-    config.x.install_url = "https://smallerworld.instally.io/t8rnd9"
-    config.x.ci_url = "https://github.com/smaller-world/smallerworld.club/actions"
-
     # == Rails Configuration ==
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do

@@ -19,7 +19,7 @@ class Components::Dialog < Components::Base
     @content_block = T.let(nil, T.nilable(T.proc.void))
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.bind(T.self_type).void).void }
   def view_template(&content)

@@ -10,7 +10,7 @@ class Components::FileInput < Components::Input
     @direct_upload = direct_upload
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

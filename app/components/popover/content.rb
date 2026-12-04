@@ -29,7 +29,7 @@ class Components::Popover::Content < Components::Base
     @anchor_strategy = anchor_strategy
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.bind(T.self_type).void).void }
   def view_template(&content)

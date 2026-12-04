@@ -1068,6 +1068,51 @@ class Post
     sig { void }
     def id_will_change!; end
 
+    sig { returns(T::Boolean) }
+    def notify_by_default; end
+
+    sig { params(value: T::Boolean).returns(T::Boolean) }
+    def notify_by_default=(value); end
+
+    sig { returns(T::Boolean) }
+    def notify_by_default?; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def notify_by_default_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def notify_by_default_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def notify_by_default_came_from_user?; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def notify_by_default_change; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def notify_by_default_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def notify_by_default_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def notify_by_default_in_database; end
+
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def notify_by_default_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def notify_by_default_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def notify_by_default_previously_was; end
+
+    sig { returns(T.nilable(T::Boolean)) }
+    def notify_by_default_was; end
+
+    sig { void }
+    def notify_by_default_will_change!; end
+
     sig { returns(T::Array[::String]) }
     def ordered_images_attachment_ids; end
 
@@ -1158,51 +1203,6 @@ class Post
     sig { void }
     def plain_body_will_change!; end
 
-    sig { returns(T::Boolean) }
-    def quiet; end
-
-    sig { params(value: T::Boolean).returns(T::Boolean) }
-    def quiet=(value); end
-
-    sig { returns(T::Boolean) }
-    def quiet?; end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def quiet_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def quiet_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def quiet_came_from_user?; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def quiet_change; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def quiet_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def quiet_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def quiet_in_database; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def quiet_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def quiet_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def quiet_previously_was; end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def quiet_was; end
-
-    sig { void }
-    def quiet_will_change!; end
-
     sig { void }
     def restore_created_at!; end
 
@@ -1222,13 +1222,13 @@ class Post
     def restore_id_value!; end
 
     sig { void }
+    def restore_notify_by_default!; end
+
+    sig { void }
     def restore_ordered_images_attachment_ids!; end
 
     sig { void }
     def restore_plain_body!; end
-
-    sig { void }
-    def restore_quiet!; end
 
     sig { void }
     def restore_title!; end
@@ -1238,6 +1238,9 @@ class Post
 
     sig { void }
     def restore_updated_at!; end
+
+    sig { void }
+    def restore_user_ids_to_notify!; end
 
     sig { void }
     def restore_v1_attributes!; end
@@ -1287,6 +1290,12 @@ class Post
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
+    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
+    def saved_change_to_notify_by_default; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_notify_by_default?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
     sig { returns(T.nilable([T::Array[::String], T::Array[::String]])) }
     def saved_change_to_ordered_images_attachment_ids; end
 
@@ -1298,12 +1307,6 @@ class Post
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_plain_body?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def saved_change_to_quiet; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_quiet?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_title; end
@@ -1322,6 +1325,12 @@ class Post
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_updated_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T::Array[::String], T::Array[::String]])) }
+    def saved_change_to_user_ids_to_notify; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_user_ids_to_notify?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.untyped, T.untyped])) }
     def saved_change_to_v1_attributes; end
@@ -1482,6 +1491,51 @@ class Post
     sig { void }
     def updated_at_will_change!; end
 
+    sig { returns(T::Array[::String]) }
+    def user_ids_to_notify; end
+
+    sig { params(value: T::Array[::String]).returns(T::Array[::String]) }
+    def user_ids_to_notify=(value); end
+
+    sig { returns(T::Boolean) }
+    def user_ids_to_notify?; end
+
+    sig { returns(T.nilable(T::Array[::String])) }
+    def user_ids_to_notify_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def user_ids_to_notify_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def user_ids_to_notify_came_from_user?; end
+
+    sig { returns(T.nilable([T::Array[::String], T::Array[::String]])) }
+    def user_ids_to_notify_change; end
+
+    sig { returns(T.nilable([T::Array[::String], T::Array[::String]])) }
+    def user_ids_to_notify_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def user_ids_to_notify_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Array[::String])) }
+    def user_ids_to_notify_in_database; end
+
+    sig { returns(T.nilable([T::Array[::String], T::Array[::String]])) }
+    def user_ids_to_notify_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def user_ids_to_notify_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(T::Array[::String])) }
+    def user_ids_to_notify_previously_was; end
+
+    sig { returns(T.nilable(T::Array[::String])) }
+    def user_ids_to_notify_was; end
+
+    sig { void }
+    def user_ids_to_notify_will_change!; end
+
     sig { returns(T.untyped) }
     def v1_attributes; end
 
@@ -1636,13 +1690,13 @@ class Post
     def will_save_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_notify_by_default?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_ordered_images_attachment_ids?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_plain_body?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_quiet?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_title?(from: T.unsafe(nil), to: T.unsafe(nil)); end
@@ -1652,6 +1706,9 @@ class Post
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_updated_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_user_ids_to_notify?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_v1_attributes?(from: T.unsafe(nil), to: T.unsafe(nil)); end

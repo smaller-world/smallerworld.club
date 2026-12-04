@@ -10,12 +10,16 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "esnext",
-    "types": ["turnstile-types"],
-    "noEmit": true,
+    "types": [],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
     // and npm install -D @types/node
+
+    // Other Outputs
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
@@ -31,14 +35,12 @@
 
     // Recommended Options
     "strict": true,
+    "jsx": "react-jsx",
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-
-    // JSX
-    "jsx": "react-jsx"
   },
-  "include": ["app/javascript/**/*.ts", "app/javascript/**/*.tsx"]
+  "include": ["app/javascript/**/*.ts", "app/javascript/**/*.tsx"],
 }

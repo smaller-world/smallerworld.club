@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -234,7 +234,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
     t.uuid "hidden_from_user_ids", default: [], null: false, array: true
     t.uuid "ordered_images_attachment_ids", default: [], null: false, array: true
     t.text "plain_body", null: false
-    t.boolean "quiet", default: false, null: false
+    t.boolean "notify_by_default", default: true, null: false
     t.string "title"
     t.uuid "type_id", null: false
     t.datetime "updated_at", null: false
@@ -242,9 +242,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
     t.uuid "world_id", null: false
     t.uuid "visible_to_key_type_ids", default: [], null: false, array: true
     t.uuid "visible_to_user_ids", default: [], null: false, array: true
+    t.uuid "user_ids_to_notify", default: [], null: false, array: true
     t.index ["favorited_at"], name: "index_posts_on_favorited_at"
     t.index ["hidden_from_user_ids"], name: "index_posts_on_hidden_from_user_ids", using: :gin
-    t.index ["quiet"], name: "index_posts_on_quiet"
+    t.index ["notify_by_default"], name: "index_posts_on_notify_by_default"
     t.index ["type_id", "created_at"], name: "index_posts_on_type_id_and_created_at"
     t.index ["world_id"], name: "index_posts_on_world_id"
   end

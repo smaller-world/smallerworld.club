@@ -8,7 +8,7 @@ class Components::Empty < Components::Base
 
   MEDIA_VARIANTS = [ :default, :icon ].freeze
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

@@ -11,7 +11,7 @@ class Views::Deprecated::WorldV1PostsImport::Show < Views::Base
     @import_job = import_job
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

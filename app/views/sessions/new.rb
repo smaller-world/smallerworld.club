@@ -12,7 +12,7 @@ class Views::Sessions::New < Views::Base
     @verification_request = verification_request
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

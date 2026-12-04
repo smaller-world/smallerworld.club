@@ -17,7 +17,7 @@ class Components::WorldKeyGrantForm < Components::Base
     @world = T.let(grant.world, World)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

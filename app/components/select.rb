@@ -34,7 +34,7 @@ class Components::Select < Components::Input
   sig { params(selected_item_block: T.proc.void).void }
   attr_writer :selected_item_block
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).returns(T.untyped) }
   def view_template(&content)

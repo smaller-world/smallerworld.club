@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 900 710" role="img" aria-labelledby="title description">
-<title id="title">seed baseline social graph</title>
-<desc id="description">arrows run from a world to its key recipients. dashed arrows are pending invitations for new friends and confer no access. blair’s world is the migrated example. blair and casey, and blair and ellis, share reciprocal keys. full scenario descriptions accompany this graph.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 900 883" role="img" aria-labelledby="title description">
+<title id="title">development users social graph</title>
+<desc id="description">arrows run from a world to its key recipients. dashed arrows are pending invitations for new friends and confer no access. blair’s world is the migrated example. blair and casey, and blair and ellis, share reciprocal keys. in the local post visibility setup, rowan’s chosen family are alex and blair, new friends are casey and drew, and acquaintances are ellis and frankie.</desc>
 <style>
 :root { color-scheme: light dark; --paper: Canvas; --ink: CanvasText; --muted: GrayText; --line: GrayText; }
 text { fill: var(--ink); font-family: sans-serif; font-size: 17px; }
@@ -10,7 +10,7 @@ text { fill: var(--ink); font-family: sans-serif; font-size: 17px; }
 .pending { stroke-dasharray: 6 4; }
 </style>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--line)"/></marker></defs>
-<rect y="90" width="900" height="710" rx="16" fill="var(--paper)"/>
+<rect y="90" width="900" height="883" rx="16" fill="var(--paper)"/>
 
 <rect class="node" x="24" y="115" width="215" height="64" rx="12"/><text x="36" y="141">alex&#x27;s world</text><text class="small" x="36" y="163">1 post · no friends</text>
 <text class="small" x="268" y="152">no outgoing keys or invitations</text>
@@ -42,4 +42,18 @@ text { fill: var(--ink); font-family: sans-serif; font-size: 17px; }
 <rect class="node" x="274" y="675" width="139" height="64" rx="12"/><text x="284" y="701">blair</text><text class="small" x="284" y="723">chosen family</text>
 <path class="edge" d="M 239 707 H 252 V 661 H 496 V 675"/>
 <rect class="node" x="427" y="675" width="139" height="64" rx="12"/><text x="437" y="701">drew</text><text class="small" x="437" y="723">new friends</text>
+
+<rect class="node" x="24" y="834" width="215" height="64" rx="12"/><text x="36" y="860">rowan&#x27;s world</text><text class="small" x="36" y="882">local post visibility setup</text>
+<path class="edge" d="M 239 866 H 343 V 851"/>
+<path class="edge" d="M 239 866 H 496 V 851"/>
+<path class="edge" d="M 239 866 H 649 V 851"/>
+<path class="edge" d="M 239 866 H 343 V 881"/>
+<path class="edge" d="M 239 866 H 496 V 881"/>
+<path class="edge" d="M 239 866 H 649 V 881"/>
+<rect class="node" x="274" y="787" width="139" height="64" rx="12"/><text x="284" y="813">alex</text><text class="small" x="284" y="835">chosen family</text>
+<rect class="node" x="427" y="787" width="139" height="64" rx="12"/><text x="437" y="813">casey</text><text class="small" x="437" y="835">new friends</text>
+<rect class="node" x="580" y="787" width="139" height="64" rx="12"/><text x="590" y="813">ellis</text><text class="small" x="590" y="835">acquaintances</text>
+<rect class="node" x="274" y="881" width="139" height="64" rx="12"/><text x="284" y="907">blair</text><text class="small" x="284" y="929">chosen family</text>
+<rect class="node" x="427" y="881" width="139" height="64" rx="12"/><text x="437" y="907">drew</text><text class="small" x="437" y="929">new friends</text>
+<rect class="node" x="580" y="881" width="139" height="64" rx="12"/><text x="590" y="907">frankie</text><text class="small" x="590" y="929">acquaintances</text>
 </svg>

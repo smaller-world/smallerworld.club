@@ -15,7 +15,7 @@ class Components::AutoclickingLink < Components::Base
     @href = href
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

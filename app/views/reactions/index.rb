@@ -11,7 +11,7 @@ class Views::Reactions::Index < Views::Base
     @new_reaction = new_reaction
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

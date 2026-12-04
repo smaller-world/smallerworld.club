@@ -3,7 +3,7 @@
 
 class Components::Form
   class Error < Superform::Rails::Components::Base
-    # == Component ==
+    # == Template ==
 
     sig do
       override.params(

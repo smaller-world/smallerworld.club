@@ -21,6 +21,6 @@ module Noticeable
 
   # == Interface ==
 
-  sig { abstract.params(recipient: User).returns(Notification::Message) }
+  sig { abstract.params(recipient: User).returns(T.nilable(Notification::Message)) }
   def notification_message(recipient:); end
 end

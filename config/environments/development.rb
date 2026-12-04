@@ -4,11 +4,6 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  # == Custom Configuration ==
-
-  config.x.v1_posts_import_limit = 5
-
-  # == Rails Configuration ==
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Make code changes take effect immediately without server restart.
@@ -92,11 +87,6 @@ Rails.application.configure do
 
   # Improve Propshaft development performance
   config.file_watcher = ActiveSupport::EventedFileUpdateChecker
-
-  # Hot-reload page when components change
-  config.hotwire.spark.html_paths << "app/components"
-  config.hotwire.spark.html_reload_method = :replace
-  config.hotwire.spark.logging = true
 
   # Allowed development hosts
   config.hosts += [ /.+\.ngrok-free\.app/, "kaibook.itskai.me" ]

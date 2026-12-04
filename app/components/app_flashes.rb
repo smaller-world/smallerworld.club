@@ -8,7 +8,7 @@ class Components::AppFlashes < Components::Base
 
   FLASH_TYPES = [ :alert, :notice ].freeze
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

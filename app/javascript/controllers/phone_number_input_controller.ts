@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 import intlTelInput, { type Iso2, type Iti } from "intl-tel-input";
 import { Typed } from "stimulus-typescript";
 
-import { addAction, addBeforeCacheAction } from "#helpers/stimulus_helpers";
+import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
 
 const targets = {
   input: HTMLInputElement,

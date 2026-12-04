@@ -15,7 +15,7 @@ class Views::Posts::Show < Views::Base
     @world_owner = T.let(@world.owner!, User)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

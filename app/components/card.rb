@@ -20,7 +20,7 @@ class Components::Card < Components::Base
     super(**attributes)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)

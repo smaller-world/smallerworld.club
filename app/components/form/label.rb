@@ -3,7 +3,7 @@
 
 class Components::Form
   class Label < Superform::Rails::Components::Label
-    # == Component ==
+    # == Template ==
 
     sig do
       params(content: T.nilable(

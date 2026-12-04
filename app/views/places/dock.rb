@@ -13,7 +13,7 @@ class Views::Places::Dock < Views::Base
     @current_user = current_user
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

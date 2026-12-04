@@ -26,7 +26,7 @@ class Components::ConfirmDeleteButton < Components::Base
     @confirm_label = confirm_label
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.params(button: Components::Button).void).void }
   def view_template(&content)

@@ -14,7 +14,6 @@ class PostDraftsController < ApplicationController
           :emoji,
           :title,
           :body,
-          :quiet,
           visible_to_key_type_ids: [],
           images: [],
         ])

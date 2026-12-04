@@ -16,7 +16,7 @@ class Components::WorldKeyForm < Components::Base
     @recipient = T.let(@world_key.recipient!, User)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

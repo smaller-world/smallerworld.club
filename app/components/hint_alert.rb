@@ -8,7 +8,7 @@ class Components::HintAlert < Components::Base
     @message = message
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

@@ -26,7 +26,7 @@ class Components::Form
       attributes
     end
 
-    # == Component ==
+    # == Template ==
 
     sig { override.void }
     def view_template

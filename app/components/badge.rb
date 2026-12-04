@@ -18,7 +18,7 @@ class Components::Badge < Components::Polymorphic
     @variant = variant
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

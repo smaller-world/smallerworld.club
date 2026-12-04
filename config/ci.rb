@@ -1,11 +1,13 @@
 # rubocop:disable Rails/Output, Lint/MissingCopEnableDirective
-# typed: false # rubocop:disable Sorbet/TrueSigil
+# typed: true
 # frozen_string_literal: true
 
 # Run using mise ci (or bin/ci).
 
+require "sorbet-runtime"
+
 def system!(*args)
-  system(*args, exception: true)
+  system(*T.unsafe(args), exception: true)
 end
 
 postgres_pid = nil
@@ -17,17 +19,17 @@ if !system("bin/container-running", "postgres")
     err: File::NULL,
     pgroup: true,
   )
-  system!("bin/postgres-await")
+  system!("bin/await-postgres")
   puts "* PID: #{postgres_pid}"
 else
-  system!("bin/postgres-await")
+  system!("bin/await-postgres")
 end
 
 begin
   ActiveSupport::ContinuousIntegration.run do
     step("Security: Ruby", "mise run audit:ruby")
     step("Security: JavaScript", "mise run audit:js")
-    step("Code checks", "mise run check --all")
+    step("Checks", "mise run check --all")
     step("Tests", "mise run test:all -v")
   end
 ensure

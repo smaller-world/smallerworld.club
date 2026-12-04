@@ -6,7 +6,7 @@ class Components::FieldSet < Components::Base
 
   LEGEND_VARIANTS = [ :legend, :label ].freeze
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

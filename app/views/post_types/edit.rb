@@ -12,7 +12,7 @@ class Views::PostTypes::Edit < Views::Base
     @world = T.let(@post_type.world!, World)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

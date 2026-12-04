@@ -34,7 +34,7 @@ class Views::Posts::Index < Views::Base
     @active_reports_by_post_id = active_reports_by_post_id
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

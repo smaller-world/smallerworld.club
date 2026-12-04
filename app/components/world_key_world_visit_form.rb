@@ -13,7 +13,7 @@ class Components::WorldKeyWorldVisitForm < Components::Base
     super(**attributes)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

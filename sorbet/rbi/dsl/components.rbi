@@ -438,6 +438,10 @@ module Components
   sig { params(checked: T::Boolean, invalid: T::Boolean, size: ::Symbol, attributes: T.untyped).void }
   def Switch(checked: T.unsafe(nil), invalid: T.unsafe(nil), size: T.unsafe(nil), **attributes); end
 
+  # source://app/components/table.rb:4
+  sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::Table).void).void }
+  def Table(**attributes, &content); end
+
   # source://app/components/textarea.rb:4
   sig do
     params(
@@ -999,6 +1003,10 @@ module Components
     # source://app/components/switch.rb:4
     sig { params(checked: T::Boolean, invalid: T::Boolean, size: ::Symbol, attributes: T.untyped).void }
     def Switch(checked: T.unsafe(nil), invalid: T.unsafe(nil), size: T.unsafe(nil), **attributes); end
+
+    # source://app/components/table.rb:4
+    sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::Table).void).void }
+    def Table(**attributes, &content); end
 
     # source://app/components/textarea.rb:4
     sig do

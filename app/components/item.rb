@@ -26,7 +26,7 @@ class Components::Item < Components::Polymorphic
     @size = size
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

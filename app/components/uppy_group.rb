@@ -44,7 +44,7 @@ class Components::UppyGroup < Components::Input
     @input_attributes = T.let(input_attributes, T::Hash[Symbol, T.untyped])
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

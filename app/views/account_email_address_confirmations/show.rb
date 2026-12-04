@@ -12,7 +12,7 @@ class Views::AccountEmailAddressConfirmations::Show < Views::Base
     @confirmation_token = confirmation_token
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

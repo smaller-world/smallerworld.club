@@ -71,7 +71,7 @@ class Components::Base < Phlex::HTML
     @attributes = attributes
   end
 
-  # == Component ==
+  # == Template ==
 
   if Rails.env.development?
     sig { void }

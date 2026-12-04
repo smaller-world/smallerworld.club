@@ -8,7 +8,7 @@ class Components::LexxyEditor < Components::Input
   sig { params(args: T.untyped, kwargs: T.untyped, block: T.untyped).void }
   register_output_helper def rich_textarea_tag(*args, **kwargs, &block) = nil
 
-  # == Component ==
+  # == Template ==
 
   sig { override(allow_incompatible: true).void }
   def view_template

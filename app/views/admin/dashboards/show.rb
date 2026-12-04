@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Views::Admin::Dashboards::Show < Views::Base
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

@@ -1,9 +1,9 @@
-@layer theme, base, base-components, components, utilities;
-
-@import "tailwindcss";
 @source not "../../../sorbet/";
 @source not "../../views/mailers/";
 
+@layer theme, base, base-components, components, utilities;
+
+@import "tailwindcss";
 @import "tw-fade";
 @import "tw-animate-css";
 @import "tw-shimmer";
@@ -28,6 +28,7 @@
 @import "./badges.css";
 @import "./buttons.css";
 @import "./cards.css";
+@import "./tables.css";
 @import "./labels.css";
 @import "./dialogs.css";
 @import "./dropdown_menus.css";
@@ -64,8 +65,50 @@
 @import "./sign_in_with_google.css"; */
 
 @layer base {
+  html {
+    @apply font-sans;
+
+    /* Transformed elements (i.e. image stack images mid-drag) must never grow
+       the page horizontally. `clip` rather than `hidden` so that the document
+       doesn't become a scroll container. */
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
   * {
     @apply border-border outline-ring/50;
+  }
+
+  dialog {
+    @apply backdrop:bg-transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-semibold;
+  }
+
+  h1 {
+    @apply text-3xl;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-xl;
+  }
+
+  h4 {
+    @apply text-lg;
   }
 
   button:not(:disabled),

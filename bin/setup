@@ -18,10 +18,10 @@ if !system("bin/container-running", "postgres")
     err: File::NULL,
     pgroup: true,
   )
-  system! "bin/postgres-await"
+  system! "bin/await-postgres"
   puts "* PID: #{postgres_pid}"
 else
-  system! "bin/postgres-await"
+  system! "bin/await-postgres"
 end
 
 FileUtils.chdir APP_ROOT do

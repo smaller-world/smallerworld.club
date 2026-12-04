@@ -4,7 +4,7 @@
 class Components::Item::Content < Components::Base
   include Slot
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.bind(T.self_type).void).void }
   def view_template(&content)

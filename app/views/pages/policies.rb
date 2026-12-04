@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Views::Pages::Policies < Views::Base
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

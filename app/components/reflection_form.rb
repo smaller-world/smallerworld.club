@@ -12,7 +12,7 @@ class Components::ReflectionForm < Components::Base
     @reflection = reflection
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

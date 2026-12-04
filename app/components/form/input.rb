@@ -11,7 +11,7 @@ class Components::Form
       @attributes = T.let(@attributes, T::Hash[Symbol, T.untyped])
     end
 
-    # == Component ==
+    # == Template ==
 
     sig { override.params(content: T.nilable(T.proc.void)).void }
     def view_template(&content)

@@ -10,7 +10,7 @@ class Views::Accounts::New < Views::Base
     @user = user
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

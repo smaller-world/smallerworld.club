@@ -40,7 +40,7 @@ class Components::PostCard < Components::Base
     @post_type = T.let(@post.type!, PostType)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -92,7 +92,7 @@ class Components::PostCard < Components::Base
                 favorite_button
                 copy_link_button
               end
-            elsif allowed_to?(:show?, @post)
+            else
               Components::DropdownMenu() do |menu|
                 menu.with_trigger_button(
                   variant: :ghost,

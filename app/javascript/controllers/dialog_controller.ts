@@ -1,5 +1,4 @@
 import { Controller } from "@hotwired/stimulus";
-import type { TurboClickEvent } from "@hotwired/turbo";
 import { Typed } from "stimulus-typescript";
 
 import { addBeforeCacheAction } from "#helpers/stimulus_helpers";

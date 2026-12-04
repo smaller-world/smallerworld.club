@@ -33,7 +33,7 @@ class Components::Form
       super(field, **attributes)
     end
 
-    # == Component ==
+    # == Template ==
 
     sig { override.void }
     def view_template

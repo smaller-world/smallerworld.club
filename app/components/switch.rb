@@ -28,7 +28,7 @@ class Components::Switch < Components::Input
     @size = size
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

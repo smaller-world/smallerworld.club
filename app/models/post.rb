@@ -10,10 +10,11 @@
 #  emoji                         :string
 #  favorited_at                  :timestamptz
 #  hidden_from_user_ids          :uuid             default([]), not null, is an Array
+#  notify_by_default             :boolean          default(TRUE), not null
 #  ordered_images_attachment_ids :uuid             default([]), not null, is an Array
 #  plain_body                    :text             not null
-#  quiet                         :boolean          default(FALSE), not null
 #  title                         :string
+#  user_ids_to_notify            :uuid             default([]), not null, is an Array
 #  v1_attributes                 :jsonb
 #  visible_to_key_type_ids       :uuid             default([]), not null, is an Array
 #  visible_to_user_ids           :uuid             default([]), not null, is an Array
@@ -26,7 +27,7 @@
 #
 #  index_posts_on_favorited_at            (favorited_at)
 #  index_posts_on_hidden_from_user_ids    (hidden_from_user_ids) USING gin
-#  index_posts_on_quiet                   (quiet)
+#  index_posts_on_notify_by_default       (notify_by_default)
 #  index_posts_on_type_id_and_created_at  (type_id,created_at)
 #  index_posts_on_world_id                (world_id)
 #
@@ -124,14 +125,11 @@ class Post < ApplicationRecord
 
   validates :type, inclusion: { in: :world_post_types }
   validates :visible_to_key_type_ids,
-    inclusion: { in: :world_key_type_ids, message: "must belong to this world" },
-    allow_blank: true
+    inclusion: { in: :world_key_type_ids, message: "must belong to this world" }
   validates :visible_to_user_ids,
-    inclusion: { in: :world_key_recipient_ids, message: "must hold a key to this world" },
-    allow_blank: true
+    inclusion: { in: :world_key_recipient_ids, message: "must hold a key to this world" }
   validates :hidden_from_user_ids,
-    inclusion: { in: :world_key_recipient_ids, message: "must hold a key to this world" },
-    allow_blank: true
+    inclusion: { in: :world_key_recipient_ids, message: "must hold a key to this world" }
   validates :emoji, emoji: true, allow_nil: true
   validates :body, presence: true
   validates :images,
@@ -150,10 +148,10 @@ class Post < ApplicationRecord
   before_validation :filter_visible_to_key_type_ids!, if: :visible_to_key_type_ids?
   before_validation :filter_visible_to_user_ids!, if: :visible_to_user_ids?
   before_validation :filter_hidden_from_user_ids!, if: :hidden_from_user_ids?
+  before_validation :filter_user_ids_to_notify!, if: :user_ids_to_notify?
   before_save :set_plain_body
   after_save :preserve_images_attachments_ordering, if: :images_attachments_changed?
-  after_create_commit :create_notifications_for_subscribers!,
-    if: :should_create_notifications?
+  after_create_commit :create_notifications, if: :user_ids_to_notify?
   broadcasts_world_items
 
   sig { override.params(report: Report).void }
@@ -190,26 +188,6 @@ class Post < ApplicationRecord
   }
   scope :favorited, -> { where.not(favorited_at: nil) }
 
-  # == Notifications ==
-
-  sig { override.params(recipient: User).returns(Notification::Message) }
-  def notification_message(recipient:)
-    world = world!
-    Notification::Message.new(
-      target_url: [ world, anchor: dom_id(self) ],
-      title: world.name,
-      body: snippet,
-      world:,
-    )
-  end
-
-  sig { returns(User::PrivateRelation) }
-  def subscribers
-    subscribed_posts = Post.with_recipient_keys.unreported.where(id:)
-      .where.not("? = ANY(world_keys.muted_post_type_ids)", type_id)
-    User.where(id: subscribed_posts.select("world_keys.recipient_id"))
-  end
-
   # == Recipients ==
 
   sig { returns(ActiveRecord::Relation) }
@@ -230,6 +208,37 @@ class Post < ApplicationRecord
   sig { returns(User::PrivateRelation) }
   def hidden_from_users
     User.where(id: hidden_from_user_ids)
+  end
+
+  # == Notifications ==
+
+  sig { returns(User::PrivateRelation) }
+  def subscribers
+    return User.none if reports.not_dismissed.exists?
+
+    subscriber_keys = world_keys.where(type_id: visible_to_key_type_ids)
+      .or(world_keys.where(recipient_id: visible_to_user_ids))
+      .where.not(recipient_id: hidden_from_user_ids)
+      .where.not("? = ANY(world_keys.muted_post_type_ids)", type_id)
+    User.where(id: subscriber_keys.select(:recipient_id))
+  end
+
+  sig { returns(User::PrivateRelation) }
+  def users_to_notify
+    User.where(id: user_ids_to_notify)
+  end
+
+  sig { override.params(recipient: User).returns(T.nilable(Notification::Message)) }
+  def notification_message(recipient:)
+    if recipient.id.in?(user_ids_to_notify)
+      world = world!
+      Notification::Message.new(
+        target_url: [ world, anchor: dom_id(self) ],
+        title: world.name,
+        body: snippet,
+        world:,
+      )
+    end
   end
 
   # == Snippets ==
@@ -327,11 +336,6 @@ class Post < ApplicationRecord
   # == Helpers ==
 
   sig { returns(T::Boolean) }
-  def should_create_notifications?
-    !v1_attributes? && !quiet?
-  end
-
-  sig { returns(T::Boolean) }
   def previously_latest_post?
     world = world!
     if (latest_post_created_at = world.posts.maximum(:created_at))
@@ -371,6 +375,11 @@ class Post < ApplicationRecord
   end
 
   sig { void }
+  def filter_user_ids_to_notify!
+    self.user_ids_to_notify &= subscribers.ids
+  end
+
+  sig { void }
   def chomp_rich_text_body!
     document = body.body.fragment.source
     document.children.reverse_each do |node|
@@ -394,7 +403,7 @@ class Post < ApplicationRecord
   end
 
   sig { void }
-  def create_notifications_for_subscribers!
+  def create_notifications
     subscribers.find_each do |subscriber|
       notifications.create!(
         recipient: subscriber,

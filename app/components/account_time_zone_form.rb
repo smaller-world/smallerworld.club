@@ -10,7 +10,7 @@ class Components::AccountTimeZoneForm < Components::Base
     @current_user = current_user
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
