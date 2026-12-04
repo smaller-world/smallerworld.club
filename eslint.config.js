@@ -121,9 +121,6 @@ export default defineConfig([
             // Relative imports: Anything that starts with a dot.
             ["^\\."],
 
-            // Fontsource fonts
-            ["^\\u0000@fontsource-variable/"],
-
             // Absolute side effect imports
             ["^\\u0000"],
 

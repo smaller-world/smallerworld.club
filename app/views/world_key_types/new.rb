@@ -12,7 +12,7 @@ class Views::WorldKeyTypes::New < Views::Base
     @world = T.let(@key_type.world!, World)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

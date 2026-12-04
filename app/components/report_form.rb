@@ -16,7 +16,7 @@ class Components::ReportForm < Components::Base
     @reportable = T.let(@report.reportable!, T.all(ActiveRecord::Base, Reportable))
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

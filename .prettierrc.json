@@ -1,5 +1,13 @@
 {
   "plugins": ["prettier-plugin-tailwindcss"],
   "tailwindStylesheet": "./app/assets/stylesheets/application.css",
-  "proseWrap": "always"
+  "proseWrap": "always",
+  "overrides": [
+    {
+      "files": "tsconfig.json",
+      "options": {
+        "parser": "jsonc"
+      }
+    }
+  ]
 }

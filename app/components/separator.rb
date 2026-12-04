@@ -9,7 +9,7 @@ class Components::Separator < Components::Base
     @decorative = decorative
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

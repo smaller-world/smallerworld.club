@@ -24,7 +24,7 @@ class Components::Form
       @include_hidden = include_hidden
     end
 
-    # == Component ==
+    # == Template ==
 
     sig do
       params(

@@ -19,7 +19,7 @@ class Components::PostTypeForm < Components::Base
     @world = T.let(@post_type.world!, World)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -39,40 +39,6 @@ class Components::PostTypeForm < Components::Base
         ),
         label: "what's this post type called?",
       )
-
-      # Components::FieldSet(class: "gap-1") do |field_set|
-      #   field_set.legend(class: "mb-0") do
-      #     "are these posts loud or quiet?"
-      #   end
-      #   field_set.description do
-      #     "you can change this setting on a per-post basis"
-      #   end
-      #   radio_group_for(form, :quiet, class: "mt-2") do |radio_group|
-      #     choice_card_for(:off, radio_group:) do |field|
-      #       Icon("huge/notification-01", class: "size-4 mt-0.5")
-      #       div(class: "flex-1 flex flex-col gap-0.5") do
-      #         field.title do
-      #           "loud by default"
-      #         end
-      #         field.description do
-      #           "loud posts appear in your world and generate a notification when posted"
-      #         end
-      #       end
-      #     end
-      #     choice_card_for(:on, radio_group:, class: "border-dashed") do |field|
-      #       Icon("huge/notification-snooze-01", class: "size-4 mt-0.5")
-      #       div(class: "flex-1 flex flex-col gap-0.5") do
-      #         field.title do
-      #           "quiet by default"
-      #         end
-      #         field.description do
-      #           "quiet posts are hidden in their own section, and " \
-      #             "do not generate a notification when posted"
-      #         end
-      #       end
-      #     end
-      #   end
-      # end
 
       form.submit do |button|
         if @post_type.new_record?

@@ -18,7 +18,7 @@ class Components::ReplyInitiationForm < Components::Base
     @post = T.let(@reply_initiation.post!, Post)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

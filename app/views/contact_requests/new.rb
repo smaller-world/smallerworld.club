@@ -4,7 +4,7 @@
 class Views::ContactRequests::New < Views::Base
   include Phlex::Rails::Helpers::FormWith
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

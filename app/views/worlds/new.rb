@@ -10,7 +10,7 @@ class Views::Worlds::New < Views::Base
     @world = world
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

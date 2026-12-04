@@ -10,7 +10,7 @@ class Views::Mailers::Reports::Created < Views::Mailers::Base
     @report = report
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

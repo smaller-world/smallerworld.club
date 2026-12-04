@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Components::ReflectionItemSkeleton < Components::Base
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

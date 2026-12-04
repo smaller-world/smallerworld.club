@@ -19,7 +19,7 @@ class Components::WorldEnableNotificationsAlert < Components::Base
     @title = title
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

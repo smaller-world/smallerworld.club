@@ -21,7 +21,7 @@ class Views::WorldKeys::Index < Views::Base
     )
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

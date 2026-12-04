@@ -13,7 +13,7 @@ class Views::WorldKeyGrants::New < Views::Base
     @world = T.let(grant.world, World)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

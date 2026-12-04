@@ -31,7 +31,7 @@ class Components::PostReactions < Components::Base
     @new_reaction_form_options = new_reaction_form
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

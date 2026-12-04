@@ -30,7 +30,7 @@ class Views::Home::Show < Views::Base
     )
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

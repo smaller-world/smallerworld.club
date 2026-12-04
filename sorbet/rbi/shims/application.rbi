@@ -48,7 +48,7 @@ class ActionDispatch::Routing::RouteSet
 end
 
 class ApplicationCable::Connection
-  sig { params(value: T.nilable(User)).returns(T.nilable(User)) }
+  sig { params(value: T.nilable(User)).void }
   def current_user=(value); end
 
   sig { returns(T.nilable(User)) }
@@ -135,17 +135,4 @@ end
 class Report
   sig { returns(T.nilable(T.all(ActiveRecord::Base, Reportable))) }
   def reportable; end
-end
-
-class WorldKeyGrant
-  sig { returns(T::Array[String]) }
-  def granted_post_type_ids; end
-
-  sig { params(value: T::Array[String]).returns(T::Array[String]) }
-  def granted_post_type_ids=(value); end
-end
-
-class VerifiedWorldKeyGrant
-  sig { returns(T::Array[String]) }
-  def granted_post_type_ids; end
 end

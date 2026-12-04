@@ -37,7 +37,7 @@ class Components::Select::Content < Components::Base
     @anchor_strategy = anchor_strategy
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)

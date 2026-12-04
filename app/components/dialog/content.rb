@@ -25,7 +25,7 @@ class Components::Dialog::Content < Components::Base
     @show_close_button = show_close_button
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.bind(T.self_type).void).void }
   def view_template(&content)

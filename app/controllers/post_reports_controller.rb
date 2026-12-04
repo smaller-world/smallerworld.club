@@ -10,7 +10,7 @@ class PostReportsController < ApplicationController
       format.html do
         current_user = Current.user!
         post = find_post
-        authorize!(post, to: :show?)
+        authorize!(post, to: :report?)
         report = post.reports.build(reporter: current_user)
         render Views::PostReports::New.new(post:, report:)
       end

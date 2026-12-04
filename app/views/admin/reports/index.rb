@@ -13,7 +13,7 @@ class Views::Admin::Reports::Index < Views::Base
     @pagy = pagy
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

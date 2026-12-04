@@ -24,7 +24,7 @@ class Components::Form
       @toggleable = toggleable
     end
 
-    # == Component ==
+    # == Template ==
 
     sig do
       params(

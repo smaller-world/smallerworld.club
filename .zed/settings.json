@@ -1,18 +1,22 @@
+// Folder-specific settings
+//
+// For a full list of overridable settings, and general information on folder-specific settings,
+// see the documentation: https://zed.dev/docs/configuring-zed#settings-files
 {
   "context_servers": {
     "supabase": {
-      "url": "https://mcp.supabase.com/mcp?project_ref=tttkkdzhzvelxmbcqvlg&read_only=true&features=docs%2Cdatabase"
+      "url": "https://mcp.supabase.com/mcp?project_ref=tttkkdzhzvelxmbcqvlg&read_only=true&features=docs%2Cdatabase",
     },
     "sentry": {
-      "url": "https://mcp.sentry.dev/mcp/smallerworld/smallerworld_v2"
-    }
+      "url": "https://mcp.sentry.dev/mcp/smallerworld/smallerworld_v2",
+    },
   },
   "file_types": {
-    "Ruby": ["rbi"]
+    "Ruby": ["rbi"],
   },
   "languages": {
     "CSS": {
-      "language_servers": ["tailwindcss-language-server"]
+      "language_servers": ["tailwindcss-language-server"],
     },
     "Ruby": {
       "language_servers": [
@@ -20,29 +24,32 @@
         "rubocop",
         "sorbet",
         "tailwindcss-language-server",
-        "!solargraph"
+        "!solargraph",
       ],
       "formatter": "language_server",
-      "tab_size": 2
+      "tab_size": 2,
     },
     "JSON": {
-      "formatter": "prettier"
+      "formatter": "prettier",
+    },
+    "JSONC": {
+      "formatter": "prettier",
     },
     "JavaScript": {
       "formatter": "prettier",
       "code_actions_on_format": {
-        "source.fixAll.eslint": true
-      }
+        "source.fixAll.eslint": true,
+      },
     },
     "TypeScript": {
       "formatter": "prettier",
       "code_actions_on_format": {
-        "source.fixAll.eslint": true
-      }
+        "source.fixAll.eslint": true,
+      },
     },
     "Markdown": {
-      "formatter": "prettier"
-    }
+      "formatter": "prettier",
+    },
   },
   "lsp": {
     "tailwindcss-language-server": {
@@ -56,10 +63,10 @@
             "transition_leave:\\s*['\"]([^'\"]*)['\"]",
             "transition_leave_start:\\s*['\"]([^'\"]*)['\"]",
             "transition_leave_end:\\s*['\"]([^'\"]*)['\"]",
-            ["class_names\\(([^)]*)\\)", "[\"']([^\"']*)[\"']"]
-          ]
-        }
-      }
-    }
-  }
+            ["class_names\\(([^)]*)\\)", "[\"']([^\"']*)[\"']"],
+          ],
+        },
+      },
+    },
+  },
 }

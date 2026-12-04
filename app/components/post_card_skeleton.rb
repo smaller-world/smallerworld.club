@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Components::PostCardSkeleton < Components::Base
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

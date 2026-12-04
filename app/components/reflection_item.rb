@@ -22,7 +22,7 @@ class Components::ReflectionItem < Components::Base
     )
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

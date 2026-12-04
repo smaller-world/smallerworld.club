@@ -12,7 +12,7 @@ class Views::Reflections::Edit < Views::Base
     @reflection = reflection
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template

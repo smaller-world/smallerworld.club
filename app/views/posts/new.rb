@@ -12,7 +12,7 @@ class Views::Posts::New < Views::Base
     @world = T.let(@post.world!, World)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
