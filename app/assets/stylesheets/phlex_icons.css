@@ -1,0 +1,5 @@
+@layer components {
+  .phlex-icon {
+    @apply size-[1em];
+  }
+}

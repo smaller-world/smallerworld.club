@@ -22,6 +22,40 @@ class Components::CheckboxGroup < Components::FieldGroup
 
   # == Interface ==
 
+  sig do
+    params(
+      value: T.nilable(String),
+      invalid: T::Boolean,
+      disabled: T::Boolean,
+      readonly: T::Boolean,
+      required: T::Boolean,
+      checked: T::Boolean,
+      input: T::Hash[Symbol, T.untyped],
+      attributes: T.untyped,
+    ).void
+  end
+  def item(
+    value: nil,
+    invalid: false,
+    disabled: false,
+    readonly: false,
+    required: false,
+    checked: false,
+    input: {},
+    **attributes
+  )
+    render Components::Checkbox.new(
+      value:,
+      invalid:,
+      disabled:,
+      readonly:,
+      required:,
+      checked:,
+      input:,
+      **attributes,
+    )
+  end
+
   sig { params(attributes: T.untyped, content: T.proc.void).void }
   def field_label(**attributes, &content)
     render Components::FieldLabel.new(**attributes, &content)

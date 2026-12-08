@@ -20,8 +20,8 @@ class Views::Posts::Show < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: @world.name) do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do
-        button_back_to(@world.name, @world, variant: :secondary)
+      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+        navigation_bar.button_back_to(@world.name, @world)
       end
 
       app_layout.page_container(class: "max-w-lg") do

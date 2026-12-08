@@ -17,11 +17,11 @@ class Views::WorldKeyTypes::New < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "new key type") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
         if @return_url
-          button_link_to("back", @return_url, variant: :secondary, icon: "huge/link-backward")
+          navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
-          button_back_to("your friends", [ @world, :keys ], variant: :secondary)
+          navigation_bar.button_back_to("your friends", [ @world, :keys ])
         end
       end
 

@@ -17,8 +17,8 @@ class Views::WorldInvitations::Edit < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "edit invitation") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
-        button_back_to("your friends", [ @world, :keys ], variant: :secondary)
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+        navigation_bar.button_back_to("your friends", [ @world, :keys ])
       end
 
       app_layout.page_container(class: "max-w-md") do
@@ -50,13 +50,12 @@ class Views::WorldInvitations::Edit < Views::Base
           end
         end
 
-        div(class: "flex flex-col gap-0.5") do
+        div(class: "flex flex-col gap-1.5") do
           Components::WorldInvitationForm(invitation: @invitation)
           Components::ConfirmDeleteButton(
             url: @invitation,
-            variant: :link,
             confirm_label: "really cancel",
-            class: "self-center text-muted-foreground",
+            class: "self-center",
           ) do
             "cancel invitation"
           end

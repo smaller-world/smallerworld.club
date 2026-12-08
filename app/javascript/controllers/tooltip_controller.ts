@@ -134,8 +134,24 @@ export default class TooltipController extends Typed(Controller<HTMLElement>, {
         }
       }
     } else if (this.contentValue) {
+      const dialogPanel = this.element.closest<HTMLElement>("el-dialog-panel");
       this.#tippy = tippy(this.element, {
         ...props,
+        ...(dialogPanel && {
+          appendTo: () => dialogPanel,
+          popperOptions: {
+            modifiers: [
+              {
+                name: "preventOverflow",
+                options: { boundary: [], rootBoundary: "viewport" },
+              },
+              {
+                name: "flip",
+                options: { boundary: [], rootBoundary: "viewport" },
+              },
+            ],
+          },
+        }),
         arrow: roundArrow,
         inertia: true,
       });

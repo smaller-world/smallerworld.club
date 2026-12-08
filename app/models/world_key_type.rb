@@ -32,6 +32,7 @@ class WorldKeyType < ApplicationRecord
 
   belongs_to :world
   has_many :world_posts, through: :world, source: :posts
+  has_many :world_key_types, through: :world, source: :key_types
 
   has_many :keys, class_name: "WorldKey", foreign_key: :type_id, inverse_of: :type # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :invitations,
@@ -54,12 +55,21 @@ class WorldKeyType < ApplicationRecord
 
   # == Hooks ==
 
-  before_destroy :ensure_unused, prepend: true
+  before_destroy :ensure_deletable, prepend: true
   after_destroy :remove_from_posts
 
   # == Scopes ==
-  scope :alphabetical, -> () {
-    order(:name)
+
+  scope :alphabetical, ->(missing_keys_last: false) {
+    next order(:name) unless missing_keys_last
+
+    order(Arel.sql(<<~SQL.squish)).order(:name)
+      NOT EXISTS (
+        SELECT 1 FROM world_keys
+        WHERE world_keys.world_id = world_key_types.world_id
+          AND world_keys.type_id = world_key_types.id
+      )
+    SQL
   }
 
   # == Default Types ==
@@ -83,10 +93,21 @@ class WorldKeyType < ApplicationRecord
 
   private
 
+  # == Helpers ==
+
+  sig { returns(T::Boolean) }
+  def world_has_other_key_types?
+    world_key_types.where.not(id:).exists?
+  end
+
   # == Callbacks ==
 
   sig { void }
-  def ensure_unused
+  def ensure_deletable
+    deleting_world = destroyed_by_association&.name == :key_types
+    # Serialize key type deletions within the same world.
+    World.where(id: world_id).lock("FOR NO KEY UPDATE").pick(:id) unless deleting_world
+
     # Prevent new keys or invitations from referencing the type during deletion.
     WorldKeyType.where(id:).lock.pick(:id)
 
@@ -107,6 +128,11 @@ class WorldKeyType < ApplicationRecord
       )
     end
     throw :abort if active_keys || pending_invitations
+
+    return if deleting_world || world_has_other_key_types?
+
+    errors.add(:base, :last_key_type, message: "your world needs at least one key type")
+    throw :abort
   end
 
   sig { void }

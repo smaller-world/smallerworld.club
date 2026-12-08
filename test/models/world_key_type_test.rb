@@ -48,6 +48,8 @@ class WorldKeyTypeTest < ActiveSupport::TestCase
   end
 
   test "deletion reports both active keys and pending invitations" do
+    @world.key_types.where.not(id: @type.id).destroy_all
+    assert_equal [ @type.id ], @world.key_types.reload.ids
     @world.keys.create!(recipient: users(:sue), type: @type)
     @world.invitations.create!(recipient: users(:jane), key_type: @type)
 

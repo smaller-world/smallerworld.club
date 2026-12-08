@@ -17,21 +17,20 @@ class Views::WorldKeyTypes::Edit < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "edit key type") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
         if @return_url
-          button_link_to("back", @return_url, variant: :secondary, icon: "huge/link-backward")
+          navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
-          button_back_to("your friends", [ @world, :keys ], variant: :secondary)
+          navigation_bar.button_back_to("your friends", [ @world, :keys ])
         end
       end
 
-      app_layout.page_container(class: "max-w-md gap-0.5") do
+      app_layout.page_container(class: "max-w-md gap-1.5") do
         Components::WorldKeyTypeForm(key_type: @key_type, return_url: @return_url)
         Components::ConfirmDeleteButton(
           url: world_key_type_path(@key_type, return_to: @return_url),
           description: "this key type will be removed from posts that use it.",
-          variant: :link,
-          class: "self-center text-muted-foreground",
+          class: "self-center",
         ) do
           "delete key type"
         end

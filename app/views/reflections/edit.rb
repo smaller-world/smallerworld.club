@@ -23,8 +23,8 @@ class Views::Reflections::Edit < Views::Base
                     localized_date
                   end,
     ) do |app_layout|
-      app_layout.with_navigation do
-        button_back_to("the dock", places_dock_path, variant: :secondary)
+      app_layout.with_navigation do |navigation_bar|
+        navigation_bar.button_back_to("the dock", places_dock_path)
       end
 
       app_layout.page_container do

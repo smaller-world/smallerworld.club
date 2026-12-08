@@ -25,7 +25,7 @@ class Components::AppHeader < Components::Base
             site_name
           end
         end
-        menu.with_content(anchor: :bottom) do |menu_content|
+        menu.with_content(anchor: :bottom, class: "w-fit") do |menu_content|
           menu_content(menu_content)
         end
       end

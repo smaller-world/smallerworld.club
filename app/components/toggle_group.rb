@@ -9,6 +9,7 @@ class Components::ToggleGroup < Components::Base
       multiple: T::Boolean,
       selected: T.nilable(T.any(String, T::Array[String])),
       disabled: T::Boolean,
+      required: T::Boolean,
       variant: T.nilable(Symbol),
       size: T.nilable(Symbol),
       spacing: Integer,
@@ -20,6 +21,7 @@ class Components::ToggleGroup < Components::Base
     multiple: false,
     selected: nil,
     disabled: false,
+    required: false,
     variant: nil,
     size: nil,
     spacing: 2,
@@ -36,6 +38,7 @@ class Components::ToggleGroup < Components::Base
     @multiple = multiple
     @selected = T.let(Array(selected), T::Array[String])
     @disabled = disabled
+    @required = required
     @variant = variant
     @size = size
     @spacing = spacing
@@ -54,7 +57,9 @@ class Components::ToggleGroup < Components::Base
       role: :group,
       class: "toggle-group group/toggle-group",
       style: "--gap: #{@spacing};",
-      aria: { orientation: @orientation },
+      aria: {
+        orientation: @orientation,
+      },
       data: {
         slot: "toggle-group",
         variant: @variant,
@@ -62,13 +67,15 @@ class Components::ToggleGroup < Components::Base
         spacing: @spacing,
         orientation: @orientation,
         multiple: ("" if @multiple),
+        required: ("" if @required),
         disabled: ("" if @disabled),
         controller: "toggle-group",
         action: [
           "click->toggle-group#activate",
           "focusin->toggle-group#trackFocus",
           "keydown->toggle-group#navigate",
-          "turbo:morph-element->toggle-group#reconcile",
+          "turbo:morph-element->toggle-group#reconcile:self",
+          "reset@document->toggle-group#reset",
         ],
       },
       &content
@@ -80,6 +87,7 @@ class Components::ToggleGroup < Components::Base
   sig do
     params(
       value: String,
+      invalid: T::Boolean,
       disabled: T::Boolean,
       variant: Symbol,
       size: Symbol,
@@ -87,7 +95,15 @@ class Components::ToggleGroup < Components::Base
       content: T.proc.params(component: Components::ToggleGroup::Item).void,
     ).void
   end
-  def item(value:, disabled: @disabled, variant: :default, size: :default, **attributes, &content)
+  def item(
+    value:,
+    invalid: false,
+    disabled: @disabled,
+    variant: :default,
+    size: :default,
+    **attributes,
+    &content
+  )
     unless @values.add?(value)
       raise InvalidParameter.new(parameter: :value, value:)
     end
@@ -96,6 +112,7 @@ class Components::ToggleGroup < Components::Base
     @has_tab_stop ||= tab_stop
     render Item.new(
       value:,
+      invalid:,
       spacing: @spacing,
       pressed: @selected.include?(value),
       disabled:,

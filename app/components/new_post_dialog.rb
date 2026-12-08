@@ -90,11 +90,12 @@ class Components::NewPostDialog < Components::Base
               item_group.item(
                 element: :a,
                 href: url_for([ :new, @world, :post, type_id: post_type.id ]),
-                variant: :outline,
+                variant: :muted,
                 size: :sm,
                 data: {
                   action: "dialog#closeAndClick",
                 },
+                class: "flex-1",
               ) do |item|
                 item.media(variant: :icon) do
                   Icon(post_type.icon)
@@ -106,9 +107,10 @@ class Components::NewPostDialog < Components::Base
                 end
               end
               button_link_to(
-                "edit",
                 [ :edit, post_type ],
-                size: :sm,
+                variant: :ghost,
+                size: :icon_sm,
+                icon: "huge/settings-01",
                 class: "text-muted-foreground",
                 data: {
                   action: "dialog#closeAndClick",
@@ -122,8 +124,9 @@ class Components::NewPostDialog < Components::Base
           item_group.item(
             element: :a,
             href: url_for([ :new, @world, :post_type ]),
-            variant: :muted,
+            variant: :outline,
             size: :sm,
+            class: "border-dashed",
             data: {
               action: "dialog#closeAndClick",
             },

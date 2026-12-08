@@ -51,7 +51,7 @@ class WorldKeyGrantsTest < ApplicationSystemTestCase
 
     sign_in_as(owner)
     visit world_keys_path(world)
-    click_link "add a friend to your world"
+    click_link "invite a friend to your world", href: new_world_key_grant_path(world), match: :first
     find("label", text: "chosen family").click
     link = find_button("copy invite link")["data-clipboard-copy-value"]
 

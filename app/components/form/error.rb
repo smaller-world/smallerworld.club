@@ -6,11 +6,9 @@ class Components::Form
     # == Template ==
 
     sig do
-      override.params(
-        content: T.nilable(
-          T.proc.params(field_error: Components::FieldError).returns(T.anything),
-        ),
-      ).void
+      override
+        .params(content: T.nilable(T.proc.params(field_error: Components::FieldError).void))
+        .void
     end
     def view_template(&content)
       Components::FieldError(messages: field.errors, **attributes, &content)

@@ -93,7 +93,7 @@ class WorldKey < ApplicationRecord
 
   # == Hooks ==
 
-  after_initialize :set_invitation, unless: :invitation_id?
+  before_create :set_invitation, unless: :invitation_id?
   after_create_commit :create_notification_for_world_owner!
   after_create_commit :broadcast_world_keys_page_refresh
   after_update :update_visibility_on_posts, if: [ :preserve_historical_access?, :saved_change_to_type_id? ]
@@ -136,13 +136,13 @@ class WorldKey < ApplicationRecord
   # == Subscribed Post Types ==
 
   sig { returns(T::Array[String]) }
-  def subscribed_post_types_ids
+  def subscribed_post_type_ids
     world_post_type_ids - muted_post_type_ids
   end
 
   sig { params(value: T::Array[String]).void }
   def subscribed_post_type_ids=(value)
-    self.muted_post_type_ids = world_post_ids - value
+    self.muted_post_type_ids = world_post_type_ids - value
   end
 
   # == Grants ==

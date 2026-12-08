@@ -12,6 +12,7 @@ import {
 } from "stimulus-library";
 import { VisibilityController } from "stimulus-use";
 
+import AccordionController from "./accordion_controller";
 import AppSettingsBridgeController from "./app_settings_bridge_controller";
 import { application } from "./application";
 import AsyncItemController from "./async_item_controller";
@@ -19,6 +20,7 @@ import AsyncSubmissionController from "./async_submission_controller";
 import AutoclickController from "./autoclick_controller";
 import AutoplayController from "./autoplay_controller";
 import CheckableProxyController from "./checkable_proxy_controller";
+import CheckboxMirrorController from "./checkbox_mirror_controller";
 import ClearableFileInputController from "./clearable_file_input_controller";
 import ClickController from "./click_controller";
 import ClickTrackingController from "./click_tracking_controller";
@@ -61,11 +63,13 @@ import PhoneNumberInputController from "./phone_number_input_controller";
 import PhoneNumberVerificationFormController from "./phone_number_verification_form_controller";
 import PostDraftController from "./post_draft_controller";
 import PostDraftInfoController from "./post_draft_info_controller";
+import PostFormNotificationsPreviewController from "./post_form_notifications_preview_controller";
+import PostFormRecipientControlsController from "./post_form_recipient_controls_controller";
+import PostFormSharingKeyTypeDefaultsController from "./post_form_sharing_key_type_defaults_controller";
+import PostFormSharingNotificationDefaultsController from "./post_form_sharing_notification_defaults_controller";
 import PostFormTypeController from "./post_form_type_controller";
 import PostTimestampController from "./post_timestamp_controller";
 import RadioGroupDirtyController from "./radio_group_dirty_controller";
-import RadioGroupItemController from "./radio_group_item_controller";
-import RadioToggleController from "./radio_toggle_controller";
 import ReportFormController from "./report_form_controller";
 import ReturnToSelfController from "./return_to_self_controller";
 import SelectAllController from "./select_all_controller";
@@ -122,13 +126,12 @@ application.register("lightbox", LightboxController);
 application.register("forward-click", ForwardClickController);
 application.register("forward-event", ForwardEventController);
 application.register("checkable-proxy", CheckableProxyController);
+application.register("checkbox-mirror", CheckboxMirrorController);
 application.register("radio-group-dirty", RadioGroupDirtyController);
-application.register("radio-group-item", RadioGroupItemController);
 application.register(
   "mirror-selected-radio-group-item",
   MirrorSelectedRadioGroupItemController,
 );
-application.register("radio-toggle", RadioToggleController);
 application.register("return-to-self", ReturnToSelfController);
 application.register("async-submission", AsyncSubmissionController);
 application.register("dismissable", DismissableController);
@@ -159,6 +162,7 @@ application.register(
 application.register("app-settings-bridge", AppSettingsBridgeController);
 
 // == General components
+application.register("accordion", AccordionController);
 application.register("toggle", ToggleController);
 application.register("toggle-group", ToggleGroupController);
 application.register("font-weight-preview", FontWeightPreviewController);
@@ -189,6 +193,22 @@ application.register("post-timestamp", PostTimestampController);
 application.register("post-draft", PostDraftController);
 application.register("post-draft-info", PostDraftInfoController);
 application.register("post-form-type", PostFormTypeController);
+application.register(
+  "post-form-notifications-preview",
+  PostFormNotificationsPreviewController,
+);
+application.register(
+  "post-form-recipient-controls",
+  PostFormRecipientControlsController,
+);
+application.register(
+  "post-form-sharing-key-type-defaults",
+  PostFormSharingKeyTypeDefaultsController,
+);
+application.register(
+  "post-form-sharing-notification-defaults",
+  PostFormSharingNotificationDefaultsController,
+);
 application.register("report-form", ReportFormController);
 application.register(
   "messaging-platform-dropdown",

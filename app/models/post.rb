@@ -144,6 +144,9 @@ class Post < ApplicationRecord
 
   # == Hooks ==
 
+  after_initialize :set_user_ids_to_notify,
+    if: [ :new_record?, :notify_by_default? ],
+    unless: :user_ids_to_notify_came_from_user?
   before_validation :chomp_rich_text_body!, if: :body?
   before_validation :filter_visible_to_key_type_ids!, if: :visible_to_key_type_ids?
   before_validation :filter_visible_to_user_ids!, if: :visible_to_user_ids?
@@ -151,7 +154,7 @@ class Post < ApplicationRecord
   before_validation :filter_user_ids_to_notify!, if: :user_ids_to_notify?
   before_save :set_plain_body
   after_save :preserve_images_attachments_ordering, if: :images_attachments_changed?
-  after_create_commit :create_notifications, if: :user_ids_to_notify?
+  after_save_commit :create_notifications, if: [ :user_ids_to_notify?, :notification_selection_changed? ]
   broadcasts_world_items
 
   sig { override.params(report: Report).void }
@@ -213,24 +216,29 @@ class Post < ApplicationRecord
   # == Notifications ==
 
   sig { returns(User::PrivateRelation) }
+  def type_subscribers
+    subscribed_keys = world_keys.where.not("? = ANY(world_keys.muted_post_type_ids)", type_id)
+    User.where(id: subscribed_keys.select(:recipient_id))
+  end
+
+  sig { returns(User::PrivateRelation) }
   def subscribers
     return User.none if reports.not_dismissed.exists?
 
-    subscriber_keys = world_keys.where(type_id: visible_to_key_type_ids)
+    audience_keys = world_keys.where(type_id: visible_to_key_type_ids)
       .or(world_keys.where(recipient_id: visible_to_user_ids))
       .where.not(recipient_id: hidden_from_user_ids)
-      .where.not("? = ANY(world_keys.muted_post_type_ids)", type_id)
-    User.where(id: subscriber_keys.select(:recipient_id))
+    type_subscribers.where(id: audience_keys.select(:recipient_id))
   end
 
   sig { returns(User::PrivateRelation) }
   def users_to_notify
-    User.where(id: user_ids_to_notify)
+    subscribers.where(id: user_ids_to_notify)
   end
 
   sig { override.params(recipient: User).returns(T.nilable(Notification::Message)) }
   def notification_message(recipient:)
-    if recipient.id.in?(user_ids_to_notify)
+    if users_to_notify.include?(recipient)
       world = world!
       Notification::Message.new(
         target_url: [ world, anchor: dom_id(self) ],
@@ -357,6 +365,11 @@ class Post < ApplicationRecord
   # == Callbacks ==
 
   sig { void }
+  def set_user_ids_to_notify
+    self.user_ids_to_notify = notify_by_default? ? subscribers.pluck(:id) : []
+  end
+
+  sig { void }
   def filter_visible_to_key_type_ids!
     world_key_types.reset
     self.visible_to_key_type_ids &= world_key_type_ids
@@ -402,13 +415,26 @@ class Post < ApplicationRecord
     update_column("ordered_images_attachment_ids", images_attachments.map(&:id)) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  sig { returns(T::Boolean) }
+  def notification_selection_changed?
+    saved_change_to_user_ids_to_notify? &&
+      user_ids_to_notify.to_set != user_ids_to_notify_before_last_save.to_a.to_set
+  end
+
   sig { void }
   def create_notifications
-    subscribers.find_each do |subscriber|
-      notifications.create!(
-        recipient: subscriber,
-        delivery_delay: NOTIFICATION_DELIVERY_DELAY,
-      )
+    Post.transaction do
+      # Serialize notification creation for this post across overlapping saves.
+      if (post = Post.lock.find_by(id:))
+        post.users_to_notify
+          .where.not(id: post.notifications.select(:recipient_id))
+          .find_each do |user|
+            post.notifications.create!(
+              recipient: user,
+              delivery_delay: NOTIFICATION_DELIVERY_DELAY,
+            )
+          end
+      end
     end
   end
 end

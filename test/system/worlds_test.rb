@@ -4,6 +4,8 @@
 require "application_system_test_case"
 
 class WorldsTest < ApplicationSystemTestCase
+  include ActiveJob::TestHelper
+
   test "a user creates their first world from home" do
     user = users(:jane)
     user.update!(email_address: "jane@example.com")
@@ -25,11 +27,16 @@ class WorldsTest < ApplicationSystemTestCase
     assert_no_link "create your world"
   end
 
-  test "owner resumes a draft and publishes it to the selected key type" do
+  test "owner resumes a draft and publishes with its sharing and notification choices" do
     owner = users(:bob)
     world = create_world(owner:, name: "Draft World")
     friend = users(:sue)
+    included_friend = users(:jane)
     create_member_key(world:, recipient: friend)
+    other_type = world.key_types.create!(name: "close friends", color: "pink")
+    world.keys.create!(recipient: included_friend, type: other_type)
+    share_friend = "button[aria-label='shared with #{friend.name} without a notification']"
+    notify_included_friend = "button[aria-label='shared with #{included_friend.name} with a notification']"
 
     sign_in_as(owner)
 
@@ -62,7 +69,17 @@ class WorldsTest < ApplicationSystemTestCase
 
     clock.set_fixed_time((time + 3.minutes).iso8601)
     find("label", text: "new friends").click
-    assert_selector("p", text: saved_text, wait: 10) { |label| label.text != body_save }
+    type_save = find("p", text: saved_text, wait: 10) { |label| label.text != body_save }.text
+
+    clock.set_fixed_time((time + 4.minutes).iso8601)
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "button[aria-label='shared with #{friend.name} with a notification'][aria-pressed='true']"
+      find(share_friend).click
+      find(notify_included_friend).click
+      click_button "close"
+    end
+    assert_selector("p", text: saved_text, wait: 10) { |label| label.text != type_save }
 
     visit world_path(world)
     click_button "new post"
@@ -74,15 +91,30 @@ class WorldsTest < ApplicationSystemTestCase
       assert_selector "lexxy-editor[name='post[body]'] [contenteditable='true']",
         text: body
       find("label", text: "new friends").assert_selector('[role="checkbox"][aria-checked="true"]')
-      click_button "submit post"
+      click_button "advanced settings"
+      within("dialog[open]") do
+        assert_selector "#{share_friend}[aria-pressed='true']"
+        assert_selector "#{notify_included_friend}[aria-pressed='true']"
+        click_button "close"
+      end
+      assert_enqueued_jobs 1, only: DeliverNotificationJob do
+        click_button "submit post"
+        assert_current_path world_path(world), ignore_query: true
+      end
     end
 
-    assert_current_path world_path(world), ignore_query: true
     assert_text "a draft title"
     assert_text body
     assert_text "😀"
+    post = world.posts.select { |published_post| published_post.title == "a draft title" }.sole
+    notification = post.notifications.find_by!(recipient: included_friend)
+    assert_enqueued_with(job: DeliverNotificationJob, args: [ notification ])
 
     sign_in_as(friend)
+    visit world_path(world)
+    assert_text body
+
+    sign_in_as(included_friend)
     visit world_path(world)
     assert_text body
   end

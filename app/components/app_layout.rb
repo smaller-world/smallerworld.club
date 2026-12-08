@@ -164,15 +164,11 @@ class Components::AppLayout < Components::Base
     @head_block = content
   end
 
-  sig { params(attributes: T.untyped, content: T.proc.void).void }
+  sig do
+    params(attributes: T.untyped, content: T.proc.params(navigation_bar: Components::AppNavigationBar).void).void
+  end
   def with_navigation(**attributes, &content)
-    @navigation_block = ->() {
-      section(
-        hidden: hotwire_native_app?,
-        **mix({ class: "app-navigation" }, attributes),
-        &content
-      )
-    }
+    @navigation_block = -> { Components::AppNavigationBar(**attributes, &content) }
   end
 
   sig { params(content: T.proc.void).void }

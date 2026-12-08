@@ -42,8 +42,8 @@ class Views::Worlds::Show < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: @world.name) do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do
-        navigation_buttons
+      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+        navigation_buttons(navigation_bar)
       end
 
       if @current_user == @owner
@@ -159,7 +159,7 @@ class Views::Worlds::Show < Views::Base
               button_link_to(
                 "your friends",
                 [ @world, :keys ],
-                variant: :outline,
+                variant: :secondary,
                 size: :lg,
                 icon: "huge/user-group",
                 class: "world-action-button",
@@ -210,25 +210,23 @@ class Views::Worlds::Show < Views::Base
 
   # == Helpers ==
 
-  sig { void }
-  def navigation_buttons
-    button_back_to(:home, variant: :secondary)
+  sig { params(navigation_bar: Components::AppNavigationBar).void }
+  def navigation_buttons(navigation_bar)
+    navigation_bar.button_back_to(:home)
 
     if allowed_to?(:manage?, @world)
-      button_link_to(
+      navigation_bar.button_link_to(
         "edit",
         [ :edit, @world ],
         icon: "huge/pencil-edit-01",
-        variant: :secondary,
         data: {
           controller: "button-bridge",
         },
       )
     elsif @world_key
-      button_link_to(
+      navigation_bar.button_link_to(
         "settings",
         @world_key,
-        variant: :secondary,
         icon: "huge/settings-01",
         data: {
           controller: "button-bridge",

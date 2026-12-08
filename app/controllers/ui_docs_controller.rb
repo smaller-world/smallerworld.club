@@ -13,12 +13,18 @@ class UiDocsController < PublicController
   def show
     component = params.fetch(:component)
     case component
-    when "alerts"
-      render Views::UiDocs::Alerts
-    when "toggles"
-      render Views::UiDocs::Toggles
+    when "accordion"
+      render Views::UiDocs::Accordion
+    when "alert"
+      render Views::UiDocs::Alert
+    when "dropdown-menu"
+      render Views::UiDocs::DropdownMenu
+    when "toggle"
+      render Views::UiDocs::Toggle
+    when "toggle-group"
+      render Views::UiDocs::ToggleGroup
     else
-      redirect_to(ui_docs_path, alert: "no docs for: #{component}")
+      raise ActiveRecord::RecordNotFound, "No such component"
     end
   end
 end

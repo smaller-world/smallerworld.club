@@ -77,6 +77,10 @@
     }
   }
 
+  .post-reactions {
+    @apply flex flex-1 flex-wrap gap-1;
+  }
+
   .post-form {
     @apply data-post-draft-restoring-value:loading;
 
@@ -88,11 +92,29 @@
     }
   }
 
-  .post-form-checkbox-label {
-    @apply grow-0 text-sm font-normal text-muted-foreground;
+  .post-form-sharing-dialog-key-type-card {
+    box-shadow: unset;
+
+    @apply border;
+
+    &:has(.post-form-sharing-dialog-key-type-mirror-checkbox[data-checked]) {
+      @apply border-key-foreground;
+    }
+
+    &:not(
+      :has(.post-form-sharing-dialog-key-type-mirror-checkbox[data-checked])
+    ) {
+      @apply border-dashed;
+    }
   }
 
-  .post-reactions {
-    @apply flex flex-1 flex-wrap gap-1;
+  .post-form-sharing-dialog-recipient-item {
+    @apply px-0 py-1;
+
+    &:has([data-slot="toggle-group-item"][value="hidden"][data-pressed]) {
+      [data-slot="item-title"] {
+        @apply text-muted-foreground;
+      }
+    }
   }
 }

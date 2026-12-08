@@ -35,21 +35,39 @@ class Components::RadioGroup < Components::Base
 
   sig do
     params(
-      value: T.nilable(T.any(String, T::Boolean)),
-      checked: T::Boolean,
+      value: String,
       invalid: T::Boolean,
+      disabled: T::Boolean,
+      readonly: T::Boolean,
+      required: T::Boolean,
+      checked: T::Boolean,
       toggleable: T::Boolean,
+      input: T::Hash[Symbol, T.untyped],
       attributes: T.untyped,
     ).void
   end
   def item(
-    value: nil,
-    checked: false,
+    value:,
     invalid: false,
+    disabled: false,
+    readonly: false,
+    required: false,
+    checked: false,
     toggleable: toggleable?,
+    input: {},
     **attributes
   )
-    render Components::RadioGroupItem.new(value:, checked:, invalid:, toggleable:)
+    render Item.new(
+      value:,
+      invalid:,
+      disabled:,
+      readonly:,
+      required:,
+      checked:,
+      toggleable:,
+      input:,
+      **attributes,
+    )
   end
 
   sig { params(attributes: T.untyped, content: T.proc.void).void }
