@@ -159,16 +159,22 @@ class Components::Form < Superform::Rails::Form
     params(
       key: Symbol,
       attributes: T.untyped,
-      content: T.nilable(T.proc.params(field_label: Components::FieldLabel).returns(T.anything)),
+      content: T.nilable(T.proc.params(field_label: Components::FieldLabel).void),
     ).void
   end
   def label_for(key, **attributes, &content)
     render field(key).label(**attributes, &content)
   end
 
-  sig { params(key: Symbol, attributes: T.untyped).void }
-  def error_for(key, **attributes)
-    render field(key).error(**attributes)
+  sig do
+    params(
+      key: Symbol,
+      attributes: T.untyped,
+      content: T.nilable(T.proc.params(field_error: Components::FieldError).void),
+    ).void
+  end
+  def error_for(key, **attributes, &content)
+    render field(key).error(**attributes, &content)
   end
 
   sig { params(key: Symbol).returns(T.nilable(T::Hash[Symbol, T.untyped])) }

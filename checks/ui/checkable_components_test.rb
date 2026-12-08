@@ -19,16 +19,16 @@ class CheckableComponentsTest < ApplicationSystemTestCase
         <label for="disabled-checkbox-input">disabled checkbox</label>
         #{Components::Checkbox.new(id: "disabled-checkbox-input", disabled: true).call}
         <label for="disabled-radio-input">disabled radio</label>
-        #{Components::RadioGroupItem.new(id: "disabled-radio-input", name: "disabled", value: "one", disabled: true).call}
+        #{Components::RadioGroup::Item.new(id: "disabled-radio-input", name: "disabled", value: "one", disabled: true).call}
         <label for="disabled-toggleable-radio-input">disabled toggleable radio</label>
-        #{Components::RadioGroupItem.new(id: "disabled-toggleable-radio-input", name: "disabled", value: "two", disabled: true, toggleable: true).call}
+        #{Components::RadioGroup::Item.new(id: "disabled-toggleable-radio-input", name: "disabled", value: "two", disabled: true, toggleable: true).call}
         <label id="radio-one-label">
           first radio
-          #{Components::RadioGroupItem.new(name: "radio", value: "one", checked: true).call}
+          #{Components::RadioGroup::Item.new(name: "radio", value: "one", checked: true).call}
         </label>
         <label>
           second radio
-          #{Components::RadioGroupItem.new(name: "radio", value: "two").call}
+          #{Components::RadioGroup::Item.new(name: "radio", value: "two").call}
         </label>
         <button type="submit" name="save" value="1">save controls</button>
         <button type="reset">reset controls</button>
@@ -59,8 +59,8 @@ class CheckableComponentsTest < ApplicationSystemTestCase
     optional_states = %w[disabled readonly required invalid]
     active_states = %w[checked disabled readonly required invalid]
     native_states = %w[checked disabled readonly required]
-    [ Components::Checkbox, Components::Switch, Components::RadioGroupItem ].each do |component|
-      document = Nokogiri::HTML.fragment(component.new.call)
+    [ Components::Checkbox, Components::Switch, Components::RadioGroup::Item ].each do |component|
+      document = Nokogiri::HTML.fragment(component.new(value: "one").call)
       proxy = document.at_css("[role]")
       input = document.at_css("input")
       assert_equal "false", proxy["aria-checked"]
@@ -71,6 +71,7 @@ class CheckableComponentsTest < ApplicationSystemTestCase
       assert_equal "-1", input["tabindex"]
 
       document = Nokogiri::HTML.fragment(component.new(
+        value: "one",
         checked: true,
         disabled: true,
         readonly: true,
@@ -98,9 +99,9 @@ class CheckableComponentsTest < ApplicationSystemTestCase
   end
 
   test "proxy keeps aria state synchronized with the native input" do
-    markup = [ Components::Checkbox, Components::Switch, Components::RadioGroupItem ].each_with_index.map do |component, index|
+    markup = [ Components::Checkbox, Components::Switch, Components::RadioGroup::Item ].each_with_index.map do |component, index|
       id = "aria-checkable-#{index}"
-      "<label for=\"#{id}\">control</label>" + component.new(id:, checked: true, disabled: true, readonly: true, required: true).call
+      "<label for=\"#{id}\">control</label>" + component.new(id:, value: "one", checked: true, disabled: true, readonly: true, required: true).call
     end.join
     page.execute_script(<<~JS, markup)
       document.body.insertAdjacentHTML("beforeend", '<div id="aria-checkables">' + arguments[0] + '</div>');
@@ -152,28 +153,28 @@ class CheckableComponentsTest < ApplicationSystemTestCase
   end
 
   test "form switch uses model state, validation errors and Rails boolean values" do
-    post = Post.new(quiet: true)
-    post.errors.add(:quiet, "is invalid")
+    post = Post.new(notify_by_default: true)
+    post.errors.add(:notify_by_default, "is invalid")
     markup = Components::Form.new(post, action: "/", method: :get, id: "builder-switch").call do |form|
-      form.wrapped(form.field(:quiet).switch(size: :sm))
+      form.wrapped(form.field(:notify_by_default).switch(size: :sm))
     end
     page.execute_script('document.body.insertAdjacentHTML("beforeend", arguments[0])', markup)
 
     within("#builder-switch") do
-      assert_selector '[role="switch"][aria-labelledby="post_quiet_label"][aria-invalid="true"][data-size="sm"]'
-      assert_selector 'label#post_quiet_label[for="post_quiet"]'
-      assert_selector "#post_quiet:checked", visible: :all
-      assert_selector 'input[type="hidden"][name="post[quiet]"][value="0"]', visible: :all
-      assert_selector '#post_quiet[name="post[quiet]"][value="1"]', visible: :all
+      assert_selector '[role="switch"][aria-labelledby="post_notify_by_default_label"][aria-invalid="true"][data-size="sm"]'
+      assert_selector 'label#post_notify_by_default_label[for="post_notify_by_default"]'
+      assert_selector "#post_notify_by_default:checked", visible: :all
+      assert_selector 'input[type="hidden"][name="post[notify_by_default]"][value="0"]', visible: :all
+      assert_selector '#post_notify_by_default[name="post[notify_by_default]"][value="1"]', visible: :all
     end
 
     query = page.evaluate_script('new URLSearchParams(new FormData(document.getElementById("builder-switch"))).toString()')
-    assert_equal "1", Rack::Utils.parse_nested_query(query).dig("post", "quiet")
+    assert_equal "1", Rack::Utils.parse_nested_query(query).dig("post", "notify_by_default")
 
     find('#builder-switch [role="switch"]').click
-    assert_no_selector "#post_quiet:checked", visible: :all
+    assert_no_selector "#post_notify_by_default:checked", visible: :all
     query = page.evaluate_script('new URLSearchParams(new FormData(document.getElementById("builder-switch"))).toString()')
-    assert_equal "0", Rack::Utils.parse_nested_query(query).dig("post", "quiet")
+    assert_equal "0", Rack::Utils.parse_nested_query(query).dig("post", "notify_by_default")
   end
 
   test "switch toggles with pointer, label, space and enter and resets with its form" do
@@ -206,8 +207,8 @@ class CheckableComponentsTest < ApplicationSystemTestCase
     assert_equal 44, find('[role="switch"][data-size="default"]', match: :first).evaluate_script("this.offsetWidth")
     assert_equal 28, find('[role="switch"][data-size="sm"]').evaluate_script("this.offsetWidth")
 
-    [ Components::Checkbox, Components::RadioGroupItem ].each do |component|
-      document = Nokogiri::HTML.fragment(component.new(disabled: true).call)
+    [ Components::Checkbox, Components::RadioGroup::Item ].each do |component|
+      document = Nokogiri::HTML.fragment(component.new(value: "one", disabled: true).call)
       assert_equal "-1", document.at_css("[role]")&.[]("tabindex")
       assert_equal "true", document.at_css("[role]")&.[]("aria-disabled")
       assert document.at_css("input[disabled]")

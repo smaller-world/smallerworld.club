@@ -10,7 +10,7 @@ const targets = {
   editAnchor: HTMLAnchorElement,
 };
 
-export default class PostTypeSelectController extends Typed(
+export default class PostFormTypeController extends Typed(
   Controller<HTMLSelectElement>,
   { values, targets },
 ) {

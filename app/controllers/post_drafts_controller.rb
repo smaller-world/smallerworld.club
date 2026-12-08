@@ -14,8 +14,12 @@ class PostDraftsController < ApplicationController
           :emoji,
           :title,
           :body,
-          visible_to_key_type_ids: [],
+          :notify_by_default,
           images: [],
+          visible_to_key_type_ids: [],
+          visible_to_user_ids: [],
+          hidden_from_user_ids: [],
+          user_ids_to_notify: [],
         ])
         authorize!(world, to: :manage?)
         post = world.posts.build(**post_params)

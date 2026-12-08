@@ -1,39 +1,58 @@
 @layer base-components {
-  /* Base styles */
-
   .table-container {
+    /* Base styles */
     @apply relative w-full overflow-x-auto;
   }
 
   :where(.table-container) > .table {
+    /* Base styles */
     @apply w-full caption-bottom text-sm;
+
+    /* Customizations */
+    /* Scope the selector so Tailwind's table utility can be used independently. */
   }
 
   .table-header {
+    /* Base styles */
     @apply [&_tr]:border-b;
   }
 
   .table-body {
+    /* Base styles */
     @apply [&_tr:last-child]:border-0;
   }
 
   .table-footer {
+    /* Base styles */
     @apply border-t bg-muted/50 font-medium [&>tr]:last:border-b-0;
   }
 
   :where(.table-container) .table-row {
+    /* Base styles */
     @apply border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted;
+
+    /* Customizations */
+    /* Scope the selector so Tailwind's table-row utility can be used independently. */
   }
 
   .table-head {
-    @apply h-12 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0;
+    /* Base styles */
+    @apply h-12 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground has-[[role=checkbox]]:pr-0;
   }
 
   :where(.table-container) .table-cell {
-    @apply p-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0;
+    /* Base styles */
+    @apply p-3 align-middle whitespace-nowrap has-[[role=checkbox]]:pr-0;
+
+    /* Customizations */
+    /* Scope the selector so Tailwind's table-cell utility can be used independently. */
   }
 
   :where(.table-container) .table-caption {
+    /* Base styles */
     @apply mt-4 text-sm text-muted-foreground;
+
+    /* Customizations */
+    /* Scope the selector so Tailwind's table-caption utility can be used independently. */
   }
 }

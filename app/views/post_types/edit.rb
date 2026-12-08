@@ -17,25 +17,23 @@ class Views::PostTypes::Edit < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "edit post type") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
         if @return_url
-          button_link_to("back", @return_url, variant: :secondary, icon: "huge/link-backward")
+          navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
-          button_back_to(
+          navigation_bar.button_back_to(
             @world.name,
             [ @world, new_post: 1 ],
-            variant: :secondary,
           )
         end
       end
 
-      app_layout.page_container(class: "max-w-md gap-0.5") do
+      app_layout.page_container(class: "max-w-md gap-1.5") do
         Components::PostTypeForm(post_type: @post_type, return_url: @return_url)
         Components::ConfirmDeleteButton(
           url: @post_type,
           description: "all posts of this type will be deleted.",
-          variant: :link,
-          class: "self-center text-muted-foreground",
+          class: "self-center",
         ) do
           "delete post type"
         end

@@ -12,7 +12,7 @@
     main {
       @apply flex flex-1 flex-col gap-6 p-4;
 
-      &:has(> .app-navigation) {
+      &:has(> .app-navigation-bar) {
         @apply not-native:pt-1;
       }
     }
@@ -26,7 +26,7 @@
     }
   }
 
-  .app-navigation {
+  .app-navigation-bar {
     @apply flex w-full max-w-lg items-center justify-between gap-4 self-center;
   }
 

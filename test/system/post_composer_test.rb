@@ -1,0 +1,262 @@
+# typed: strict
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+class PostComposerTest < ApplicationSystemTestCase
+  include ActiveJob::TestHelper
+
+  test "new post keeps the sharing card and advanced settings in sync" do
+    owner = users(:bob)
+    eligible_friend = users(:sue)
+    muted_friend = users(:jane)
+    other_friend = User.create!(
+      name: "Alex",
+      email_address: "alex@example.com",
+      phone_number: "+14165550177",
+      time_zone_name: "America/Toronto",
+    )
+    world = create_world(owner:)
+    key_type = create_member_key(world:, recipient: eligible_friend).type!
+    post_type = world.post_types.find_by!(name: "journal entry")
+    poem = world.post_types.find_by!(name: "poem")
+    world.keys.find_by!(recipient: eligible_friend).update!(muted_post_type_ids: [ poem.id ])
+    world.keys.create!(recipient: muted_friend, type: key_type, muted_post_type_ids: [ post_type.id ])
+    other_type = world.key_types.create!(name: "close friends", color: "pink")
+    world.keys.create!(recipient: other_friend, type: other_type)
+
+    sign_in_as(owner)
+    visit world_path(world)
+    click_button "new post"
+    click_link post_type.name
+    find("label", exact_text: "on by default").click
+    find("label", exact_text: key_type.name).click
+
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "label", text: /\Ashared with\s+#{key_type.name}\z/
+      assert_selector "button[aria-label='shared with #{eligible_friend.name} without a notification'][aria-pressed='true']"
+      assert_selector "button[aria-label='shared with #{muted_friend.name} without a notification'][aria-pressed='true']"
+
+      find("label", exact_text: "no notifications by default").click
+      assert_selector "button[aria-label='shared with #{eligible_friend.name} with a notification'][aria-pressed='true']"
+      assert_selector "button[aria-label='shared with #{muted_friend.name} without a notification'][aria-pressed='true']"
+      assert_selector "button[aria-label='shared with #{muted_friend.name} with a notification']:disabled"
+      click_button "close"
+    end
+
+    assert_selector "p", exact_text: "#{eligible_friend.name} will receive notifications"
+    click_button post_type.name
+    find("el-option", exact_text: poem.name).click
+    assert_selector "p", exact_text: "no notifications will be sent"
+
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "button[aria-label='shared with #{eligible_friend.name} without a notification'][aria-pressed='true']"
+      click_button "close"
+    end
+
+    click_button poem.name
+    find("el-option", exact_text: post_type.name).click
+    click_button "advanced settings"
+    within("dialog[open]") do
+      find("button[aria-label='hidden from #{eligible_friend.name}']").click
+      find("button[aria-label='shared with #{other_friend.name} without a notification']").click
+      click_button "close"
+    end
+
+    assert_selector "label", exact_text: "on by default"
+    within(find("[data-slot='field-set']", text: "but not with...")) do
+      find("label", exact_text: eligible_friend.name).assert_selector("[role='checkbox'][aria-checked='true']")
+    end
+    within(find("[data-slot='field-set']", text: "and also...")) do
+      find("label", exact_text: other_friend.name).assert_selector("[role='checkbox'][aria-checked='true']")
+    end
+
+    click_button "advanced settings"
+    within("dialog[open]") do
+      find("label", text: /\Ashared with\s+#{key_type.name}\z/).click
+      assert_selector "button[aria-label='hidden from #{muted_friend.name}'][aria-pressed='true']"
+      click_button "close"
+    end
+
+    find("label", exact_text: key_type.name).assert_selector("[role='checkbox'][aria-checked='false']")
+    assert_no_text "but not with..."
+    within(find("[data-slot='field-set']", text: "and also...")) do
+      find("label", exact_text: other_friend.name).assert_selector("[role='checkbox'][aria-checked='true']")
+    end
+  end
+
+  test "publishing applies both individual sharing exceptions from advanced settings" do
+    owner = users(:bob)
+    hidden_friend = users(:sue)
+    included_friend = users(:jane)
+    world = create_world(owner:)
+    selected_type = create_member_key(world:, recipient: hidden_friend).type!
+    unselected_type = world.key_types.create!(name: "close friends", color: "pink")
+    world.keys.create!(recipient: included_friend, type: unselected_type)
+    earlier_body = "a post both friends can see"
+    create_post(
+      world:,
+      body: earlier_body,
+      visible_to_key_type_ids: [ selected_type.id, unselected_type.id ],
+      notify_by_default: false,
+    )
+
+    sign_in_as(owner)
+    visit world_path(world)
+    click_button "new post"
+    click_link "journal entry"
+    body = "a post shared by individual choice"
+    editor = find("lexxy-editor [contenteditable='true']")
+    editor.click
+    editor.set(body)
+    assert_text(/draft saved at /)
+    find("label", exact_text: selected_type.name).click
+    click_button "advanced settings"
+    within("dialog[open]") do
+      find("button[aria-label='hidden from #{hidden_friend.name}']").click
+      find("button[aria-label='shared with #{included_friend.name} without a notification']").click
+      click_button "close"
+    end
+    click_button "submit post"
+    assert_current_path world_path(world), ignore_query: true
+    assert_text body
+
+    sign_in_as(hidden_friend)
+    visit world_path(world)
+    assert_text earlier_body
+    assert_no_text body
+
+    sign_in_as(included_friend)
+    visit world_path(world)
+    assert_text earlier_body
+    assert_text body
+  end
+
+  test "editing previews and queues only the newly selected notification" do
+    owner = users(:bob)
+    queued_friend = users(:sue)
+    new_friend = users(:jane)
+    world = create_world(owner:)
+    type = create_member_key(world:, recipient: queued_friend).type!
+    create_member_key(world:, recipient: new_friend)
+    post = create_post(world:, visible_to_key_type_ids: [ type.id ], user_ids_to_notify: [ queued_friend.id ])
+    queued_notification = post.notifications.find_by!(recipient: queued_friend)
+    assert_enqueued_with(job: DeliverNotificationJob, args: [ queued_notification ])
+
+    sign_in_as(owner)
+    visit edit_post_path(post)
+    assert_text "no new notifications will be sent"
+    click_button "advanced settings"
+    within("dialog[open]") do
+      find("button[aria-label='shared with #{new_friend.name} with a notification']").click
+      click_button "close"
+    end
+    assert_selector "p", exact_text: "#{new_friend.name} will be notified when you save"
+
+    assert_enqueued_jobs 1, only: DeliverNotificationJob do
+      click_button "save changes"
+      assert_current_path world_path(world), ignore_query: true
+    end
+    new_notification = post.notifications.find_by!(recipient: new_friend)
+    assert_enqueued_with(job: DeliverNotificationJob, args: [ new_notification ])
+
+    visit edit_post_path(post)
+    assert_text "no new notifications will be sent"
+    assert_no_enqueued_jobs(only: DeliverNotificationJob) do
+      click_button "save changes"
+      assert_current_path world_path(world), ignore_query: true
+    end
+  end
+
+  test "editing shows a muted friend as shared and removes the stale notification selection on save" do
+    owner = users(:bob)
+    friend = users(:sue)
+    world = create_world(owner:)
+    key = create_member_key(world:, recipient: friend)
+    post = create_post(world:, visible_to_key_type_ids: [ key.type_id ], user_ids_to_notify: [ friend.id ])
+    notify_button = "button[aria-label='shared with #{friend.name} with a notification']"
+    share_button = "button[aria-label='shared with #{friend.name} without a notification']"
+
+    sign_in_as(owner)
+    visit edit_post_path(post)
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "#{notify_button}[aria-pressed='true']:enabled"
+    end
+
+    key.update!(muted_post_type_ids: [ post.type_id ])
+    visit edit_post_path(post)
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "#{share_button}[aria-pressed='true']:enabled"
+      assert_selector "#{notify_button}[aria-pressed='false']:disabled"
+      click_button "close"
+    end
+    click_button "save changes"
+    assert_current_path world_path(world), ignore_query: true
+    key.update!(muted_post_type_ids: [])
+    visit edit_post_path(post)
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "#{share_button}[aria-pressed='true']:enabled"
+      assert_selector "#{notify_button}[aria-pressed='false']:enabled"
+    end
+  end
+
+  test "editing shows a notification already sent to a friend who later muted the post type" do
+    owner = users(:bob)
+    friend = users(:sue)
+    world = create_world(owner:)
+    key = create_member_key(world:, recipient: friend)
+    post = create_post(world:, visible_to_key_type_ids: [ key.type_id ], user_ids_to_notify: [ friend.id ])
+    post.notifications.find_by!(recipient: friend).update!(delivered_at: Time.current)
+    key.update!(muted_post_type_ids: [ post.type_id ])
+
+    sign_in_as(owner)
+    visit edit_post_path(post)
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "button[aria-label='notification sent to #{friend.name}'][aria-pressed='true']:enabled"
+    end
+  end
+
+  test "editing notification defaults changes queued selections and preserves sent notifications" do
+    owner = users(:bob)
+    delivered_friend = users(:sue)
+    queued_friend = users(:jane)
+    world = create_world(owner:)
+    key = create_member_key(world:, recipient: delivered_friend)
+    create_member_key(world:, recipient: queued_friend)
+    post = create_post(
+      world:,
+      visible_to_key_type_ids: [ key.type_id ],
+      user_ids_to_notify: [ delivered_friend.id, queued_friend.id ],
+    )
+    post.notifications.find_by!(recipient: delivered_friend).update!(delivered_at: Time.current)
+    delivered_button = "button[aria-label='notification sent to #{delivered_friend.name}'][aria-pressed='true']:enabled"
+    delivered_share_button = "button[aria-label='shared with #{delivered_friend.name} without a notification']:disabled"
+    queued_notify_button = "button[aria-label='shared with #{queued_friend.name} with a notification'][aria-pressed='true']"
+    queued_share_button = "button[aria-label='shared with #{queued_friend.name} without a notification'][aria-pressed='true']"
+
+    sign_in_as(owner)
+    visit edit_post_path(post)
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector delivered_button
+      assert_selector delivered_share_button
+      assert_selector queued_notify_button
+
+      find("label", exact_text: "send notifications by default").click
+      assert_selector delivered_button
+      assert_selector delivered_share_button
+      assert_selector queued_share_button
+
+      find("label", exact_text: "no notifications by default").click
+      assert_selector delivered_button
+      assert_selector delivered_share_button
+      assert_selector queued_notify_button
+    end
+  end
+end

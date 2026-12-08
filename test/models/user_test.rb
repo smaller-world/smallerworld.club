@@ -22,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_email_addresses_case_insensitive  (lower((email_address)::text)) UNIQUE WHERE (email_address IS NOT NULL)
+#  index_users_on_name                              (name)
 #  index_users_on_phone_number                      (phone_number) UNIQUE
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
@@ -76,7 +77,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "disabled v1 checks preserve user creation, validation, and other callbacks" do
-    assert_predicate User, :v1_checks_disabled?
+    assert_predicate SmallerWorld.application, :v1_checks_disabled?
     V1::User.stub(:exists?, ->(**) { flunk("unexpected v1 lookup") }) do
       user = User.new(
         name: " Alex ",
@@ -96,8 +97,8 @@ class UserTest < ActiveSupport::TestCase
 
   test "enabled v1 checks look up the account during creation" do
     config = SmallerWorld.application.config.x
-    previous = config.v1_checks_disabled
-    config.v1_checks_disabled = false
+    previous = config.v1.checks_disabled
+    config.v1.checks_disabled = false
     assert_not SmallerWorld.application.v1_checks_disabled?
     lookups = []
     V1::User.stub(:exists?, ->(**attributes) {
@@ -114,13 +115,13 @@ class UserTest < ActiveSupport::TestCase
       assert_equal [ { phone_number: user.phone_number } ], lookups
     end
   ensure
-    config.v1_checks_disabled = previous
+    config.v1.checks_disabled = previous
   end
 
   test "record_app_visit! saves the visit and enqueues a badge update with pending notifications" do
     freeze_time do
       @user.update!(app_last_visited_at: 1.minute.ago)
-      post = create_post(world: create_world(owner: users(:sue)), quiet: true)
+      post = create_post(world: create_world(owner: users(:sue)))
       post.notifications.create!(recipient: @user)
 
       assert_enqueued_with(job: ClearUserBadgeCountsJob, args: [ @user ]) do
@@ -142,7 +143,7 @@ class UserTest < ActiveSupport::TestCase
   test "record_app_visit! skips the badge update for notifications from before the previous visit" do
     freeze_time do
       @user.update!(app_last_visited_at: 1.minute.ago)
-      post = create_post(world: create_world(owner: users(:sue)), quiet: true)
+      post = create_post(world: create_world(owner: users(:sue)))
       post.notifications.create!(recipient: @user, created_at: 2.minutes.ago)
 
       assert_no_enqueued_jobs(only: ClearUserBadgeCountsJob) do

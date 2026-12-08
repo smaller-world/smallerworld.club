@@ -1,0 +1,86 @@
+@layer base-components {
+  .accordion {
+    /* Base styles */
+    @apply flex w-full flex-col rounded-2xl border;
+    /* @apply overflow-hidden; — we want to show a focus ring. */
+  }
+
+  .accordion-item {
+    /* Base styles */
+    @apply not-last:border-b;
+    /* @apply data-open:bg-muted/50; — the native <details> uses its open attribute. */
+
+    /* Customizations */
+    @apply open:bg-muted/50;
+    /*@apply first-of-type:rounded-t-2xl last-of-type:rounded-b-2xl;*/
+
+    /* Animate the browser's disclosure wrapper where it supports intrinsic height transitions. */
+    @supports selector(::details-content) and (interpolate-size: allow-keywords) {
+      @media (prefers-reduced-motion: no-preference) {
+        &::details-content {
+          @apply h-0 overflow-hidden;
+          interpolate-size: allow-keywords;
+          transition:
+            height 200ms var(--ease-out-quad),
+            content-visibility 200ms allow-discrete;
+        }
+
+        &[open]::details-content {
+          @apply h-auto;
+        }
+      }
+    }
+  }
+
+  .accordion-trigger {
+    /* Base styles */
+    @apply relative flex flex-1 items-start justify-between gap-6 border border-transparent p-4 text-sm font-medium transition-all outline-none hover:underline aria-disabled:pointer-events-none aria-disabled:opacity-50;
+    /* @apply flex; — the upstream header wrapper is folded into the summary. */
+    /* @apply text-left; — use text-start for RTL. */
+    /* group/accordion-trigger is replaced by the native parent [open] selectors below. */
+    /* @apply **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground; — style the direct icons with a logical margin below. */
+
+    > [data-slot="accordion-trigger-icon"] {
+      @apply pointer-events-none shrink-0;
+      /* @apply group-aria-expanded/accordion-trigger:hidden; — down icon uses native [open]. */
+      /* @apply group-aria-expanded/accordion-trigger:inline; — up icon uses native [open]. */
+    }
+
+    > [data-slot="accordion-trigger-icon"][data-direction="up"] {
+      @apply hidden;
+    }
+
+    /* Customizations */
+    @apply cursor-pointer text-start;
+    @apply focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;
+
+    > [data-slot="accordion-trigger-icon"] {
+      @apply ms-auto size-4 text-muted-foreground;
+    }
+
+    .accordion-item:first-of-type > & {
+      @apply rounded-t-2xl;
+    }
+
+    .accordion-item:last-of-type > & {
+      @apply rounded-b-2xl;
+    }
+
+    .accordion-item[open] > & {
+      > [data-slot="accordion-trigger-icon"][data-direction="down"] {
+        @apply hidden;
+      }
+
+      > [data-slot="accordion-trigger-icon"][data-direction="up"] {
+        @apply inline;
+      }
+    }
+  }
+
+  .accordion-content {
+    /* Base styles */
+    @apply overflow-hidden px-4 pt-0 pb-4 text-sm [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4;
+    /* @apply data-open:animate-accordion-down data-closed:animate-accordion-up; — the native disclosure wrapper handles motion above. */
+    /* @apply h-(--accordion-panel-height) data-ending-style:h-0 data-starting-style:h-0; — native disclosure uses intrinsic height without Base UI transition attributes. */
+  }
+}

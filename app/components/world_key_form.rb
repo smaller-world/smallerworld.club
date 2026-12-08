@@ -43,43 +43,33 @@ class Components::WorldKeyForm < Components::Base
           },
         ) do |choice|
           affected_posts_count = @world_key.posts_to_preserve_access_for(new_type_id: choice.item.id).count
-          div(class: "flex items-center gap-1") do
-            choice.label(
-              class: "text-key-foreground cursor-pointer has-data-checked:border-key-foreground",
-              data: {
-                mirror_selected_radio_group_item_target: "item",
-                key_color: choice.item.color,
-              },
-            ) do
-              Components::Field(orientation: :horizontal, invalid: form.invalid?(:type)) do |field|
-                Icon("huge/key-02", class: "size-4")
-                field.content do
-                  field.title(class: "text-xs text-center text-balance") do
-                    choice.item.name
-                  end
-                end
-                choice.input(invalid: form.invalid?(:type), data: {
-                  has_affected_posts: ("" if affected_posts_count.positive?),
-                })
-              end
-              template(data: { template: "historical-access-description" }) do
-                plain("keeps access to ")
-                plain(affected_posts_count.to_s)
-                plain(" posts that aren't currently visible to ")
-                span(class: "text-key-foreground", data: { key_color: choice.item.color }) do
+          choice.label(
+            class: "text-key-foreground cursor-pointer has-data-checked:border-key-foreground",
+            data: {
+              mirror_selected_radio_group_item_target: "item",
+              key_color: choice.item.color,
+            },
+          ) do
+            Components::Field(orientation: :horizontal, invalid: form.invalid?(:type)) do |field|
+              Icon("huge/key-02", class: "size-4")
+              field.content do
+                field.title(class: "text-xs text-center text-balance") do
                   choice.item.name
                 end
               end
+              choice.input(
+                invalid: form.invalid?(:type),
+                input: { data: { has_affected_posts: ("" if affected_posts_count.positive?) } },
+              )
             end
-            button_link_to(
-              "edit",
-              [ :edit, choice.item ],
-              size: :sm,
-              class: "text-muted-foreground",
-              data: {
-                controller: "return-to-self",
-              },
-            )
+            template(data: { template: "historical-access-description" }) do
+              plain("keeps access to ")
+              plain(affected_posts_count.to_s)
+              plain(" posts that aren't currently visible to ")
+              span(class: "text-key-foreground", data: { key_color: choice.item.color }) do
+                choice.item.name
+              end
+            end
           end
         end
         form.error_for(:type)

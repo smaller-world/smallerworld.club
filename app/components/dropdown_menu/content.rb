@@ -39,20 +39,17 @@ class Components::DropdownMenu::Content < Components::Base
 
   sig { override.params(content: T.proc.bind(T.self_type).void).void }
   def view_template(&content)
-    el_menu(
-      **mix(
-        {
-          popover: true,
-          anchor: anchor_property,
-          anchor_strategy: @anchor_strategy,
-          class: "dropdown-menu-content",
-          data: {
-            dropdown_menu_target: "menu",
-            slot: "dropdown-menu-content",
-          },
-        },
-        @attributes,
-      ),
+    root_element(
+      :el_menu,
+      popover: true,
+      open: @open,
+      anchor: anchor_property,
+      anchor_strategy: @anchor_strategy,
+      class: "dropdown-menu-content",
+      data: {
+        dropdown_menu_target: "menu",
+        slot: "dropdown-menu-content",
+      },
       &content
     )
   end
@@ -71,6 +68,7 @@ class Components::DropdownMenu::Content < Components::Base
       **mix(
         {
           class: "dropdown-menu-label",
+          role: "presentation",
           data: {
             slot: "dropdown-menu-label",
             inset: (true if inset),
@@ -127,6 +125,8 @@ class Components::DropdownMenu::Content < Components::Base
     div(**mix(
       {
         class: "dropdown-menu-separator",
+        role: "separator",
+        aria: { orientation: "horizontal" },
         data: {
           slot: "dropdown-menu-separator",
         },
@@ -135,9 +135,20 @@ class Components::DropdownMenu::Content < Components::Base
     ))
   end
 
-  sig { params(attributes: T.untyped, content: T.proc.void).void }
-  def group(**attributes, &content)
-    div(**mix({ data: { slot: "dropdown-menu-group" } }, attributes), &content)
+  sig { params(label: T.nilable(String), attributes: T.untyped, content: T.proc.void).void }
+  def group(label: nil, **attributes, &content)
+    label_id = "dropdown-menu-label-#{SecureRandom.uuid}" if label.present?
+    div(**mix(
+      {
+        role: "group",
+        aria: { labelledby: label_id },
+        data: { slot: "dropdown-menu-group" },
+      },
+      attributes,
+    )) do
+      self.label(id: label_id) { label } if label_id
+      render(&content)
+    end
   end
 
   private
@@ -171,12 +182,16 @@ class Components::DropdownMenu::Content < Components::Base
       **mix(
         {
           class: "dropdown-menu-item group/dropdown-menu-item",
-          disabled: (true if disabled && element == :button),
+          role: "menuitem",
           data: {
             slot: "dropdown-menu-item",
             variant:,
             inset: (true if inset),
             disabled: (true if disabled),
+            action: token_list("click->dropdown-menu#preventAutoClose:capture:prevent" => disabled),
+          },
+          aria: {
+            disabled: ("true" if disabled),
           },
         },
         attributes,

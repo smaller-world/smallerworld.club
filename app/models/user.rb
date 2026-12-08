@@ -22,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_email_addresses_case_insensitive  (lower((email_address)::text)) UNIQUE WHERE (email_address IS NOT NULL)
+#  index_users_on_name                              (name)
 #  index_users_on_phone_number                      (phone_number) UNIQUE
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
@@ -201,6 +202,12 @@ class User < ApplicationRecord
       :unconfirmed_email_address?,
       :saved_change_to_unconfirmed_email_address?,
     ]
+
+  # == Scopes ==
+
+  scope :alphabetical, -> () {
+    order(:name)
+  }
 
   # == Search ==
 

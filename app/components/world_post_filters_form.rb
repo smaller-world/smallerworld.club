@@ -62,9 +62,7 @@ class Components::WorldPostFiltersForm < Components::Base
               checked: choice.item == @current_post_type,
               class: "visually-hidden",
               toggleable: true,
-              data: {
-                action: "world-post-filters-form#updateSearchParamsAndSubmit",
-              },
+              input: { data: { action: "world-post-filters-form#updateSearchParamsAndSubmit" } },
             )
           end
         end
@@ -86,9 +84,7 @@ class Components::WorldPostFiltersForm < Components::Base
               checked: @currently_showing_favorited,
               class: "visually-hidden",
               name: "favorited",
-              data: {
-                action: "world-post-filters-form#updateSearchParamsAndSubmit",
-              },
+              input: { data: { action: "world-post-filters-form#updateSearchParamsAndSubmit" } },
             )
           end
         end

@@ -113,30 +113,4 @@ class Components::Field < Components::Base
   def error(messages: nil, **attributes, &content)
     Components::FieldError(messages:, **attributes, &content)
   end
-
-  sig { params(attributes: T.untyped, content: T.nilable(T.proc.void)).void }
-  def separator(**attributes, &content)
-    div(
-      **mix(
-        {
-          class: "field-separator",
-          data: {
-            slot: "field-separator",
-            content: block_given?,
-          },
-        },
-        attributes,
-      ),
-    ) do
-      Components::Separator(class: "absolute inset-0 top-1/2")
-      if block_given?
-        span(
-          class: "field-separator-content", data: {
-            slot: "field-separator-content",
-          },
-          &content
-        )
-      end
-    end
-  end
 end

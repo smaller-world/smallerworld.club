@@ -36,6 +36,8 @@ Admin-ness itself is derived from `credentials.admin_phone_numbers` via
 
 ## Consequences
 
+- The admin dashboard at `/admin` is accessed by URL. Non-admin pages do not
+  link to the admin area.
 - Admin access is decided once per request. The reporter-facing `ReportPolicy`
   continues to check report ownership.
 - Mission Control uses `::AdminController` via

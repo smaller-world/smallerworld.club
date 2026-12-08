@@ -16,8 +16,8 @@ class Views::PostTypes::New < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "new post type") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
-        button_back_to(@world.name, [ @world, new_post: 1 ], variant: :secondary)
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+        navigation_bar.button_back_to(@world.name, [ @world, new_post: 1 ])
       end
 
       app_layout.page_container(class: "max-w-md") do

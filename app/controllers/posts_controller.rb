@@ -121,7 +121,7 @@ class PostsController < ApplicationController
       format.html do
         world = find_world
         authorize!(world, to: :post?)
-        post = world.posts.build(**post_params(user_ids_to_notify: []))
+        post = world.posts.build(**post_params)
         if post.save
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
         else
@@ -223,21 +223,19 @@ class PostsController < ApplicationController
     World.friendly.find(params.fetch(:world_id))
   end
 
-  sig do
-    params(additional_keys: Symbol, additional_nested_keys: T.untyped)
-    .returns(ActionController::Parameters)
-  end
-  def post_params(*additional_keys, **additional_nested_keys)
+  sig { returns(ActionController::Parameters) }
+  def post_params
     params.expect(post: [
       :type_id,
       :emoji,
       :title,
       :body,
-      *additional_keys,
+      :notify_by_default,
       images: [],
       visible_to_key_type_ids: [],
       visible_to_user_ids: [],
       hidden_from_user_ids: [],
+      user_ids_to_notify: [],
     ])
   end
 end

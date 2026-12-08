@@ -475,6 +475,20 @@ class WorldKeyType
     def world_changed?; end
 
     sig { returns(T::Array[T.untyped]) }
+    def world_key_type_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def world_key_type_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `WorldKeyType` class because it declared `has_many :world_key_types, through: :world`.
+    # 🔗 [Rails guide for `has_many_through` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-through-association)
+    sig { returns(::WorldKeyType::PrivateCollectionProxy) }
+    def world_key_types; end
+
+    sig { params(value: T::Enumerable[::WorldKeyType]).void }
+    def world_key_types=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
     def world_post_ids; end
 
     sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }

@@ -11,13 +11,18 @@ class Views::WorldKeys::Index < Views::Base
     super()
     @current_user = current_user
     @world = world
-    @world_keys = T.let(
-      @world.keys.includes(:recipient, :type),
-      WorldKey::PrivateAssociationRelation,
-    )
+
     @invitable_users = T.let(
       @current_user.accessible_world_owners_without_key_for(@world),
       User::PrivateAssociationRelation,
+    )
+    @world_keys_by_type_id = T.let(
+      @world.keys.eager_load(:recipient).merge(User.alphabetical).group_by(&:type_id),
+      T::Hash[String, T::Array[WorldKey]],
+    )
+    @key_types = T.let(
+      @world.key_types.where(id: @world_keys_by_type_id.keys).alphabetical,
+      WorldKeyType::PrivateAssociationRelation,
     )
   end
 
@@ -26,14 +31,11 @@ class Views::WorldKeys::Index < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "your friends") do |app_layout|
-      turbo_stream_from(@world, :keys, hidden: true)
-
-      app_layout.with_navigation(class: "max-w-md") do
-        button_back_to(@world.name, @world, variant: :secondary)
-        button_link_to(
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+        navigation_bar.button_back_to(@world.name, @world)
+        navigation_bar.button_link_to(
           "key types",
           [ @world, :key_types ],
-          variant: :secondary,
           icon: "huge/settings-01",
           data: {
             controller: "button-bridge",
@@ -43,31 +45,46 @@ class Views::WorldKeys::Index < Views::Base
         )
       end
 
+      turbo_stream_from(@world, :keys, hidden: true)
+
       app_layout.page_container(class: "max-w-md") do
         if @invitable_users.any?
-          invitations_item
+          invitations_callout
         end
 
-        if @world_keys.any?
-          Components::ItemGroup() do |item_group|
-            item_group.item(
-              element: :a,
-              href: url_for([ :new, @world, :key_grant ]),
-              variant: :outline,
-              size: :sm,
-              class: "border-dashed",
-            ) do |item|
-              item.media(variant: :icon) do
-                Icon("huge/user-add-01")
+        Components::Item(
+          element: :a,
+          href: url_for([ :new, @world, :key_grant, only_path: true ]),
+          variant: :outline,
+          size: :sm,
+          class: "border-dashed",
+        ) do |item|
+          item.media(variant: :icon) do
+            Icon("huge/user-add-01")
+          end
+          item.content(class: "gap-0") do |item_content|
+            item_content.title do
+              "invite a friend to your world"
+            end
+          end
+        end
+
+        if @key_types.any?
+          @key_types.each do |key_type|
+            world_keys = @world_keys_by_type_id.fetch(key_type.id)
+            div(class: "flex flex-col i gap-2") do
+              h2(
+                class: "text-key-foreground inline-flex items-center gap-1.5 text-sm",
+                data: { key_color: key_type.color },
+              ) do
+                Icon("huge/key-02")
+                span { key_type.name }
               end
-              item.content(class: "gap-0") do |item_content|
-                item_content.title do
-                  "add a friend to your world"
+              Components::ItemGroup() do |item_group|
+                world_keys.each do |world_key|
+                  world_key_item(world_key)
                 end
               end
-            end
-            @world_keys.each do |world_key|
-              world_key_item(world_key)
             end
           end
         else
@@ -85,7 +102,7 @@ class Views::WorldKeys::Index < Views::Base
             end
             empty.content do
               button_link_to(
-                "add a friend to your world",
+                "invite a friend to your world",
                 [ :new, @world, :key_grant ],
                 variant: :default,
                 icon: "huge/user-add-01",
@@ -120,34 +137,22 @@ class Views::WorldKeys::Index < Views::Base
   sig { params(world_key: WorldKey).void }
   def world_key_item(world_key)
     recipient = world_key.recipient!
-    type = world_key.type!
     Components::Item(
-      variant: :outline,
-      class: "flex-nowrap items-start gap-2",
+      variant: :muted,
+      size: :xs,
+      class: "flex-nowrap",
     ) do |item|
       item.content(class: "flex-row items-center gap-2") do |item_content|
         item_content.title do
           recipient.name
         end
-        item_content.description do
-          Components::Badge(
-            variant: :ghost,
-            class: "text-key-foreground",
-            data: {
-              key_color: type.color,
-            },
-          ) do |badge|
-            badge.inline_start_icon("huge/key-02")
-            span { type.name }
-          end
-        end
       end
 
       item.actions do
         button_link_to(
-          "edit key",
+          "edit",
           [ :edit, world_key ],
-          variant: :secondary,
+          variant: :ghost,
           size: :xs,
           icon: "huge/edit-02",
         )
@@ -156,8 +161,8 @@ class Views::WorldKeys::Index < Views::Base
   end
 
   sig { void }
-  def invitations_item
-    Components::Item(variant: :muted, class: "gap-2") do |item|
+  def invitations_callout
+    Components::Item(variant: :muted, size: :sm, class: "gap-2") do |item|
       item.content do |item_content|
         item_content.title do
           "these friends don't have access (yet) to your world: "

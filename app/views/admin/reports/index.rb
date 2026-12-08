@@ -18,12 +18,8 @@ class Views::Admin::Reports::Index < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: [ "admin", "reports" ]) do |app_layout|
-      app_layout.with_navigation do
-        button_back_to(
-          "admin dashboard",
-          [ :admin, :dashboard ],
-          variant: :secondary,
-        )
+      app_layout.with_navigation do |navigation_bar|
+        navigation_bar.button_back_to("admin dashboard", [ :admin, :dashboard ])
         span(class: "text-sm text-muted-foreground") do
           pluralize(@pagy.count, "report")
         end

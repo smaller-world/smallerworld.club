@@ -9,15 +9,15 @@ TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA"
 class SmallerWorld::Application
   # == Configuration ==
 
-  config.x.turnstile.site_key = if Rails.env.development?
-    TURNSTILE_TEST_SITE_KEY
-  else
+  config.x.turnstile.site_key = if Rails.env.production?
     credentials.turnstile!.site_key!
-  end
-  config.x.turnstile.secret_key = if Rails.env.development?
-    TURNSTILE_TEST_SECRET_KEY
   else
+    TURNSTILE_TEST_SITE_KEY
+  end
+  config.x.turnstile.secret_key = if Rails.env.production?
     credentials.turnstile!.secret_key!
+  else
+    TURNSTILE_TEST_SECRET_KEY
   end
 
   # == Helpers ==

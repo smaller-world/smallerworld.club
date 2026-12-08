@@ -80,3 +80,9 @@
     }
   }
 }
+
+@layer components {
+  .confirm-delete-button {
+    @apply text-muted-foreground;
+  }
+}

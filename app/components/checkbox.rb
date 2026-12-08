@@ -8,79 +8,100 @@ class Components::Checkbox < Components::Input
 
   sig do
     params(
-      checked: T::Boolean,
-      readonly: T::Boolean,
+      value: T.nilable(String),
       invalid: T::Boolean,
+      disabled: T::Boolean,
+      readonly: T::Boolean,
+      required: T::Boolean,
+      checked: T::Boolean,
+      input: T::Hash[Symbol, T.untyped],
       attributes: T.untyped,
     ).void
   end
-  def initialize(checked: false, readonly: false, invalid: false, **attributes)
+  def initialize(
+    value: nil,
+    invalid: false,
+    disabled: false,
+    readonly: false,
+    required: false,
+    checked: false,
+    input: {},
+    **attributes
+  )
+    @input_attributes = T.let(
+      input.merge(delete_from(attributes, :id, :name, :form)),
+      T::Hash[Symbol, T.untyped],
+    )
     super(invalid:, **attributes)
-    @checked = checked
+    @value = value
+    @disabled = disabled
     @readonly = readonly
+    @required = required
+    @checked = checked
   end
 
   # == Template ==
 
   sig { override.void }
   def view_template
-    attributes = @attributes.dup
-    input_attributes = delete_from(
-      attributes,
-      :id,
-      :name,
-      :value,
-      :data,
-      :disabled,
-      :required,
-      :form,
-    )
-
     span(
-      role: "checkbox",
-      tabindex: input_attributes[:disabled] ? -1 : 0,
-      **mix(
-        {
-          class: "checkbox group/checkbox peer",
-          data: {
-            controller: "checkable-proxy",
-            slot: "checkbox",
-            checked: ("" if @checked),
-            unchecked: ("" unless @checked),
-            disabled: ("" if input_attributes[:disabled]),
-            readonly: ("" if @readonly),
-            action: "click->checkable-proxy#forwardClick:prevent",
-          },
-          aria: {
-            checked: @checked.to_s,
-            disabled: ("true" if input_attributes[:disabled]),
-            readonly: ("true" if @readonly),
-            required: ("true" if input_attributes[:required]),
-            invalid: ("true" if @invalid),
-          },
-        },
-        attributes,
-      ),
+      class: "contents",
+      data: {
+        controller: "checkable-proxy",
+        action: [
+          "keydown.space->checkable-proxy#preventScroll",
+          "keyup.space->checkable-proxy#activate",
+          "keydown.enter->checkable-proxy#submitOrActivate",
+        ],
+      },
     ) do
-      span(
-        class: "checkbox-indicator",
+      root_element(
+        :span,
+        role: "checkbox",
+        tabindex: @disabled ? -1 : 0,
+        class: "checkbox group/checkbox peer",
         data: {
-          slot: "checkbox-indicator",
+          slot: "checkbox",
+          checked: ("" if @checked),
+          unchecked: ("" unless @checked),
+          disabled: ("" if @disabled),
+          readonly: ("" if @readonly),
+          checkable_proxy_target: "control",
+          action: "click->checkable-proxy#forwardClick:prevent",
+        },
+        aria: {
+          checked: @checked.to_s,
+          disabled: ("true" if @disabled),
+          readonly: ("true" if @readonly),
+          required: ("true" if @required),
+          invalid: ("true" if @invalid),
         },
       ) do
-        Icon("huge/tick-02", class: "stroke-2")
+        span(class: "checkbox-indicator", data: { slot: "checkbox-indicator" }) do
+          Icon("huge/tick-02", class: "stroke-2")
+        end
       end
+      input(
+        **mix(
+          {
+            class: "visually-hidden",
+            data: {
+              checkable_proxy_target: "input",
+            },
+            aria: {
+              hidden: "true",
+            },
+          },
+          @input_attributes,
+        ),
+        type: :checkbox,
+        value: @value,
+        checked: @checked,
+        disabled: @disabled,
+        readonly: @readonly,
+        required: @required,
+        tabindex: -1,
+      )
     end
-    input(
-      type: :checkbox,
-      tabindex: -1,
-      checked: @checked,
-      readonly: @readonly,
-      class: "visually-hidden",
-      aria: {
-        hidden: "true",
-      },
-      **input_attributes,
-    )
   end
 end

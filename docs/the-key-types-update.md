@@ -3,9 +3,10 @@
 **Status** — The `codex/key-types-update` branch has key type storage, core
 audience reads, the historical backfill, and legacy grant retirement. Owners can
 manage key types, share a signed key link, send or edit a direct invitation, and
-change a friend's key type with the option to keep past access. Owners can also
-select key types in the post composer. The remaining work and production cutover
-are tracked below.
+change a friend's key type with the option to keep past access. The current
+composer slice adds individual audience controls, notification choices, and
+draft restore for those choices. The remaining audience work, walkthrough, and
+final cutover are tracked below.
 
 Giving a friend a key lets them into a world. The owner chooses which key types
 can see each post, so they can welcome someone new and keep a journal entry for
@@ -59,9 +60,9 @@ the new rules in [post access](post-access.md).
 - The composer starts with no key types selected on a new post. A post can be
   saved with an empty audience, which keeps it out of friends' feeds. The
   automatic welcome post selects the three starter types. Owners can edit both
-  kinds of individual exception in an advanced panel. Changing the selected key
-  types keeps exceptions for friends with current keys. Review the panel design
-  with Kai during implementation.
+  kinds of individual exception in an advanced panel. Toggling a key type resets
+  that type's friends to the new sharing and notification defaults. This clears
+  their individual exceptions. Friends with other key types keep their choices.
 - The migration applies on deploy. On the owner's first visit to each affected
   world after cutover, show a required, one-time walkthrough. Ask the owner to
   keep past audiences or add every key type the world has when the owner
@@ -103,9 +104,8 @@ the new rules in [post access](post-access.md).
 
 ## Remaining implementation order
 
-1. Finish individual audience editing and the walkthrough (checkpoints 5 and 6).
-   The composer already handles key type selections. Add the pending-world gate,
-   then verify publishing and editing through both walkthrough choices.
+1. Finish the remaining audience work and walkthrough (checkpoints 5 and 6).
+   Verify publishing and editing through both walkthrough choices.
 2. Verify key management on the release candidate (checkpoint 4). Exercise
    direct invitations, both choices in the key editor, revocation and rejoining,
    and key type settings.
@@ -177,9 +177,15 @@ approved exceptions. Keep the new reads on the feature branch until cutover.
   placeholder on `403` as well as `401`. Newly eligible friends see the post on
   their next feed load.
 - Update the post-type edit links that still reference the retired
-  `redirect-back-to-self` controller so they return to the originating page.
-- Recheck visibility before rendering or sending a queued post notification. The
-  release timing of [post-type subscriptions](#post-type-subscriptions) is open.
+  `redirect-back-to-self` controller so they return to the originating page. The
+  composer uses `return-to-self`. The world post-type filter still needs it.
+- The release timing of [post-type subscriptions](#post-type-subscriptions) is
+  open.
+
+Post notification messages use current audience, moderation, and subscription
+eligibility. The delivery job discards an ineligible pending notification. Job
+tests cover muting while delivery is pending and verify that revoking a key
+blocks delivery while an eligible friend still receives the snippet.
 
 Request tests cover publishing to a selected key type, filtering out types from
 another world, and preserving or clearing a selection on update. Browser
@@ -268,6 +274,14 @@ Checkpoint 7 still needs to measure the full operational pause, including the
 backup, process stop/start, release command, queued jobs, and traffic switch
 with the complete release candidate.
 
+The earlier rollback rehearsals predate `20261129000000`, which replaces `quiet`
+with `notify_by_default` and backfills notification recipients. The rollback
+reverses the boolean conversion before restoring the old column name and
+default. The opt-in check at
+`checks/migrations/post_notification_defaults_test.rb` passed on a disposable
+local database with both quiet and notifying posts. Include this migration in
+the full pre-write rollback rehearsal.
+
 ### 4. Implement key issuance and management
 
 The share screen lets an owner select a key type and shows a QR code and a
@@ -292,6 +306,9 @@ needs a name that's unique in its world and a selected color.
 The model blocks deletion for active keys and pending invitations. If a key has
 changed type, removing the old type deletes the accepted invitation and leaves
 the key in place. Tests also cover removal of the old type from post audiences.
+The last key type can be removed when deleting the world. Removing that type on
+its own is blocked. The model test verifies that an active key and a pending
+invitation both report errors even when they use the world's last key type.
 
 On the release candidate, verify direct invitation create and edit, both key
 editor choices with a nonzero preservation count, revocation and rejoining, and
@@ -301,16 +318,45 @@ after revocation.
 
 ### 5. Implement publishing and audience editing
 
-The composer lets owners publish and edit a post with zero or more key types.
-New drafts start with no selected types and resume with the saved selection.
-Development seeds use the current audience fields, including a post-cutover
-example in Blair's world.
+The composer supports zero or more key types. Its advanced settings show each
+friend as hidden, shared, or shared with a notification. Create, update, and
+draft restore accept individual inclusions, exclusions, and notification
+choices. Publishing and editing queue notifications for eligible selected
+recipients without an existing notification for the post. The edit preview shows
+who will be newly notified. Development seeds use the current audience fields,
+including a post-cutover example in Blair's world.
 
-Build the advanced panel and wire create and update to accept individual
-inclusions and exclusions. Give the welcome post the three starter types and
-remove user IDs from saved exceptions on account deletion. Verify that audience
-edits refresh post items safely. Exercise publishing and audience edits with the
-walkthrough gate in place.
+`Post#type_subscribers` scopes current key recipients by their mute preferences.
+`Post#subscribers` adds the post audience and moderation checks. The advanced
+friend controls expose accessible names and their pressed state.
+
+Browser coverage exercises both individual exceptions through the recipient
+feeds, the edit preview and notification enqueue, live post-type changes, and
+restoring a draft with advanced sharing and notification choices.
+
+On December 8, the full suite passed serially with 133 tests and 714 assertions.
+TypeScript, Sorbet, and DSL RBI verification also passed. A parallel run timed
+out in the first-world and key invitation browser flows. Recheck their waits
+under parallel load as a follow-up.
+
+#### Remaining before release
+
+Give the welcome post the three starter types and remove user IDs from saved
+exceptions on account deletion. Verify that audience edits refresh post items
+safely. Exercise publishing and audience edits with the walkthrough gate in
+place.
+
+Decide whether drafts saved before notification choices existed should inherit
+the notification default. Verify keyboard navigation and announcements in
+advanced settings. Align the design guide with the navigation bar back-button
+variant if the ghost variant is retained.
+
+After the new-post recipient controls ship:
+
+- Make each read-only friend exception badge open a menu. `remove` clears that
+  friend's exception and returns them to their key's setting.
+  `show in advanced settings` opens the dialog at that friend's row.
+- Add a `beta` tag to the secret link control.
 
 ### 6. Add the required walkthrough
 

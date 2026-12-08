@@ -21,5 +21,9 @@ class AddUserIdsToNotifyToPosts < ActiveRecord::Migration[8.1]
         WHERE posts.notify_by_default;
       SQL
     end
+
+    reversible do |direction|
+      direction.down { execute "UPDATE posts SET notify_by_default = NOT notify_by_default" }
+    end
   end
 end

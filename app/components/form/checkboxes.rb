@@ -5,7 +5,7 @@ class Components::Form
   class Checkboxes < Superform::Rails::Components::Checkboxes
     extend T::Generic
 
-    Elem = type_member
+    Elem = type_member { { upper: Object } }
 
     # == Initialization ==
 

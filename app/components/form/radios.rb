@@ -5,7 +5,7 @@ class Components::Form
   class Radios < Superform::Rails::Components::Radios
     extend T::Generic
 
-    Elem = type_member
+    Elem = type_member { { upper: Object } }
 
     # == Initialization ==
 

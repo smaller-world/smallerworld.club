@@ -9,6 +9,7 @@
 @import "tw-shimmer";
 @import "shadcn/tailwind.css";
 
+@import "./phlex_icons.css";
 @import "./hotwire_native.css";
 @import "./theme.css";
 @import "./notifications.css";
@@ -45,6 +46,7 @@
 @import "./radio_groups.css";
 @import "./toggles.css";
 @import "./toggle_groups.css";
+@import "./accordions.css";
 @import "./checkboxes.css";
 @import "./switches.css";
 @import "./selects.css";

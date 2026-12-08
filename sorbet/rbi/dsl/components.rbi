@@ -10,6 +10,16 @@ module Components
   sig { params(verified_grant: ::VerifiedWorldKeyGrant, invitation: ::WorldInvitation, attributes: T.untyped).void }
   def AcceptWorldKeyGrantForm(verified_grant:, invitation:, **attributes); end
 
+  # source://app/components/accordion.rb:4
+  sig do
+    params(
+      multiple: T::Boolean,
+      attributes: T.untyped,
+      content: T.proc.params(instance: Components::Accordion).void
+    ).void
+  end
+  def Accordion(multiple: T.unsafe(nil), **attributes, &content); end
+
   # source://app/components/account_app_visit_form.rb:4
   sig { params(current_user: ::User, attributes: T.untyped).void }
   def AccountAppVisitForm(current_user:, **attributes); end
@@ -57,6 +67,15 @@ module Components
   end
   def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), **attributes, &content); end
 
+  # source://app/components/app_navigation_bar.rb:4
+  sig do
+    params(
+      attributes: T.untyped,
+      content: T.proc.params(navigation_bar: ::Components::AppNavigationBar).void
+    ).void
+  end
+  def AppNavigationBar(**attributes, &content); end
+
   # source://app/components/async_post_reactions.rb:4
   sig { params(post: ::Post, attributes: T.untyped).void }
   def AsyncPostReactions(post:, **attributes); end
@@ -102,8 +121,19 @@ module Components
   def Card(size: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/checkbox.rb:4
-  sig { params(checked: T::Boolean, readonly: T::Boolean, invalid: T::Boolean, attributes: T.untyped).void }
-  def Checkbox(checked: T.unsafe(nil), readonly: T.unsafe(nil), invalid: T.unsafe(nil), **attributes); end
+  sig do
+    params(
+      value: T.nilable(::String),
+      invalid: T::Boolean,
+      disabled: T::Boolean,
+      readonly: T::Boolean,
+      required: T::Boolean,
+      checked: T::Boolean,
+      input: T::Hash[::Symbol, T.untyped],
+      attributes: T.untyped
+    ).void
+  end
+  def Checkbox(value: T.unsafe(nil), invalid: T.unsafe(nil), disabled: T.unsafe(nil), readonly: T.unsafe(nil), required: T.unsafe(nil), checked: T.unsafe(nil), input: T.unsafe(nil), **attributes); end
 
   # source://app/components/checkbox_group.rb:4
   sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::CheckboxGroup).void).void }
@@ -123,11 +153,13 @@ module Components
       url: ::Object,
       description: ::String,
       confirm_label: ::String,
+      variant: ::Symbol,
+      size: ::Symbol,
       attributes: T.untyped,
       content: T.proc.params(button: ::Components::Button).void
     ).void
   end
-  def ConfirmDeleteButton(url:, description: T.unsafe(nil), confirm_label: T.unsafe(nil), **attributes, &content); end
+  def ConfirmDeleteButton(url:, description: T.unsafe(nil), confirm_label: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/device_update_push_token_form.rb:4
   sig { params(current_device: ::Device, attributes: T.untyped).void }
@@ -187,6 +219,15 @@ module Components
   # source://app/components/field_label.rb:4
   sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::FieldLabel).void).void }
   def FieldLabel(**attributes, &content); end
+
+  # source://app/components/field_separator.rb:4
+  sig do
+    params(
+      attributes: T.untyped,
+      content: T.nilable(T.proc.params(instance: Components::FieldSeparator).void)
+    ).void
+  end
+  def FieldSeparator(**attributes, &content); end
 
   # source://app/components/field_set.rb:4
   sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::FieldSet).void).void }
@@ -359,18 +400,6 @@ module Components
   end
   def RadioGroup(toggleable: T.unsafe(nil), invalid: T.unsafe(nil), **attributes, &content); end
 
-  # source://app/components/radio_group_item.rb:4
-  sig do
-    params(
-      value: T.nilable(T.any(::String, T::Boolean)),
-      checked: T::Boolean,
-      invalid: T::Boolean,
-      toggleable: T::Boolean,
-      attributes: T.untyped
-    ).void
-  end
-  def RadioGroupItem(value: T.unsafe(nil), checked: T.unsafe(nil), invalid: T.unsafe(nil), toggleable: T.unsafe(nil), **attributes); end
-
   # source://app/components/reflection_form.rb:4
   sig { params(reflection: ::Reflection, attributes: T.untyped).void }
   def ReflectionForm(reflection:, **attributes); end
@@ -435,8 +464,20 @@ module Components
   def StreamedToast(message:, type: T.unsafe(nil), description: T.unsafe(nil), **attributes); end
 
   # source://app/components/switch.rb:4
-  sig { params(checked: T::Boolean, invalid: T::Boolean, size: ::Symbol, attributes: T.untyped).void }
-  def Switch(checked: T.unsafe(nil), invalid: T.unsafe(nil), size: T.unsafe(nil), **attributes); end
+  sig do
+    params(
+      value: T.nilable(::String),
+      invalid: T::Boolean,
+      disabled: T::Boolean,
+      readonly: T::Boolean,
+      required: T::Boolean,
+      checked: T::Boolean,
+      size: ::Symbol,
+      input: T::Hash[::Symbol, T.untyped],
+      attributes: T.untyped
+    ).void
+  end
+  def Switch(value: T.unsafe(nil), invalid: T.unsafe(nil), disabled: T.unsafe(nil), readonly: T.unsafe(nil), required: T.unsafe(nil), checked: T.unsafe(nil), size: T.unsafe(nil), input: T.unsafe(nil), **attributes); end
 
   # source://app/components/table.rb:4
   sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::Table).void).void }
@@ -459,15 +500,18 @@ module Components
   # source://app/components/toggle.rb:4
   sig do
     params(
-      pressed: T::Boolean,
+      invalid: T::Boolean,
+      value: T.nilable(::String),
       disabled: T::Boolean,
+      pressed: T::Boolean,
       variant: ::Symbol,
       size: ::Symbol,
+      input: T::Hash[::Symbol, T.untyped],
       attributes: T.untyped,
       content: T.proc.params(instance: Components::Toggle).void
     ).void
   end
-  def Toggle(pressed: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), **attributes, &content); end
+  def Toggle(invalid: T.unsafe(nil), value: T.unsafe(nil), disabled: T.unsafe(nil), pressed: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), input: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/toggle_group.rb:4
   sig do
@@ -475,6 +519,7 @@ module Components
       multiple: T::Boolean,
       selected: T.nilable(T.any(::String, T::Array[::String])),
       disabled: T::Boolean,
+      required: T::Boolean,
       variant: T.nilable(::Symbol),
       size: T.nilable(::Symbol),
       spacing: ::Integer,
@@ -483,7 +528,7 @@ module Components
       content: T.proc.params(instance: Components::ToggleGroup).void
     ).void
   end
-  def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
+  def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), required: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/uppy.rb:4
   sig do
@@ -576,6 +621,16 @@ module Components
     sig { params(verified_grant: ::VerifiedWorldKeyGrant, invitation: ::WorldInvitation, attributes: T.untyped).void }
     def AcceptWorldKeyGrantForm(verified_grant:, invitation:, **attributes); end
 
+    # source://app/components/accordion.rb:4
+    sig do
+      params(
+        multiple: T::Boolean,
+        attributes: T.untyped,
+        content: T.proc.params(instance: Components::Accordion).void
+      ).void
+    end
+    def Accordion(multiple: T.unsafe(nil), **attributes, &content); end
+
     # source://app/components/account_app_visit_form.rb:4
     sig { params(current_user: ::User, attributes: T.untyped).void }
     def AccountAppVisitForm(current_user:, **attributes); end
@@ -623,6 +678,15 @@ module Components
     end
     def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), **attributes, &content); end
 
+    # source://app/components/app_navigation_bar.rb:4
+    sig do
+      params(
+        attributes: T.untyped,
+        content: T.proc.params(navigation_bar: ::Components::AppNavigationBar).void
+      ).void
+    end
+    def AppNavigationBar(**attributes, &content); end
+
     # source://app/components/async_post_reactions.rb:4
     sig { params(post: ::Post, attributes: T.untyped).void }
     def AsyncPostReactions(post:, **attributes); end
@@ -668,8 +732,19 @@ module Components
     def Card(size: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/checkbox.rb:4
-    sig { params(checked: T::Boolean, readonly: T::Boolean, invalid: T::Boolean, attributes: T.untyped).void }
-    def Checkbox(checked: T.unsafe(nil), readonly: T.unsafe(nil), invalid: T.unsafe(nil), **attributes); end
+    sig do
+      params(
+        value: T.nilable(::String),
+        invalid: T::Boolean,
+        disabled: T::Boolean,
+        readonly: T::Boolean,
+        required: T::Boolean,
+        checked: T::Boolean,
+        input: T::Hash[::Symbol, T.untyped],
+        attributes: T.untyped
+      ).void
+    end
+    def Checkbox(value: T.unsafe(nil), invalid: T.unsafe(nil), disabled: T.unsafe(nil), readonly: T.unsafe(nil), required: T.unsafe(nil), checked: T.unsafe(nil), input: T.unsafe(nil), **attributes); end
 
     # source://app/components/checkbox_group.rb:4
     sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::CheckboxGroup).void).void }
@@ -689,11 +764,13 @@ module Components
         url: ::Object,
         description: ::String,
         confirm_label: ::String,
+        variant: ::Symbol,
+        size: ::Symbol,
         attributes: T.untyped,
         content: T.proc.params(button: ::Components::Button).void
       ).void
     end
-    def ConfirmDeleteButton(url:, description: T.unsafe(nil), confirm_label: T.unsafe(nil), **attributes, &content); end
+    def ConfirmDeleteButton(url:, description: T.unsafe(nil), confirm_label: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/device_update_push_token_form.rb:4
     sig { params(current_device: ::Device, attributes: T.untyped).void }
@@ -753,6 +830,15 @@ module Components
     # source://app/components/field_label.rb:4
     sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::FieldLabel).void).void }
     def FieldLabel(**attributes, &content); end
+
+    # source://app/components/field_separator.rb:4
+    sig do
+      params(
+        attributes: T.untyped,
+        content: T.nilable(T.proc.params(instance: Components::FieldSeparator).void)
+      ).void
+    end
+    def FieldSeparator(**attributes, &content); end
 
     # source://app/components/field_set.rb:4
     sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::FieldSet).void).void }
@@ -925,18 +1011,6 @@ module Components
     end
     def RadioGroup(toggleable: T.unsafe(nil), invalid: T.unsafe(nil), **attributes, &content); end
 
-    # source://app/components/radio_group_item.rb:4
-    sig do
-      params(
-        value: T.nilable(T.any(::String, T::Boolean)),
-        checked: T::Boolean,
-        invalid: T::Boolean,
-        toggleable: T::Boolean,
-        attributes: T.untyped
-      ).void
-    end
-    def RadioGroupItem(value: T.unsafe(nil), checked: T.unsafe(nil), invalid: T.unsafe(nil), toggleable: T.unsafe(nil), **attributes); end
-
     # source://app/components/reflection_form.rb:4
     sig { params(reflection: ::Reflection, attributes: T.untyped).void }
     def ReflectionForm(reflection:, **attributes); end
@@ -1001,8 +1075,20 @@ module Components
     def StreamedToast(message:, type: T.unsafe(nil), description: T.unsafe(nil), **attributes); end
 
     # source://app/components/switch.rb:4
-    sig { params(checked: T::Boolean, invalid: T::Boolean, size: ::Symbol, attributes: T.untyped).void }
-    def Switch(checked: T.unsafe(nil), invalid: T.unsafe(nil), size: T.unsafe(nil), **attributes); end
+    sig do
+      params(
+        value: T.nilable(::String),
+        invalid: T::Boolean,
+        disabled: T::Boolean,
+        readonly: T::Boolean,
+        required: T::Boolean,
+        checked: T::Boolean,
+        size: ::Symbol,
+        input: T::Hash[::Symbol, T.untyped],
+        attributes: T.untyped
+      ).void
+    end
+    def Switch(value: T.unsafe(nil), invalid: T.unsafe(nil), disabled: T.unsafe(nil), readonly: T.unsafe(nil), required: T.unsafe(nil), checked: T.unsafe(nil), size: T.unsafe(nil), input: T.unsafe(nil), **attributes); end
 
     # source://app/components/table.rb:4
     sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::Table).void).void }
@@ -1025,15 +1111,18 @@ module Components
     # source://app/components/toggle.rb:4
     sig do
       params(
-        pressed: T::Boolean,
+        invalid: T::Boolean,
+        value: T.nilable(::String),
         disabled: T::Boolean,
+        pressed: T::Boolean,
         variant: ::Symbol,
         size: ::Symbol,
+        input: T::Hash[::Symbol, T.untyped],
         attributes: T.untyped,
         content: T.proc.params(instance: Components::Toggle).void
       ).void
     end
-    def Toggle(pressed: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), **attributes, &content); end
+    def Toggle(invalid: T.unsafe(nil), value: T.unsafe(nil), disabled: T.unsafe(nil), pressed: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), input: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/toggle_group.rb:4
     sig do
@@ -1041,6 +1130,7 @@ module Components
         multiple: T::Boolean,
         selected: T.nilable(T.any(::String, T::Array[::String])),
         disabled: T::Boolean,
+        required: T::Boolean,
         variant: T.nilable(::Symbol),
         size: T.nilable(::Symbol),
         spacing: ::Integer,
@@ -1049,7 +1139,7 @@ module Components
         content: T.proc.params(instance: Components::ToggleGroup).void
       ).void
     end
-    def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
+    def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), required: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/uppy.rb:4
     sig do

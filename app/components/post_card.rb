@@ -57,7 +57,7 @@ class Components::PostCard < Components::Base
         card.header do
           card.description do
             div(class: "flex-1 flex items-center gap-x-2 gap-y-1 flex-wrap") do
-              Components::Badge(variant: :outline, class: "text-muted-foreground") do |badge|
+              Components::Badge(variant: :secondary, class: "text-muted-foreground") do |badge|
                 if (emoji = @post.emoji)
                   div(
                     class: "font-emoji text-md mr-0.5 align-baseline leading-none",
@@ -85,7 +85,7 @@ class Components::PostCard < Components::Base
                 button_link_to(
                   "edit",
                   [ :edit, @post ],
-                  variant: :secondary,
+                  variant: :ghost,
                   size: :xs,
                   icon: "huge/pencil-edit-01",
                 )

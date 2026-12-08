@@ -10,7 +10,7 @@ class Components::Form
       override.params(
         attributes: T.untyped,
         content: T.nilable(
-          T.proc.params(field_label: Components::FieldLabel).returns(T.anything),
+          T.proc.params(field_label: Components::FieldLabel).void,
         ),
       ).returns(Label)
     end
@@ -22,7 +22,7 @@ class Components::Form
       params(
         attributes: T.untyped,
         content: T.nilable(
-          T.proc.params(field_error: Components::FieldError).returns(T.anything),
+          T.proc.params(field_error: Components::FieldError).void,
         ),
       ).returns(Error)
     end
@@ -55,9 +55,14 @@ class Components::Form
       Input.new(self, **attributes, &content)
     end
 
-    sig { override.params(attributes: T.untyped).returns(Textarea) }
-    def textarea(**attributes)
-      Textarea.new(self, **attributes)
+    sig do
+      override.params(
+        attributes: T.untyped,
+        content: T.nilable(T.proc.params(textarea: Textarea).void),
+      ).returns(Textarea)
+    end
+    def textarea(**attributes, &content)
+      Textarea.new(self, **attributes, &content)
     end
 
     sig do
@@ -89,10 +94,8 @@ class Components::Form
           ),
           toggleable: T::Boolean,
           attributes: T.untyped,
-          content: T.nilable(T.proc.params(
-            choice: Choices::Choice[T.type_parameter(:U)],
-          ).returns(T.anything)),
-        ).returns(Radios[T.type_parameter(:U)])
+          content: T.nilable(T.proc.params(choice: Choices::Choice[T.type_parameter(:U)]).void),
+        ).returns(Radios[T.all(T.type_parameter(:U), Object)])
     end
     def radios(options, toggleable: false, **attributes, &content)
       Radios.new(field, options:, toggleable:, **attributes, &content)
@@ -116,15 +119,38 @@ class Components::Form
     end
 
     sig do
+      params(
+        attributes: T.untyped,
+        content: T.nilable(T.proc.void),
+      ).returns(Toggle)
+    end
+    def toggle(**attributes, &content)
+      Toggle.new(self, **attributes, &content)
+    end
+
+    sig do
+      type_parameters(:U).params(
+        options: T.any(
+          T::Array[[ String, T.type_parameter(:U) ]],
+          T.all(T::Enumerable[T.type_parameter(:U)], Object),
+        ),
+        multiple: T::Boolean,
+        attributes: T.untyped,
+        content: T.nilable(T.proc.params(option: T.type_parameter(:U)).void),
+      ).returns(Toggles[T.all(T.type_parameter(:U), Object)])
+    end
+    def toggles(options, multiple: false, **attributes, &content)
+      Toggles.new(self, options:, multiple:, **attributes, &content)
+    end
+
+    sig do
       override.type_parameters(:U)
         .params(
           options: T::Enumerable[T.type_parameter(:U)],
           include_hidden: T::Boolean,
           attributes: T.untyped,
-          content: T.nilable(T.proc.params(
-            choice: Choices::Choice[T.type_parameter(:U)],
-          ).returns(T.anything)),
-        ).returns(Checkboxes[T.type_parameter(:U)])
+          content: T.nilable(T.proc.params(choice: Choices::Choice[T.type_parameter(:U)]).void),
+        ).returns(Checkboxes[T.all(T.type_parameter(:U), Object)])
     end
     def checkboxes(options, include_hidden: true, **attributes, &content)
       selected_values = value

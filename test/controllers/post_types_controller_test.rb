@@ -14,6 +14,6 @@ class PostTypesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_select "form[action=?]", world_post_types_path(world)
+    assert_select "form[action=?]", world_post_types_url(world)
   end
 end

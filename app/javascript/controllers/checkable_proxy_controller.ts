@@ -1,73 +1,83 @@
 import { Controller } from "@hotwired/stimulus";
 import { Typed } from "stimulus-typescript";
-import invariant from "tiny-invariant";
 
-import { addAction } from "#helpers/stimulus_helpers";
+const targets = { control: HTMLSpanElement, input: HTMLInputElement };
 
 const values = {
+  toggleable: Boolean,
   interceptEnter: { type: Boolean, default: true },
 };
 
 export default class CheckableProxyController extends Typed(
   Controller<HTMLSpanElement>,
-  { values },
+  { targets, values },
 ) {
+  #inputListeners?: AbortController;
+
   // == Lifecycle ==
 
-  connect(): void {
-    super.connect();
-    const input = this.#locateInput();
-    input.addEventListener("click", this.#handleInputClick);
-    input.addEventListener("change", this.#handleInputChange);
-    input.addEventListener("focus", this.#handleInputFocus);
-    addAction(this, "keydown.space", "preventScroll");
-    addAction(this, "keyup.space", "activate");
-    addAction(this, "keydown.enter", "submitOrActivate");
-    input.form?.addEventListener("reset", this.#handleFormReset);
+  inputTargetConnected(input: HTMLInputElement): void {
+    this.#inputListeners = new AbortController();
+    const { signal } = this.#inputListeners;
+    input.addEventListener("click", this.#handleInputClick, { signal });
+    input.addEventListener("change", this.#handleInputChange, { signal });
+    input.addEventListener("focus", this.#handleInputFocus, { signal });
+    input.form?.addEventListener("reset", this.#handleFormReset, { signal });
+
+    if (input.type === "radio") {
+      input
+        .getRootNode()
+        .addEventListener("change", this.#handleRadioGroupChange, {
+          capture: true,
+          signal,
+        });
+    }
+
+    if (this.toggleableValue) {
+      for (const label of input.labels ?? []) {
+        label.addEventListener("click", this.#handleLabelClick, { signal });
+      }
+    }
+
     this.#associateLabel(input);
     // Pick up native checked state, including values restored by the browser.
-    this.update();
+    this.#update();
   }
 
-  disconnect(): void {
-    super.disconnect();
-    const input = this.#locateInput();
-    input.removeEventListener("click", this.#handleInputClick);
-    input.removeEventListener("change", this.#handleInputChange);
-    input.removeEventListener("focus", this.#handleInputFocus);
-    input.form?.removeEventListener("reset", this.#handleFormReset);
+  inputTargetDisconnected(): void {
+    this.#inputListeners?.abort();
   }
 
   // == Actions ==
 
   preventScroll(event: KeyboardEvent): void {
-    if (event.target !== this.element || event.defaultPrevented) return;
+    if (event.target !== this.controlTarget || event.defaultPrevented) return;
     // Space activates on keyup, but scrolling must be prevented on keydown.
     event.preventDefault();
   }
 
   activate(event: KeyboardEvent): void {
-    if (event.target !== this.element || event.defaultPrevented) {
+    if (event.target !== this.controlTarget || event.defaultPrevented) {
       return;
     }
-    const input = this.#locateInput();
-    if (input.disabled) {
+    const input = this.inputTarget;
+    if (input.matches(":disabled")) {
       return;
     }
     event.preventDefault();
 
     // Reuse click actions so keyboard activation also honors toggleable radios.
-    this.element.click();
+    this.controlTarget.click();
   }
 
   submitOrActivate(event: KeyboardEvent): void {
-    if (event.target !== this.element || event.defaultPrevented) {
+    if (event.target !== this.controlTarget || event.defaultPrevented) {
       return;
     }
     event.preventDefault();
 
-    const input = this.#locateInput();
-    if (input.disabled || event.repeat) {
+    const input = this.inputTarget;
+    if (input.matches(":disabled") || event.repeat) {
       return;
     }
 
@@ -81,18 +91,24 @@ export default class CheckableProxyController extends Typed(
       );
       if (submitter instanceof HTMLElement) submitter.click();
     } else {
-      this.element.click();
+      this.controlTarget.click();
     }
   }
 
   forwardClick(event: PointerEvent): void {
-    const input = this.#locateInput();
-    if (input.disabled || input.readOnly) return;
+    const input = this.inputTarget;
+    if (input.matches(":disabled") || input.readOnly) return;
+    if (this.toggleableValue) {
+      this.#toggleRadio();
+      return;
+    }
+
     const { shiftKey, ctrlKey, altKey, metaKey } = event;
     // Native activation toggles the input and emits its usual input/change events.
     input.dispatchEvent(
       new PointerEvent("click", {
         bubbles: false,
+        cancelable: true,
         shiftKey,
         ctrlKey,
         altKey,
@@ -101,44 +117,45 @@ export default class CheckableProxyController extends Typed(
     );
   }
 
-  update(): void {
-    const input = this.#locateInput();
-    this.element.setAttribute("aria-checked", String(input.checked));
+  // == Helpers ==
+
+  #update(): void {
+    const input = this.inputTarget;
+    this.controlTarget.setAttribute("aria-checked", String(input.checked));
+    const disabled = input.matches(":disabled");
     // The visible span needs explicit disabled styling, semantics and tab order.
-    this.element.toggleAttribute("data-disabled", input.disabled);
-    if (input.disabled) {
-      this.element.setAttribute("aria-disabled", "true");
+    this.controlTarget.toggleAttribute("data-disabled", disabled);
+    if (disabled) {
+      this.controlTarget.setAttribute("aria-disabled", "true");
     } else {
-      this.element.removeAttribute("aria-disabled");
+      this.controlTarget.removeAttribute("aria-disabled");
     }
-    this.element.tabIndex = input.disabled ? -1 : 0;
-    this.element.toggleAttribute("data-readonly", input.readOnly);
+    this.controlTarget.tabIndex = disabled ? -1 : 0;
+    this.controlTarget.toggleAttribute("data-readonly", input.readOnly);
     if (input.readOnly) {
-      this.element.setAttribute("aria-readonly", "true");
+      this.controlTarget.setAttribute("aria-readonly", "true");
     } else {
-      this.element.removeAttribute("aria-readonly");
+      this.controlTarget.removeAttribute("aria-readonly");
     }
     if (input.required) {
-      this.element.setAttribute("aria-required", "true");
+      this.controlTarget.setAttribute("aria-required", "true");
     } else {
-      this.element.removeAttribute("aria-required");
+      this.controlTarget.removeAttribute("aria-required");
     }
     if (input.checked) {
-      delete this.element.dataset.unchecked;
-      this.element.dataset.checked = "";
+      delete this.controlTarget.dataset.unchecked;
+      this.controlTarget.dataset.checked = "";
     } else {
-      delete this.element.dataset.checked;
-      this.element.dataset.unchecked = "";
+      delete this.controlTarget.dataset.checked;
+      this.controlTarget.dataset.unchecked = "";
     }
   }
-
-  // == Helpers ==
 
   #associateLabel(input: HTMLInputElement): void {
     // Native labels name the hidden input; link them to the proxy unless explicitly named.
     if (
-      this.element.hasAttribute("aria-label") ||
-      this.element.hasAttribute("aria-labelledby")
+      this.controlTarget.hasAttribute("aria-label") ||
+      this.controlTarget.hasAttribute("aria-labelledby")
     ) {
       return;
     }
@@ -146,47 +163,68 @@ export default class CheckableProxyController extends Typed(
     const [label] = input.labels ?? [];
     if (label) {
       label.id ||= `${input.id || crypto.randomUUID()}_label`;
-      this.element.setAttribute("aria-labelledby", label.id);
+      this.controlTarget.setAttribute("aria-labelledby", label.id);
     }
   }
 
-  #locateInput(): HTMLInputElement {
-    let { nextElementSibling } = this.element;
-    invariant(nextElementSibling instanceof HTMLInputElement, "Missing input");
-    if (nextElementSibling.type === "hidden") {
-      nextElementSibling = nextElementSibling.nextElementSibling;
-      invariant(
-        nextElementSibling instanceof HTMLInputElement,
-        "Missing input",
-      );
-    }
-    return nextElementSibling;
+  #toggleRadio(): void {
+    const input = this.inputTarget;
+    if (input.matches(":disabled") || input.readOnly) return;
+
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new Event("change"));
   }
+
+  #handleRadioGroupChange = (event: Event): void => {
+    const radio = event.target;
+    const input = this.inputTarget;
+    // Only the newly checked radio emits change, including when it has no proxy.
+    if (
+      radio instanceof HTMLInputElement &&
+      radio !== input &&
+      radio.type === "radio" &&
+      radio.checked &&
+      radio.name !== "" &&
+      radio.name === input.name &&
+      radio.form === input.form
+    ) {
+      this.#update();
+    }
+  };
+
+  #handleLabelClick = (event: MouseEvent): void => {
+    if (event.defaultPrevented || event.target === this.inputTarget) return;
+
+    event.preventDefault();
+    this.#toggleRadio();
+  };
 
   #handleInputFocus = (): void => {
     // The native input is `aria-hidden` and only exists for form
     // participation; redirect focus to the visible `[role]` element so that
     // focus never lands on (and is retained by) an aria-hidden element.
     // Mirrors Base UI's RadioRoot input `onFocus` behavior.
-    this.element.focus();
+    this.controlTarget.focus();
   };
 
   #handleInputClick = (event: MouseEvent): void => {
     // Checkbox/radio readonly is not enforced by HTML; cancel native activation, including labels.
-    const input = this.#locateInput();
+    const input = this.inputTarget;
     if (input.readOnly) {
       event.preventDefault();
     }
   };
 
   #handleInputChange = (): void => {
-    this.update();
+    this.#update();
   };
 
   #handleFormReset = (): void => {
+    const input = this.inputTarget;
     // Reset restores checked after the reset event's handlers run.
-    queueMicrotask(() => {
-      this.update();
+    requestAnimationFrame(() => {
+      if (this.hasInputTarget && this.inputTarget === input) this.#update();
     });
   };
 }

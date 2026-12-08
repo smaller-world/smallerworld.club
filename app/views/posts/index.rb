@@ -49,10 +49,10 @@ class Views::Posts::Index < Views::Base
           )
         end
         Components::Empty(class: "hidden [ul:empty+&]:revert-display-layer") do |empty|
-          empty.header(class: "gap-0") do
-            empty.media(variant: :icon) do
-              Icon("huge/dashed-line-02", class: "text-muted-foreground")
-            end
+          empty.header do
+            # empty.media(variant: :icon) do
+            #   Icon("huge/dashed-line-02", class: "text-muted-foreground")
+            # end
             empty.title(class: "text-muted-foreground") do
               if allowed_to?(:post?, @world)
                 plain("you haven't written anything yet...")

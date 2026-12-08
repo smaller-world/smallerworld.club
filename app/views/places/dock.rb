@@ -18,8 +18,8 @@ class Views::Places::Dock < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "the dock") do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do
-        button_back_to(:home, variant: :secondary)
+      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+        navigation_bar.button_back_to(:home)
       end
 
       # app_layout.with_alert do

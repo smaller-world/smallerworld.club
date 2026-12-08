@@ -37,13 +37,11 @@ class Components::WorldKeyGrantForm < Components::Base
       ),
     ) do |form|
       Components::FieldSet(class: "gap-6") do |field_set|
-        div(class: "flex flex-col items-center text-balance") do
-          field_set.legend(class: "text-center mb-0.5") do
-            "pick a key to give to your friend"
-          end
-          field_set.description(class: "text-center") do
-            "keys control what a friend can see on your world"
-          end
+        field_set.legend(class: "mx-auto text-center text-balance mb-0.5") do
+          "pick a key to give to your friend"
+        end
+        field_set.description(class: "mt-0 text-center text-balance") do
+          "keys control what a friend can see on your world"
         end
         form.Field(:key_type_id).radios(
           @world.key_types.alphabetical,
@@ -69,9 +67,7 @@ class Components::WorldKeyGrantForm < Components::Base
               choice.input(
                 name: "key_type_id",
                 class: "visually-hidden",
-                data: {
-                  action: "submit#request",
-                },
+                input: { data: { action: "submit#request" } },
               )
             end
           end
@@ -89,16 +85,15 @@ class Components::WorldKeyGrantForm < Components::Base
 
   sig { void }
   def edit_key_types_button
-    Components::DropdownMenu() do |menu|
+    Components::DropdownMenu(class: "self-center") do |menu|
       menu.with_trigger_button(
         variant: :secondary,
         size: :xs,
-        class: "self-center",
       ) do |button|
         button.inline_start_icon("huge/settings-01")
         span { "edit key types" }
       end
-      menu.with_content(anchor: :bottom) do |menu_content|
+      menu.with_content(anchor: :bottom, class: "w-fit") do |menu_content|
         menu_content.group do
           @world.key_types.alphabetical.find_each do |key_type|
             menu_content.link_item_to(
