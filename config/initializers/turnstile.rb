@@ -7,28 +7,30 @@ TURNSTILE_TEST_SECRET_KEY = "1x0000000000000000000000000000000AA"
 TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA"
 
 class SmallerWorld::Application
-  # == Configuration ==
-
-  config.x.turnstile.site_key = if Rails.env.production?
-    credentials.turnstile!.site_key!
-  else
-    TURNSTILE_TEST_SITE_KEY
-  end
-  config.x.turnstile.secret_key = if Rails.env.production?
-    credentials.turnstile!.secret_key!
-  else
-    TURNSTILE_TEST_SECRET_KEY
-  end
-
   # == Helpers ==
 
   sig { returns(String) }
-  def turnstile_site_key = config.x.turnstile.site_key
+  def turnstile_site_key
+    if Rails.env.production?
+      credentials.turnstile!.site_key!
+    else
+      TURNSTILE_TEST_SITE_KEY
+    end
+  end
+
+  sig { returns(String) }
+  def turnstile_secret_key
+    if Rails.env.production?
+      credentials.turnstile!.secret_key!
+    else
+      TURNSTILE_TEST_SECRET_KEY
+    end
+  end
 
   sig { returns(Turnstile::Client) }
   def turnstile_client
     @turnstile_client ||= T.let(
-      Turnstile::Client.new(secret_key: config.x.turnstile.secret_key),
+      Turnstile::Client.new(secret_key: turnstile_secret_key),
       T.nilable(Turnstile::Client),
     )
   end

@@ -57,7 +57,7 @@ Layout/MultilineHashBraceLayout:
   EnforcedStyle: symmetrical
 Layout/MultilineArrayBraceLayout:
   Enabled: true
-  EnforcedStyle: new_line
+  EnforcedStyle: symmetrical
 Layout/MultilineMethodArgumentLineBreaks:
   Enabled: true
 Layout/MultilineMethodCallBraceLayout:
