@@ -188,11 +188,13 @@ class WorldKey < ApplicationRecord
 
   sig do
     params(new_type_id: String, previous_type_id: T.nilable(String))
-    .returns(Post::PrivateAssociationRelation)
+      .returns(Post::PrivateAssociationRelation)
   end
   def posts_to_preserve_access_for(new_type_id:, previous_type_id: type_id_in_database)
-    posts_eligible_for_access_preservation(previous_type_id:)
-      .where("? <> ALL(posts.visible_to_key_type_ids)", new_type_id)
+    posts_eligible_for_access_preservation(previous_type_id:).where(
+      "? <> ALL(posts.visible_to_key_type_ids)",
+      new_type_id,
+    )
   end
 
   sig { returns(T::Hash[String, Integer]) }
@@ -212,7 +214,10 @@ class WorldKey < ApplicationRecord
   sig { params(previous_type_id: T.nilable(String)).returns(Post::PrivateAssociationRelation) }
   def posts_eligible_for_access_preservation(previous_type_id: type_id_in_database)
     world_posts
-      .where("? = ANY(posts.visible_to_key_type_ids)", previous_type_id)
+      .where(
+        "? = ANY(posts.visible_to_key_type_ids)",
+        previous_type_id,
+      )
       .where(
         "? <> ALL(posts.hidden_from_user_ids) AND ? <> ALL(posts.visible_to_user_ids)",
         recipient_id,
