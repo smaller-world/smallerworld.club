@@ -12,9 +12,8 @@ to show what happens under each option.
 
 ## Docs
 
-- [CONTEXT.md](CONTEXT.md) — domain glossary. Read before naming anything.
-- [docs/design.md](docs/design.md) — the visual language. Read before writing
-  UI.
+- **Naming** — read the [domain glossary](CONTEXT.md) before naming anything.
+- **UI** — read the [design guide](docs/design.md) before writing UI.
 - **Testing** — read [docs/testing.md](docs/testing.md) before proposing,
   writing, or reviewing tests. Get Kai's approval for each proposed test before
   writing it.
@@ -22,9 +21,6 @@ to show what happens under each option.
   changing post visibility, copied links, or key revocation.
 - **Admin** — for admin or Mission Control changes, read the
   [admin access ADR](docs/adr/0002-separate-admin-policy-namespace.md).
-- [docs/adr/](docs/adr/) — decisions and why they were made.
-- **Transparent video** — for luma-keying or encoding web backgrounds, read
-  [docs/transparent-background-video.md](docs/transparent-background-video.md).
 
 ## Agent skills
 
@@ -62,11 +58,13 @@ Review the generated diff and include the RBI changes with the source changes.
 In a sandbox, typecheck with `bundle exec srb tc --cache-dir=` to keep the
 repo's Sorbet config and disable its writable cache.
 
+In a sandbox, use `sandbox_permissions: "require_escalated"` for commands that
+need local PostgreSQL, including Rails tests. Request it on the first run when
+the dependency is known, or retry once if the sandbox blocks the connection.
+
 For failed Rails commands, use the first actionable error to choose the retry.
-If local PostgreSQL access fails with a sandbox permission error, retry the same
-command once with escalation to distinguish a sandbox denial from a stopped
-service. If Podman or PostgreSQL is stopped, ask Kai to start it and wait. Start
-it yourself only when Kai explicitly asks for the current task, using
+If Podman or PostgreSQL is stopped, ask Kai to start it and wait. Start it
+yourself only when Kai explicitly asks for the current task, using
 `bin/postgres` in a background session for PostgreSQL.
 
 ## Code style
