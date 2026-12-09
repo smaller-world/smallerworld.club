@@ -13,7 +13,12 @@ class Components::WorldKeyForm < Components::Base
   def initialize(world_key:, **attributes)
     super(**attributes)
     @world_key = world_key
+
     @recipient = T.let(@world_key.recipient!, User)
+    @affected_posts_count_by_new_key_type_id = T.let(
+      @world_key.affected_posts_by_new_key_type_id,
+      T::Hash[String, Integer],
+    )
   end
 
   # == Template ==
@@ -31,7 +36,7 @@ class Components::WorldKeyForm < Components::Base
       @attributes,
     )) do |form|
       Components::FieldSet() do |field_set|
-        field_set.legend(variant: :label, class: "mb-0") do
+        field_set.legend(variant: :label) do
           "key type"
         end
         form.Field(:type_id).radios(
@@ -42,7 +47,7 @@ class Components::WorldKeyForm < Components::Base
             action: "change->mirror-selected-radio-group-item#update",
           },
         ) do |choice|
-          affected_posts_count = @world_key.posts_to_preserve_access_for(new_type_id: choice.item.id).count
+          affected_posts_count = @affected_posts_count_by_new_key_type_id.fetch(choice.item.id, 0)
           choice.label(
             class: "text-key-foreground cursor-pointer has-data-checked:border-key-foreground",
             data: {
@@ -59,7 +64,11 @@ class Components::WorldKeyForm < Components::Base
               end
               choice.input(
                 invalid: form.invalid?(:type),
-                input: { data: { has_affected_posts: ("" if affected_posts_count.positive?) } },
+                input: {
+                  data: {
+                    has_affected_posts: ("" if affected_posts_count.positive?),
+                  },
+                },
               )
             end
             template(data: { template: "historical-access-description" }) do
