@@ -227,8 +227,12 @@ module DevelopmentData
     reaction = post.reactions.find_by!(reactor: casey)
     key = World.find(id("world/casey")).keys.find_by!(recipient: blair)
     invitation = WorldInvitation.find(id("invitation/drew/blair"))
-    [ [ post, casey, nil ], [ reaction, blair, Time.current ],
-      [ key, casey, nil ], [ invitation, blair, nil ] ].each do |noticeable, recipient, received_at|
+    [
+      [ post, casey, nil ],
+      [ reaction, blair, Time.current ],
+      [ key, casey, nil ],
+      [ invitation, blair, nil ],
+    ].each do |noticeable, recipient, received_at|
       Notification.find_or_create_by!(id: id("notification/#{noticeable.class}/#{noticeable.id}")) do |notification|
         notification.assign_attributes(noticeable:, recipient:, delivered_at: Time.current, received_at:)
       end

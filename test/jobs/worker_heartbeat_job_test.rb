@@ -15,14 +15,13 @@ class WorkerHeartbeatJobTest < ActiveJob::TestCase
     end
 
     assert_equal(
-      [
-        [ "worker-heartbeat", :ok, {
-          schedule: { type: :crontab, value: "*/5 * * * *" },
-          checkin_margin: 5,
-          max_runtime: 1,
-          timezone: "UTC",
-        } ],
-      ],
+      [ [ "worker-heartbeat",
+          :ok, {
+            schedule: { type: :crontab, value: "*/5 * * * *" },
+            checkin_margin: 5,
+            max_runtime: 1,
+            timezone: "UTC",
+          } ] ],
       calls,
     )
     recurring = YAML.load_file(Rails.root.join("config/recurring.yml"), aliases: true)

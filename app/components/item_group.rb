@@ -28,7 +28,7 @@ class Components::ItemGroup < Components::Base
     ).void
   end
   def item(variant: :default, size: :default, **attributes, &content)
-    Components::Item(variant:, size:, **attributes, &content)
+    Components::Item(variant:, size:, **mix({ role: "listitem" }, attributes), &content)
   end
 
   sig { params(attributes: T.untyped).void }
