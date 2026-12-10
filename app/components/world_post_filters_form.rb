@@ -27,10 +27,12 @@ class Components::WorldPostFiltersForm < Components::Base
       @world,
       action: [ @world, :posts ],
       method: :get,
+      id: dom_id(@world, :post_filters),
       class: "flex-row items-start gap-2",
       data: {
         turbo_frame: dom_id(@world, :posts),
         controller: "world-post-filters-form",
+        action: "reset->world-post-filters-form#clear",
       },
     ) do |form|
       form.Field(:type_id).radios(
