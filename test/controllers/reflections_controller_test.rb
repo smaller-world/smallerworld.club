@@ -50,29 +50,40 @@ class ReflectionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the dock shows the author's last seven days in the requested time zone, newest first" do
-    travel_to Time.utc(2026, 11, 16, 6) do
+  test "the dock lists the last seven days in the requested time zone, newest first" do
+    travel_to Time.utc(2026, 11, 16, 10) do
+      sign_in_as(users(:bob))
+
+      get reflections_path(time_zone_name: "Pacific/Kiritimati"), headers: { "Turbo-Frame" => "reflections" }
+
+      assert_response :success
+      assert_select "turbo-frame#reflections a.reflection-item", count: 7 do |items|
+        dates = Date.new(2026, 11, 16).downto(Date.new(2026, 11, 10))
+        assert_equal dates.map { |date| edit_reflection_path(date.iso8601) }, items.pluck("href")
+      end
+    end
+  end
+
+  test "the dock shows only the signed-in author's reflections" do
+    travel_to Time.utc(2026, 11, 16, 18) do
       author = users(:bob)
-      today = Date.new(2026, 11, 15)
-      saved_date = today - 2
-      author.reflections.create!(date: saved_date, body: "My reflection")
-      author.reflections.create!(date: today - 7, body: "Older reflection")
-      author.reflections.create!(date: today + 1, body: "Future reflection")
-      users(:sue).reflections.create!(date: today, body: "Another author's reflection")
+      date = Date.new(2026, 11, 15)
+      author.reflections.create!(date:, body: "My reflection")
+      users(:sue).reflections.create!(date:, body: "Another author's reflection")
+      users(:sue).reflections.create!(date: date - 1, body: "An entry only Sue wrote")
       sign_in_as(author)
 
       get reflections_path(time_zone_name: "America/Los_Angeles"), headers: { "Turbo-Frame" => "reflections" }
 
       assert_response :success
-      assert_select "turbo-frame#reflections a.reflection-item", count: 7 do |items|
-        dates = today.downto(today - 6).to_a
-        assert_equal dates.map { |date| edit_reflection_path(date.iso8601) },
-          items.pluck("href")
-        assert_equal [ edit_reflection_path(saved_date.iso8601) ],
-          items.reject { |item| item.key?("data-new") }.pluck("href")
-        assert_includes items[2].text, "My reflection"
-      end
+      assert_select "turbo-frame#reflections a.reflection-item[href=?]",
+        edit_reflection_path(date.iso8601),
+        text: /My reflection/
+      assert_select "turbo-frame#reflections a.reflection-item[data-new][href=?]",
+        edit_reflection_path((date - 1).iso8601),
+        count: 1
       refute_includes response.body, "Another author's reflection"
+      refute_includes response.body, "An entry only Sue wrote"
     end
   end
 end

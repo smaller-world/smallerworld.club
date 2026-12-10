@@ -79,21 +79,6 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
     assert_redirected_to new_session_path
   end
 
-  test "sign in by verifying code" do
-    user = users(:bob)
-    verification_request = PhoneNumberVerificationRequest
-      .create_test_mock_for!(user, verified: false)
-
-    assert_difference -> { user.sessions.count }, 1 do
-      verify_request(verification_request, code: verification_request.verification_code)
-    end
-    assert_redirected_to home_url
-    assert_predicate cookies[:session_id], :present?
-    assert_predicate verification_request.reload, :verified?
-    assert_equal "America/Los_Angeles", user.reload.time_zone_name
-    assert_equal verification_request, user.sessions.order(:created_at).last!.phone_number_verification_request
-  end
-
   test "wrong code for a pending request does not sign in or update the user" do
     user = users(:bob)
     verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: false)
@@ -110,29 +95,27 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
     end
   end
 
-  test "already verified request with the correct code does not sign in or update the user" do
-    user = users(:bob)
-    verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: true)
-
-    assert_verification_rejected(user, verification_request, code: verification_request.verification_code)
-  end
-
   test "a successful sign in cannot be replayed by another client" do
     user = users(:bob)
     verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: false)
     original_client = open_session
-    original_client.post verify_phone_number_verification_request_path(verification_request),
-      params: {
-        phone_number_verification_request: {
-          verification_code: verification_request.verification_code,
-          phone_number_owner: { time_zone_name: user.time_zone_name },
+    assert_difference -> { user.sessions.count }, 1 do
+      original_client.post verify_phone_number_verification_request_path(verification_request),
+        params: {
+          phone_number_verification_request: {
+            verification_code: verification_request.verification_code,
+            phone_number_owner: { time_zone_name: "America/Los_Angeles" },
+          },
         },
-      },
-      as: :turbo_stream
+        as: :turbo_stream
+    end
     original_client.assert_redirected_to(home_url)
-    assert_equal 1, user.sessions.where(phone_number_verification_request: verification_request).count
+    assert_predicate original_client.cookies[:session_id], :present?
+    assert_predicate verification_request.reload, :verified?
+    assert_equal "America/Los_Angeles", user.reload.time_zone_name
+    assert_equal verification_request, user.sessions.order(:created_at).last!.phone_number_verification_request
 
-    assert_verification_rejected(user, verification_request.reload, code: verification_request.verification_code)
+    assert_verification_rejected(user, verification_request, code: verification_request.verification_code)
   end
 
   test "concurrent verification attempts create only one session" do

@@ -6,25 +6,16 @@ require "application_system_test_case"
 class PostComposerTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
 
-  test "new post keeps the sharing card and advanced settings in sync" do
+  test "new post updates notification eligibility and preview when defaults or post type change" do
     owner = users(:bob)
     eligible_friend = users(:sue)
     muted_friend = users(:jane)
-    other_friend = User.create!(
-      name: "Alex",
-      email_address: "alex@example.com",
-      phone_number: "+14165550177",
-      time_zone_name: "America/Toronto",
-    )
     world = create_world(owner:)
     key_type = create_member_key(world:, recipient: eligible_friend).type!
     post_type = world.post_types.find_by!(name: "journal entry")
     poem = world.post_types.find_by!(name: "poem")
     world.keys.find_by!(recipient: eligible_friend).update!(muted_post_type_ids: [ poem.id ])
     world.keys.create!(recipient: muted_friend, type: key_type, muted_post_type_ids: [ post_type.id ])
-    other_type = world.key_types.create!(name: "close friends", color: "pink")
-    world.keys.create!(recipient: other_friend, type: other_type)
-
     sign_in_as(owner)
     visit world_path(world)
     click_button "new post"
@@ -55,19 +46,40 @@ class PostComposerTest < ApplicationSystemTestCase
       assert_selector "button[aria-label='shared with #{eligible_friend.name} without a notification'][aria-pressed='true']"
       click_button "close"
     end
+  end
 
-    click_button poem.name
-    find("el-option", exact_text: post_type.name).click
+  test "new post keeps key types and individual exceptions in sync with advanced settings" do
+    owner = users(:bob)
+    excluded_friend = users(:sue)
+    same_type_friend = users(:jane)
+    other_friend = User.create!(
+      name: "Alex",
+      email_address: "alex@example.com",
+      phone_number: "+14165550177",
+      time_zone_name: "America/Toronto",
+    )
+    world = create_world(owner:)
+    key_type = create_member_key(world:, recipient: excluded_friend).type!
+    create_member_key(world:, recipient: same_type_friend)
+    other_type = world.key_types.find_by!(name: "chosen family")
+    world.keys.create!(recipient: other_friend, type: other_type)
+
+    sign_in_as(owner)
+    visit world_path(world)
+    click_button "new post"
+    click_link "journal entry"
+    find("label", exact_text: key_type.name).click
+
     click_button "advanced settings"
     within("dialog[open]") do
-      find("button[aria-label='hidden from #{eligible_friend.name}']").click
+      find("button[aria-label='hidden from #{excluded_friend.name}']").click
       find("button[aria-label='shared with #{other_friend.name} without a notification']").click
       click_button "close"
     end
 
     assert_selector "label", exact_text: "on by default"
     within(find("[data-slot='field-set']", text: "but not with...")) do
-      find("label", exact_text: eligible_friend.name).assert_selector("[role='checkbox'][aria-checked='true']")
+      find("label", exact_text: excluded_friend.name).assert_selector("[role='checkbox'][aria-checked='true']")
     end
     within(find("[data-slot='field-set']", text: "and also...")) do
       find("label", exact_text: other_friend.name).assert_selector("[role='checkbox'][aria-checked='true']")
@@ -76,7 +88,7 @@ class PostComposerTest < ApplicationSystemTestCase
     click_button "advanced settings"
     within("dialog[open]") do
       find("label", text: /\Ashared with\s+#{key_type.name}\z/).click
-      assert_selector "button[aria-label='hidden from #{muted_friend.name}'][aria-pressed='true']"
+      assert_selector "button[aria-label='hidden from #{same_type_friend.name}'][aria-pressed='true']"
       click_button "close"
     end
 
