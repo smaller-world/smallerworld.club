@@ -109,9 +109,10 @@ the new rules in [post access](post-access.md).
 2. Verify key management on the release candidate (checkpoint 4). Exercise
    direct invitations, both choices in the key editor, revocation and rejoining,
    and key type settings.
-3. Finish the remaining audience read and notification work (checkpoint 2).
-   Decide whether explicit post-type subscriptions ship with key types or in a
-   follow-up.
+3. Verify audience reads and notification eligibility on the release candidate
+   (checkpoint 2). Implement explicit
+   [post-type subscriptions](#8-post-type-subscriptions) before the release
+   rehearsal.
 4. Rehearse the complete candidate and cut over (checkpoint 7). The local
    database rehearsal in checkpoint 3 establishes the migration order and
    rollback behavior. The release rehearsal also covers the operational pause
@@ -166,21 +167,24 @@ approved exceptions. Keep the new reads on the feature branch until cutover.
 - Home computes the latest visible post and unread count per key in one grouped
   query using `Post.with_recipient_keys.unreported`. The last visit limits the
   unread count. Worlds with zero visible posts appear last.
-- Owners and friends with a key can use post-type filters. The feed still
-  applies the audience rule to the posts returned by a filter.
+- Owners see every post type in their world. Friends see only types with at
+  least one visible post. Unavailable filter IDs fall back to the unfiltered
+  feed of posts the viewer can see.
+- Deleting a reaction requires ownership of the reaction and visibility of its
+  post.
+- Async post cards use the authorized card endpoint. The list removes
+  placeholders on `401` and `403`. Newly eligible friends see the post on their
+  next feed load.
+- Post-type editing returns to the originating filter or composer.
 
-**Remaining read work**
+**Release verification**
 
-- Show friends only post types with a visible post. Authors keep all their post
-  types. Require post visibility and ownership to delete a reaction.
-- Broadcast placeholders already use the authorized card endpoint. Remove the
-  placeholder on `403` as well as `401`. Newly eligible friends see the post on
-  their next feed load.
-- Update the post-type edit links that still reference the retired
-  `redirect-back-to-self` controller so they return to the originating page. The
-  composer uses `return-to-self`. The world post-type filter still needs it.
-- The release timing of [post-type subscriptions](#post-type-subscriptions) is
-  open.
+Run the request and browser suites on the full candidate. Coverage includes
+filter visibility and fallback, both reaction deletion checks, removal of a
+forbidden card from an open feed, and returning to the filtered world or open
+composer picker after editing post types. Current notification eligibility is
+covered below. The explicit subscription migration and its verification are in
+[checkpoint 8](#8-post-type-subscriptions).
 
 Post notification messages use current audience, moderation, and subscription
 eligibility. The delivery job discards an ineligible pending notification. Job
@@ -374,11 +378,12 @@ the walkthrough with the update.
 
 ### 7. Rehearse and cut over
 
-Rehearse with the full release candidate and production-like data. Verify how to
-stop the old web and job processes, handle queued work, and keep legacy writers
-stopped through the switch. Verify the final backfill before activating the new
-read and write paths together. Check signed-in and phone-based key acceptance,
-old links, publishing, audience edits, and revocation on the candidate release.
+Rehearse with the full release candidate, including checkpoint 8, and
+production-like data. Verify how to stop the old web and job processes, handle
+queued work, and keep legacy writers stopped through the switch. Verify the
+final backfill before activating the new read and write paths together. Check
+signed-in and phone-based key acceptance, old links, publishing, audience edits,
+and revocation on the candidate release.
 
 Plan rollback separately before and after owners can write using the new model.
 Before that point, rehearse restoring the pre-cutover state and verify the old
@@ -389,19 +394,10 @@ grant counts, key revocation, and post-type deletion on the full candidate. Done
 when the rollout and recovery procedures are verified and the new access model
 is live.
 
-## Deprecations already on main
+### 8. Post-type subscriptions
 
-- V1 post imports were disabled in `f193d832`. The import route and world page
-  entry point were removed, and the job and component moved under `Deprecated`.
-  An After Party task discards unfinished imports under both job names and
-  aborts if any are still claimed. See the
-  [import retirement runbook](v1-migration.md#retiring-post-imports). Keep
-  existing imported posts and their V1 metadata. Any future importer needs its
-  own audience selection.
-- World Cards were retired in `aaa041d1`. The model is `Deprecated::WorldCard`
-  and the table is `deprecated_world_cards`.
-
-## Post-type subscriptions
+Ship this checkpoint with key types. Complete it before checkpoint 7's full
+release rehearsal.
 
 The current schema stores `muted_post_type_ids`. Subscriber selection uses the
 post's audience and excludes keys that mute its post type. The subscription
@@ -415,6 +411,23 @@ old model accessors and associations. Update development seeds and checks. New
 post types require opt-in for existing keys. Choose the initial subscriptions
 for newly issued keys before adding subscription defaults to the existing key
 issuance path.
+
+Verify the backfill preserves each existing key's notification preferences for
+current post types. Verify new types require opt-in for existing keys, new keys
+get the agreed defaults, and queued delivery rechecks subscription, audience,
+and moderation eligibility.
+
+## Deprecations already on main
+
+- V1 post imports were disabled in `f193d832`. The import route and world page
+  entry point were removed, and the job and component moved under `Deprecated`.
+  An After Party task discards unfinished imports under both job names and
+  aborts if any are still claimed. See the
+  [import retirement runbook](v1-migration.md#retiring-post-imports). Keep
+  existing imported posts and their V1 metadata. Any future importer needs its
+  own audience selection.
+- World Cards were retired in `aaa041d1`. The model is `Deprecated::WorldCard`
+  and the table is `deprecated_world_cards`.
 
 ## How to hand off a checkpoint
 
