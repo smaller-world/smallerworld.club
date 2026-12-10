@@ -240,6 +240,7 @@ class Components::AppLayout < Components::Base
   def confetti_canvas
     canvas(
       id: SmallerWorld.application.confetti_canvas_id,
+      aria: { hidden: "true" },
       class: "fixed inset-0 pointer-events-none z-50",
       data: {
         turbo_permanent: true,

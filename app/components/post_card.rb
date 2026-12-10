@@ -197,11 +197,12 @@ class Components::PostCard < Components::Base
         variant: :ghost,
         size: :icon_xs,
         class: "post-card-favorite-button",
+        aria: { label: "#{action} post" },
         data: {
           favorited: ("" if @post.favorited?),
         },
       ) do
-        Icon("huge/star")
+        Icon("huge/star", aria: { hidden: "true" })
       end
     end
   end
@@ -211,6 +212,7 @@ class Components::PostCard < Components::Base
     Components::Button(
       variant: :ghost,
       size: :icon_xs,
+      aria: { label: "copy secret link" },
       data: {
         controller: "clipboard tooltip",
         clipboard_copy_value: post_url(@post),
@@ -219,7 +221,7 @@ class Components::PostCard < Components::Base
         action: "clipboard#copy clipboard:copied->tooltip#flash",
       },
     ) do
-      Icon("huge/link-01")
+      Icon("huge/link-01", aria: { hidden: "true" })
     end
   end
 

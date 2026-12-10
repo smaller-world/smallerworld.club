@@ -194,7 +194,7 @@ class Components::WorldKeyGrantForm < Components::Base
         div(class: "bg-background flex items-center rounded-world-icon size-17 p-2.5") do
           image_tag(
             "logo.png",
-            alt: [ SmallerWorld.application.site_name, "logo" ].join(" "),
+            alt: "",
             class: "flex-1",
           )
         end

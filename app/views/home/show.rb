@@ -42,7 +42,7 @@ class Views::Home::Show < Views::Base
       if show_alert
         app_layout.with_alert do
           Components::Alert(class: "px-3 flex flex-row gap-4") do |alert|
-            image_tag("app_on_homescreen-square.png", class: "size-20 rounded-lg")
+            image_tag("app_on_homescreen-square.png", alt: "", class: "size-20 rounded-lg")
             div(class: "flex-1 flex flex-col items-start gap-1.5") do
               div do
                 alert.title(class: "leading-tight") do
@@ -50,7 +50,7 @@ class Views::Home::Show < Views::Base
                 end
                 alert.description do
                   plain("hi this is kai the developer... will u try my app? ")
-                  span(class: "font-emoji text-base leading-none") { "🥺 👉 👈" }
+                  span(class: "font-emoji text-base leading-none", aria: { hidden: "true" }) { "🥺 👉 👈" }
                 end
               end
               button_link_to(

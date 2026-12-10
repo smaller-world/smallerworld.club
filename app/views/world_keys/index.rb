@@ -91,7 +91,7 @@ class Views::WorldKeys::Index < Views::Base
           Components::Empty() do |empty|
             empty.header(class: "gap-0") do
               empty.media do
-                span(class: "font-emoji text-xl leading-none") { "😪" }
+                span(class: "font-emoji text-xl leading-none", aria: { hidden: "true" }) { "😪" }
               end
               empty.title(class: "flex flex-col gap-2") do
                 span { "nobody has access to your world!" }
