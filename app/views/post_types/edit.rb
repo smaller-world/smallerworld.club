@@ -21,10 +21,7 @@ class Views::PostTypes::Edit < Views::Base
         if @return_url
           navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
-          navigation_bar.button_back_to(
-            @world.name,
-            [ @world, new_post: 1 ],
-          )
+          navigation_bar.button_back_to(@world.name, @world)
         end
       end
 

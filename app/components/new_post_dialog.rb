@@ -113,7 +113,7 @@ class Components::NewPostDialog < Components::Base
                 icon: "huge/settings-01",
                 class: "text-muted-foreground",
                 data: {
-                  action: "dialog#closeAndClick",
+                  controller: "return-to-self",
                 },
               )
             end
@@ -128,7 +128,7 @@ class Components::NewPostDialog < Components::Base
             size: :sm,
             class: "border-dashed",
             data: {
-              action: "dialog#closeAndClick",
+              controller: "return-to-self",
             },
           ) do |item|
             item.content(class: "gap-0") do |item_content|
