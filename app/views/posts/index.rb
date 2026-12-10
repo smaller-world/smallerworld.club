@@ -72,7 +72,9 @@ class Views::Posts::Index < Views::Base
           if can_post
             empty.content do
               if filtered? && !first_post
-                button_link_to("clear filters", world_path(@world), variant: :default)
+                Components::Button(type: :reset, form: dom_id(@world, :post_filters)) do
+                  "clear filters"
+                end
               else
                 Components::NewPostDialog(world: @world) do |dialog|
                   dialog.with_trigger_button do |button|
