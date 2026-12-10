@@ -65,6 +65,8 @@ without deleting it, and dismissal removes that report's suppression.
 - Upholding is non-destructive, so reports remain a durable record of what was
   moderated and by whom. This is what makes the decision hard to reverse: once
   moderation history exists, going back to a delete-based uphold loses it.
+- Resolving or reversing a report updates visibility on subsequent requests. An
+  already-open world feed can remain stale until reloaded.
 - Anything that asks "is this reported?" must use `not_dismissed`, not
   `unresolved`. `unresolved` still exists and still means "no-one has judged
   this yet" — it is the right scope for a work queue and the wrong one for
