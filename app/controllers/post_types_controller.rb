@@ -6,14 +6,14 @@ class PostTypesController < ApplicationController
 
   # == Actions ==
 
-  # GET /worlds/:world_id/post_types/new
+  # GET /worlds/:world_id/post_types/new[?return_to=...]
   def new
     respond_to do |format|
       format.html do
         world = find_world
         authorize!(world, to: :manage?)
         post_type = world.post_types.build
-        render Views::PostTypes::New.new(post_type:)
+        render Views::PostTypes::New.new(post_type:, return_url:)
       end
     end
   end
@@ -38,11 +38,11 @@ class PostTypesController < ApplicationController
         post_type = world.post_types.build(**post_type_params)
         if post_type.save
           refresh_or_redirect_to(
-            return_url || [ post_type.world!, new_post: 1 ],
+            return_url || world,
             status: :see_other,
           )
         else
-          render Views::PostTypes::New.new(post_type:),
+          render Views::PostTypes::New.new(post_type:, return_url:),
             status: :unprocessable_content
         end
       end
@@ -57,7 +57,7 @@ class PostTypesController < ApplicationController
         authorize!(post_type)
         if post_type.update(**post_type_params)
           refresh_or_redirect_to(
-            return_url || [ post_type.world!, new_post: 1 ],
+            return_url || post_type.world!,
             status: :see_other,
           )
         else
@@ -75,7 +75,7 @@ class PostTypesController < ApplicationController
         post_type = find_post_type
         authorize!(post_type)
         if post_type.destroy
-          refresh_or_redirect_to([ post_type.world, new_post: 1 ])
+          refresh_or_redirect_to(post_type.world!)
         else
           message = "failed to delete post type"
           if (error = post_type.errors.full_messages.first)

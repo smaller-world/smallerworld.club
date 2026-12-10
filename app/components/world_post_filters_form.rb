@@ -51,8 +51,8 @@ class Components::WorldPostFiltersForm < Components::Base
             end
             if allowed_to?(:edit?, choice.item)
               button_link_to([ :edit, choice.item ], size: :icon_xs, data: {
-                controller: "event redirect-back-to-self",
-                action: "event#stopPropagation redirect-back-to-self#visit",
+                controller: "event return-to-self",
+                action: "event#stopPropagation",
               }) do
                 Icon("huge/settings-01")
               end
