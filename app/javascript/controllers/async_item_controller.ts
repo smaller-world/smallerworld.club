@@ -10,7 +10,7 @@ export default class AsyncItemController extends Controller<HTMLElement> {
 
   removeWhenUnauthorized(event: TurboBeforeFetchResponseEvent): void {
     const { response } = event.detail.fetchResponse;
-    if (response.status === 401) {
+    if (response.status === 401 || response.status === 403) {
       void this.element.remove();
     }
   }
