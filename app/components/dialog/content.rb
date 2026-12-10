@@ -69,7 +69,7 @@ class Components::Dialog::Content < Components::Base
               action: "dialog#close",
             },
           ) do
-            Icon("huge/cancel-01")
+            Icon("huge/cancel-01", aria: { hidden: "true" })
             span(class: "sr-only") { "close" }
           end
         end

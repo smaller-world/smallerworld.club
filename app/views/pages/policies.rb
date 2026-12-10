@@ -239,13 +239,13 @@ class Views::Pages::Policies < Views::Base
       div(class: "flex justify-center") do
         Components::Badge(variant: :secondary, class: "h-auto gap-1.5 py-1 text-sm") do
           plain("Spoken like a human bean")
-          span(class: "font-emoji") { "🫘" }
+          span(class: "font-emoji", aria: { hidden: "true" }) { "🫘" }
         end
       end
       div(class: "flex justify-center") do
         Components::Badge(variant: :secondary, class: "h-auto gap-1.5 py-1 text-sm") do
           plain("Legal Version")
-          span(class: "font-emoji") { "⚖️" }
+          span(class: "font-emoji", aria: { hidden: "true" }) { "⚖️" }
         end
       end
     end
