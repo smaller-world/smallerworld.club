@@ -23,9 +23,10 @@ class Views::Admin::Reports::Show < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "report") do |app_layout|
+      app_layout.with_navigation do |navigation|
+        navigation.button_back_to("all reports", [ :admin, :reports ])
+      end
       app_layout.page_container(class: "max-w-lg space-y-6") do
-        button_back_to("all reports", [ :admin, :reports ], variant: :secondary)
-
         Components::Item(variant: :muted, class: "gap-4") do |item|
           item.content(class: "flex flex-col gap-2") do |item_content|
             div(class: "flex flex-col gap-0.5") do
@@ -47,9 +48,7 @@ class Views::Admin::Reports::Show < Views::Base
               end
             end
           end
-          item.footer(
-            class: "flex flex-col items-stretch gap-0.5",
-          ) do
+          item.footer(class: "flex flex-col items-stretch gap-0.5") do
             if @report.resolved? &&
                 (moderator = @report.moderator) &&
                 (resolution = @report.resolution) &&

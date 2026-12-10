@@ -69,6 +69,7 @@ class Views::WorldKeyTypes::Index < Views::Base
       href: url_for([ :edit, key_type ]),
       variant: :muted,
       size: :sm,
+      role: "listitem",
       data: {
         key_color: key_type.color,
       },

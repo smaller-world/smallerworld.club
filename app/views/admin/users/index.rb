@@ -27,9 +27,9 @@ class Views::Admin::Users::Index < Views::Base
           p(class: "text-sm text-muted-foreground") { "all local accounts. switching replaces this browser's current session." }
         end
 
-        Components::ItemGroup(class: "gap-3") do
+        Components::ItemGroup(class: "gap-3") do |item_group|
           @users.each do |user|
-            Components::Item(variant: :outline) do |item|
+            item_group.item(variant: :outline) do |item|
               item.content do |content|
                 content.title { user.name }
                 content.description { user.phone_number }

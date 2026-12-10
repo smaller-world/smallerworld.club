@@ -140,6 +140,7 @@ class Views::WorldKeys::Index < Views::Base
     Components::Item(
       variant: :muted,
       size: :xs,
+      role: "listitem",
       class: "flex-nowrap",
     ) do |item|
       item.content(class: "flex-row items-center gap-2") do |item_content|

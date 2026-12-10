@@ -65,6 +65,7 @@ class Views::Admin::Reports::Index < Views::Base
     Components::Item(
       element: :a,
       variant: report.resolved? ? :muted : :outline,
+      role: "listitem",
       href: admin_report_path(report),
       class: "flex-nowrap items-start gap-2",
     ) do |item|
