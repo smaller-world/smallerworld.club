@@ -8,7 +8,7 @@ class WorldsController < ApplicationController
 
   # == Actions ==
 
-  # GET /worlds/:id?post_type_id=...[&new_post=1][&only_favorited=1]
+  # GET /worlds/:id?post_type_id=...[&new_post=1][&favorited=1]
   def show
     respond_to do |format|
       format.html do
@@ -18,14 +18,14 @@ class WorldsController < ApplicationController
         only_post_type = if (type_id = params[:post_type_id])
           world.post_types.find(type_id)
         end
-        only_favorited = cast_boolean(params[:only_favorited])
+        favorited = cast_boolean(params[:favorited] || params[:only_favorited])
         celebrate = !!flash[:celebrate]
         new_post_dialog_open = cast_boolean(params[:new_post])
         render Views::Worlds::Show.new(
           current_user:,
           world:,
           only_post_type:,
-          only_favorited:,
+          favorited:,
           celebrate:,
           new_post_dialog_open:,
         )

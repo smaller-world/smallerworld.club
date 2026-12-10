@@ -54,6 +54,7 @@ class PostsController < ApplicationController
             current_user:,
             world:,
             post_type:,
+            favorited:,
             posts:,
             pagy:,
             replied_post_ids:,
@@ -73,7 +74,7 @@ class PostsController < ApplicationController
         )
         replace_next_page_control = turbo_stream.replace(
           "next_page_control",
-          renderable: Components::WorldNextPageControl.new(world:, post_type:, pagy:),
+          renderable: Components::WorldNextPageControl.new(world:, post_type:, favorited:, pagy:),
         )
         render turbo_stream: [ append_post_items, replace_next_page_control ]
       end

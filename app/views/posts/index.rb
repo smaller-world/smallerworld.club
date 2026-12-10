@@ -9,6 +9,7 @@ class Views::Posts::Index < Views::Base
       current_user: User,
       world: World,
       post_type: T.nilable(PostType),
+      favorited: T::Boolean,
       posts: T::Enumerable[Post],
       pagy: Pagy,
       replied_post_ids: T.nilable(T::Set[String]),
@@ -19,6 +20,7 @@ class Views::Posts::Index < Views::Base
     current_user:,
     world:,
     post_type:,
+    favorited:,
     posts:,
     pagy:,
     replied_post_ids:,
@@ -28,6 +30,7 @@ class Views::Posts::Index < Views::Base
     @current_user = current_user
     @world = world
     @post_type = post_type
+    @favorited = favorited
     @posts = posts
     @pagy = pagy
     @replied_post_ids = replied_post_ids
@@ -80,6 +83,7 @@ class Views::Posts::Index < Views::Base
             id: "next_page_control",
             world: @world,
             post_type: @post_type,
+            favorited: @favorited,
             pagy: @pagy,
           )
         end

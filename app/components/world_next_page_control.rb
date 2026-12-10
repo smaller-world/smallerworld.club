@@ -8,14 +8,16 @@ class Components::WorldNextPageControl < Components::Base
     params(
       world: World,
       post_type: T.nilable(PostType),
+      favorited: T::Boolean,
       pagy: T.nilable(Pagy),
       attributes: T.untyped,
     ).void
   end
-  def initialize(world:, post_type:, pagy:, **attributes)
+  def initialize(world:, post_type:, favorited:, pagy:, **attributes)
     super(**attributes)
     @world = world
     @post_type = post_type
+    @favorited = favorited
     @pagy = pagy
   end
 
@@ -31,6 +33,9 @@ class Components::WorldNextPageControl < Components::Base
     })) do |control|
       if @post_type
         control.with_param(name: "type_id", value: @post_type.id)
+      end
+      if @favorited
+        control.with_param(name: "favorited", value: "1")
       end
       control.with_submit do |button|
         button.inline_start_icon("huge/loading-03")

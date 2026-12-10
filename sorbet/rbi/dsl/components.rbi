@@ -591,8 +591,16 @@ module Components
   def WorldKeyWorldVisitForm(world_key:, **attributes); end
 
   # source://app/components/world_next_page_control.rb:4
-  sig { params(world: ::World, post_type: T.nilable(::PostType), pagy: T.nilable(::Pagy), attributes: T.untyped).void }
-  def WorldNextPageControl(world:, post_type:, pagy:, **attributes); end
+  sig do
+    params(
+      world: ::World,
+      post_type: T.nilable(::PostType),
+      favorited: T::Boolean,
+      pagy: T.nilable(::Pagy),
+      attributes: T.untyped
+    ).void
+  end
+  def WorldNextPageControl(world:, post_type:, favorited:, pagy:, **attributes); end
 
   # source://app/components/world_post_filters_form.rb:4
   sig do
@@ -1206,11 +1214,12 @@ module Components
       params(
         world: ::World,
         post_type: T.nilable(::PostType),
+        favorited: T::Boolean,
         pagy: T.nilable(::Pagy),
         attributes: T.untyped
       ).void
     end
-    def WorldNextPageControl(world:, post_type:, pagy:, **attributes); end
+    def WorldNextPageControl(world:, post_type:, favorited:, pagy:, **attributes); end
 
     # source://app/components/world_post_filters_form.rb:4
     sig do

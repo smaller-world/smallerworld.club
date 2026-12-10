@@ -9,7 +9,7 @@ class Views::Worlds::Show < Views::Base
       current_user: User,
       world: World,
       only_post_type: T.nilable(PostType),
-      only_favorited: T::Boolean,
+      favorited: T::Boolean,
       celebrate: T::Boolean,
       new_post_dialog_open: T::Boolean,
     ).void
@@ -18,7 +18,7 @@ class Views::Worlds::Show < Views::Base
     current_user:,
     world:,
     only_post_type:,
-    only_favorited:,
+    favorited:,
     celebrate:,
     new_post_dialog_open:
   )
@@ -26,7 +26,7 @@ class Views::Worlds::Show < Views::Base
     @current_user = current_user
     @world = world
     @only_post_type = only_post_type
-    @only_favorited = only_favorited
+    @favorited = favorited
     @celebrate = celebrate
     @new_post_dialog_open = new_post_dialog_open
 
@@ -171,7 +171,7 @@ class Views::Worlds::Show < Views::Base
         div(class: "flex flex-col gap-4") do
           Components::WorldPostFiltersForm(
             world: @world,
-            currently_showing_favorited: @only_favorited,
+            currently_showing_favorited: @favorited,
             current_post_type: @only_post_type,
           )
 
@@ -181,7 +181,7 @@ class Views::Worlds::Show < Views::Base
               @world,
               :posts,
               type_id: @only_post_type&.id,
-              only_favorited: (true if @only_favorited),
+              favorited: ("1" if @favorited),
             ],
             target: "_top",
             class: "world-posts-frame",
