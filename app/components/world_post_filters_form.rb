@@ -100,13 +100,4 @@ class Components::WorldPostFiltersForm < Components::Base
   def post_types
     authorized_scope(@world.post_types).chronological
   end
-
-  sig { returns(String) }
-  def favorited_world_url
-    options = {}
-    unless @currently_showing_favorited
-      options[:only_favorited] = true
-    end
-    world_url(@world, **options)
-  end
 end
