@@ -157,7 +157,7 @@ automatically.
 
 ## Layout
 
-Mobile-first and narrow. There is no sidebar, no nav bar, no breadcrumbs.
+Mobile-first and narrow. Page-level navigation sits above the content.
 
 - `.app-layout` — `flex min-h-dvh flex-col` on `<body>`, with
   `padding-top/bottom: env(safe-area-inset-*)`.
@@ -172,11 +172,12 @@ Mobile-first and narrow. There is no sidebar, no nav bar, no breadcrumbs.
 
 ### The "back to all" pattern
 
-Detail pages don't rely on browser back. They render an explicit
-`button_back_to(label, target, variant: :secondary)` at the top, which produces
-a pill button reading **"back to <label>"** with a `huge/link-backward` icon.
-Any new detail page should have one. Note it's usually wrapped in
-`hidden: hotwire_native_app?`, since the native shell provides its own back.
+Give detail pages an explicit back destination. Use
+`Components::AppNavigationBar` at the top of the page and call
+`navigation_bar.button_back_to(label, target)`. It defaults to the `ghost`
+variant and renders a pill button reading **"back to <label>"** with a
+`huge/link-backward` icon. The navigation bar hides itself in Hotwire Native,
+where the shell provides back navigation.
 
 ## Native app awareness
 
@@ -247,5 +248,6 @@ model names where they differ.
 - [ ] `font-heading` on anything that reads as a title.
 - [ ] Works in both light and dark (`prefers-color-scheme`).
 - [ ] Narrow container, `flex flex-col gap-*` rhythm, safe-area aware.
-- [ ] Detail pages have a `button_back_to`.
+- [ ] Detail pages use `AppNavigationBar#button_back_to` with its default
+      `ghost` variant.
 - [ ] Considered `hotwire_native_app?`.
