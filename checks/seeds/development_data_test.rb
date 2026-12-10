@@ -21,10 +21,10 @@ class DevelopmentDataTest < ActiveSupport::TestCase
     end
   end
 
-  test "baseline is repeatable, preserves edits, and suppresses only seed delivery" do
+  test "first run creates the baseline and suppresses only seed delivery" do
     config = SmallerWorld.application.config.x
-    previous = config.v1_checks_disabled
-    config.v1_checks_disabled = false
+    previous = config.v1.checks_disabled
+    config.v1.checks_disabled = false
     V1::User.stub(:exists?, ->(**) { flunk "unexpected legacy lookup" }) do
       ActionCable.server.stub(:broadcast, ->(*_args) { flunk "unexpected seed broadcast" }) do
         assert_no_enqueued_jobs(except: [ ActiveStorage::AnalyzeJob, ActiveStorage::TransformJob ]) do
@@ -91,7 +91,20 @@ class DevelopmentDataTest < ActiveSupport::TestCase
     assert notifications.all?(&:delivered?)
     assert_equal 1, notifications.where.not(received_at: nil).count
 
-    users.fetch(:alex).update!(name: "my local name")
+    assert_enqueued_with(job: DeliverNotificationJob) do
+      excluded.notifications.create!(recipient: users.fetch(:casey))
+    end
+  ensure
+    config.v1.checks_disabled = previous if config
+  end
+
+  test "rerunning seeds restores missing posts and preserves local edits" do
+    DevelopmentData.seed!
+    alex = User.find(DevelopmentData.id("user/alex"))
+    blair = World.find(DevelopmentData.id("world/blair"))
+    excluded = blair.posts.find(DevelopmentData.id("post/blair/1"))
+
+    alex.update!(name: "my local name")
     blair.update!(name: "my local world")
     blair.update!(key_types_review_pending: false)
     blair.post_types.find_by!(name: "journal entry").update!(name: "my local type")
@@ -107,17 +120,11 @@ class DevelopmentDataTest < ActiveSupport::TestCase
     end
     assert_equal counts, [ User.count, World.count, WorldKey.count, Notification.count ]
     assert_equal 60, blair.posts.count
-    assert_equal "my local name", users.fetch(:alex).reload.name
+    assert_equal "my local name", alex.reload.name
     assert_equal "my local world", blair.reload.name
     refute_predicate(blair, :key_types_review_pending?)
     assert_equal "my local type", blair.post_types.find(DevelopmentData.id("type/blair/journal entry")).name
     assert_equal "my local post", excluded.reload.title
-
-    assert_enqueued_with(job: DeliverNotificationJob) do
-      excluded.notifications.create!(recipient: users.fetch(:casey))
-    end
-  ensure
-    config.v1_checks_disabled = previous if config
   end
 
   test "setup restores missing default types and preserves existing type edits" do
@@ -145,8 +152,8 @@ class DevelopmentDataTest < ActiveSupport::TestCase
   test "failed seed creation restores the v1 flag and suppression" do
     notification = T.let(nil, T.nilable(Notification))
     config = SmallerWorld.application.config.x
-    previous = config.v1_checks_disabled
-    config.v1_checks_disabled = false
+    previous = config.v1.checks_disabled
+    config.v1.checks_disabled = false
     DevelopmentData.stub(:create_users, -> { raise "seed failed" }) do
       assert_raises(RuntimeError) { DevelopmentData.seed! }
     end
@@ -158,6 +165,6 @@ class DevelopmentDataTest < ActiveSupport::TestCase
     end
   ensure
     notification&.destroy!
-    config.v1_checks_disabled = previous if config
+    config.v1.checks_disabled = previous if config
   end
 end

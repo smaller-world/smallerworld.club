@@ -57,24 +57,6 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select '[role="alert"]', text: /\breported\b/i
   end
 
-  test "owner creates a post of a given type" do
-    sign_in_as(@owner)
-    post_type = @world.post_types.find_by!(name: "journal entry")
-
-    assert_difference -> { @world.posts.count }, 1 do
-      post world_posts_path(@world), params: {
-        post: {
-          type_id: post_type.id,
-          title: "Hello",
-          body: "body text",
-        },
-      }
-    end
-    post = @world.posts.chronological.last!
-    assert_equal post_type, post.type
-    assert_redirected_to world_path(@world, anchor: dom_id(post, :card))
-  end
-
   test "owner edits a post" do
     post = create_post(world: @world, body: "original")
 
@@ -172,28 +154,38 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "publishing with a selected key type shares the post with its holders" do
+  test "publishing with a selected key type shares the post only with its holders" do
     friend = users(:sue)
-    key_type = WorldKeyType.create!(world: @world, name: "close friends", color: "pink")
-    @world.keys.create!(recipient: friend, type_id: key_type.id)
+    other_friend = users(:jane)
+    key = create_member_key(world: @world, recipient: friend)
+    other_type = @world.key_types.find_by!(name: "chosen family")
+    @world.keys.create!(recipient: other_friend, type: other_type)
     post_type = @world.post_types.find_by!(name: "journal entry")
+    body = "post for new friends"
+    create_post(world: @world, body: "post for chosen family", visible_to_key_type_ids: [ other_type.id ])
 
     sign_in_as(@owner)
-    post world_posts_path(@world), params: {
-      post: {
-        type_id: post_type.id,
-        body: "<div>secret post</div>",
-        visible_to_key_type_ids: [ key_type.id ],
-      },
-    }
+    assert_difference -> { @world.posts.count }, 1 do
+      post world_posts_path(@world), params: {
+        post: { type_id: post_type.id, body:, visible_to_key_type_ids: [ key.type_id ] },
+      }
+    end
     post = @world.posts.chronological.last!
-    assert_equal "secret post", post.plain_body
+    assert_equal post_type, post.type
+    assert_equal body, post.plain_body
+    assert_redirected_to world_path(@world, anchor: dom_id(post, :card))
 
+    headers = { "Turbo-Frame" => "posts" }
     sign_in_as(friend)
-    get world_posts_path(@world),
-      headers: { "Turbo-Frame" => "posts" }
+    get(world_posts_path(@world), headers:)
     assert_response :success
-    assert_includes response.body, "secret post"
+    assert_includes response.body, body
+
+    sign_in_as(other_friend)
+    get(world_posts_path(@world), headers:)
+    assert_response :success
+    assert_includes response.body, "post for chosen family"
+    assert_not_includes response.body, body
   end
 
   test "publishing keeps only key types from the post's world" do

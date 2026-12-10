@@ -121,7 +121,7 @@ production. New seed users retain the existing `has_v1_account: false` default.
 Preserve validation and all other callbacks; do not replace instance methods or
 temporarily remove callbacks.
 
-Use `config.x.v1_checks_disabled`, defaulting to false and set to true in tests.
+Use `config.x.v1.checks_disabled`, defaulting to false and set to true in tests.
 The development seed process will temporarily enable it and restore its previous
 value afterwards. All custom application settings live under `config.x`.
 

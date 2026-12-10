@@ -27,12 +27,6 @@ module Admin
       end
     end
 
-    test "development guard is registered as a before action" do
-      assert UsersController._process_action_callbacks.any? { |callback|
-        callback.kind == :before && callback.filter == :ensure_development_env
-      }
-    end
-
     test "development guard rejects test and production" do
       %w[test production].each do |environment|
         Rails.stub(:env, ActiveSupport::EnvironmentInquirer.new(environment)) do
@@ -59,7 +53,7 @@ module Admin
         end
         assert_select "h2", text: "seed baseline"
         assert_select "img[src*='development-seed-graph']"
-        assert_select "a[href='/admin']"
+        assert_select "a[href=?]", admin_dashboard_url, text: "back to admin dashboard"
       end
     end
 

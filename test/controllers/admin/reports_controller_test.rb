@@ -38,21 +38,6 @@ module Admin
       assert_select "body", text: /hello world/
     end
 
-    test "upholding keeps the post hidden from recipients" do
-      sign_in_as(@admin)
-      with_admins(@admin) do
-        post resolve_admin_report_path(@report), params: {
-          report: { resolution: "upheld" },
-        }
-      end
-      assert_redirected_to admin_report_path(@report)
-
-      @report.reload
-      assert_equal "upheld", @report.resolution
-      assert_equal @admin, @report.moderator
-      assert_not @post.reload.visible_to?(@reporter)
-    end
-
     test "dismissing restores the post for recipients" do
       assert_not @post.visible_to?(@reporter),
         "a pending report should hide the post"
@@ -78,7 +63,9 @@ module Admin
         post resolve_admin_report_path(@report), params: {
           report: { resolution: "upheld" },
         }
+        assert_redirected_to admin_report_path(@report)
         assert_equal "upheld", @report.reload.resolution
+        assert_equal @admin, @report.moderator
         recipient.get(feed_path, headers:)
         recipient.assert_response(:success)
         assert_not_includes recipient.response.body, "hello world"

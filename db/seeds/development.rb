@@ -24,8 +24,8 @@ module DevelopmentData
     raise "development data is only available in development or test" unless Rails.env.local?
 
     config = SmallerWorld.application.config.x
-    previous = config.v1_checks_disabled
-    config.v1_checks_disabled = true
+    previous = config.v1.checks_disabled
+    config.v1.checks_disabled = true
 
     # Keep suppression active through commit, when notification callbacks run.
     Notification.suppress do
@@ -43,7 +43,7 @@ module DevelopmentData
     end
     create_notification_examples
   ensure
-    config.v1_checks_disabled = previous if config
+    config.v1.checks_disabled = previous if config
   end
 
   def self.create_users
