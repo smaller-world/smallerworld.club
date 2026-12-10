@@ -36,7 +36,7 @@ class Views::WorldKeys::Index < Views::Base
         navigation_bar.button_link_to(
           "key types",
           [ @world, :key_types ],
-          icon: "huge/settings-01",
+          icon: "huge/access",
           data: {
             controller: "button-bridge",
             bridge_ios_image: "gearshape.fill",

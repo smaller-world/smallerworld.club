@@ -38,7 +38,7 @@ class Components::WorldInvitationForm < Components::Base
       end
 
       Components::FieldSet() do |field_set|
-        field_set.legend(variant: :label, class: "mb-0") do
+        field_set.legend(variant: :label) do
           "pick a key to give to #{@recipient.name}"
         end
         form.Field(:key_type_id).radios(world.key_types.alphabetical) do |choice|
