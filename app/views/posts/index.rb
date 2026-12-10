@@ -41,6 +41,9 @@ class Views::Posts::Index < Views::Base
 
   sig { override.void }
   def view_template
+    can_post = allowed_to?(:manage?, @world)
+    first_post = can_post && @posts.none? && !@world.posts.exists?
+
     turbo_frame_tag(@world, :posts) do
       div(class: "space-y-4") do
         ul(id: "post_items", class: "space-y-4 empty:hidden") do
@@ -53,12 +56,11 @@ class Views::Posts::Index < Views::Base
         end
         Components::Empty(class: "hidden [ul:empty+&]:revert-display-layer") do |empty|
           empty.header do
-            # empty.media(variant: :icon) do
-            #   Icon("huge/dashed-line-02", class: "text-muted-foreground")
-            # end
             empty.title(class: "text-muted-foreground") do
-              if allowed_to?(:post?, @world)
+              if first_post
                 plain("you haven't written anything yet...")
+              elsif can_post && filtered?
+                plain("no posts match this filter")
               else
                 plain("#{@world.name} doesn't have any #{post_type_plural}")
               end
@@ -67,12 +69,16 @@ class Views::Posts::Index < Views::Base
             #   button_link_to("need some inspo on what to write?")
             # end
           end
-          if allowed_to?(:post?, @world)
+          if can_post
             empty.content do
-              Components::NewPostDialog(world: @world) do |dialog|
-                dialog.with_trigger_button do |button|
-                  button.inline_start_icon("huge/pencil-edit-01")
-                  span { "write your first post!" }
+              if filtered? && !first_post
+                button_link_to("clear filters", world_path(@world), variant: :default)
+              else
+                Components::NewPostDialog(world: @world) do |dialog|
+                  dialog.with_trigger_button do |button|
+                    button.inline_start_icon("huge/pencil-edit-01")
+                    span { first_post ? "write your first post!" : "write a post" }
+                  end
                 end
               end
             end
@@ -96,6 +102,11 @@ class Views::Posts::Index < Views::Base
   private
 
   # == Helpers ==
+
+  sig { returns(T::Boolean) }
+  def filtered?
+    @post_type.present? || @favorited
+  end
 
   sig { returns(String) }
   def post_type_plural
