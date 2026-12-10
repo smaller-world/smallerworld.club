@@ -76,7 +76,7 @@ class Components::NewPostDialog < Components::Base
                   "continue from draft?"
                 end
                 item_content.description(
-                  class: "empty:hidden text-primary-foreground/80 border-l-2 border-border/50 pl-3 italic",
+                  class: "empty:hidden text-primary-foreground/80 border-l-2 border-primary-foreground/60 pl-3 italic",
                   data: {
                     post_draft_info_target: "descriptionLabel",
                   },

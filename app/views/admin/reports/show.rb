@@ -42,9 +42,7 @@ class Views::Admin::Reports::Show < Views::Base
             end
 
             if (note = @report.note)
-              blockquote(
-                class: "border-l-2 pl-3 whitespace-pre-wrap",
-              ) do
+              blockquote(class: "border-l-2 pl-3 whitespace-pre-wrap") do
                 note
               end
             end
