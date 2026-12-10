@@ -15,8 +15,9 @@ class PostsController < ApplicationController
     world = find_world
     authorize!(world, to: :show?)
     favorited = cast_boolean(params[:favorited])
-    post_type = if (type_id = params[:type_id])
-      world.post_types.find(type_id)
+    type_id = params[:type_id]
+    post_type = if type_id.is_a?(String)
+      authorized_scope(world.post_types).find_by(id: type_id)
     end
     posts_scope = begin
       scope = world.posts
