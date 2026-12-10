@@ -15,8 +15,9 @@ class WorldsController < ApplicationController
         current_user = Current.user!
         world = find_world
         authorize!(world)
-        only_post_type = if (type_id = params[:post_type_id])
-          world.post_types.find(type_id)
+        post_type_id = params[:post_type_id]
+        only_post_type = if post_type_id.is_a?(String)
+          authorized_scope(world.post_types).find_by(id: post_type_id)
         end
         favorited = cast_boolean(params[:favorited] || params[:only_favorited])
         celebrate = !!flash[:celebrate]

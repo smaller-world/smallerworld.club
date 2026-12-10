@@ -155,6 +155,23 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "private post"
   end
 
+  test "a friend's direct feed request falls back when a post type is unavailable" do
+    friend = users(:sue)
+    key = create_member_key(world: @world, recipient: friend)
+    create_post(world: @world, body: "shared journal", visible_to_key_type_ids: [ key.type_id ])
+    private_type = @world.post_types.create!(name: "classified note")
+    create_post(world: @world, type_name: private_type.name, body: "private post body")
+
+    sign_in_as(friend)
+    [ private_type.id, SecureRandom.uuid ].each do |filter_id|
+      get world_posts_path(@world, type_id: filter_id), headers: { "Turbo-Frame" => "posts" }
+      assert_response :success
+      assert_includes response.body, "shared journal"
+      assert_not_includes response.body, "private post body"
+      assert_not_includes response.body, private_type.name
+    end
+  end
+
   test "publishing with a selected key type shares the post with its holders" do
     friend = users(:sue)
     key_type = WorldKeyType.create!(world: @world, name: "close friends", color: "pink")
