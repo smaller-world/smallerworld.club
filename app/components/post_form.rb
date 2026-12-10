@@ -661,7 +661,7 @@ class Components::PostForm < Components::Base
       sharing_toggle_group_item(
         toggle_group:,
         value: "notify",
-        icon: delivered ? "huge/mail-send-01" : "huge/bell-ring",
+        icon: delivered ? "huge/phone-check" : "huge/bell-ring",
         description: delivered ? "notification sent to #{recipient.name}" : "shared with #{recipient.name} with a notification",
         disabled: !delivered && world_key.muted_post_type_ids.include?(@post.type_id),
       )

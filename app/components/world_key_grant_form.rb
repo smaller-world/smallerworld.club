@@ -37,10 +37,10 @@ class Components::WorldKeyGrantForm < Components::Base
       ),
     ) do |form|
       Components::FieldSet(class: "gap-6") do |field_set|
-        field_set.legend(class: "mx-auto text-center text-balance mb-0.5") do
+        field_set.legend(class: "text-center text-balance mb-2") do
           "pick a key to give to your friend"
         end
-        field_set.description(class: "mt-0 text-center text-balance") do
+        field_set.description(class: "text-center text-balance") do
           "keys control what a friend can see on your world"
         end
         form.Field(:key_type_id).radios(
@@ -86,10 +86,7 @@ class Components::WorldKeyGrantForm < Components::Base
   sig { void }
   def edit_key_types_button
     Components::DropdownMenu(class: "self-center") do |menu|
-      menu.with_trigger_button(
-        variant: :secondary,
-        size: :xs,
-      ) do |button|
+      menu.with_trigger_button(variant: :secondary, size: :xs) do |button|
         button.inline_start_icon("huge/settings-01")
         span { "edit key types" }
       end
