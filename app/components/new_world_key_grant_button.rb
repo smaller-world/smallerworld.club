@@ -18,7 +18,12 @@ class Components::NewWorldKeyGrantButton < Components::Base
       variant: :secondary,
       size: :icon_sm,
       **mix(
-        { class: "new-world-key-grant-button", aria: { label: "create invite link for #{@world.name}" } },
+        {
+          class: "new-world-key-grant-button",
+          aria: {
+            label: "invite a friend to #{@world.name}",
+          },
+        },
         @attributes,
       ),
     ) do
