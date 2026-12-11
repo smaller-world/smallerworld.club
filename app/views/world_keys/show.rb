@@ -24,10 +24,7 @@ class Views::WorldKeys::Show < Views::Base
       end
 
       app_layout.page_container(class: "max-w-md") do
-        Components::Card(
-          size: :sm,
-          class: "hidden with-notification-token-bridge:revert-display-layer",
-        ) do |card|
+        Components::Card(size: :sm, class: "without-notification-token-bridge:hidden") do |card|
           card.header do
             card.title(class: "text-center") { "notification settings" }
           end

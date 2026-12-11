@@ -71,7 +71,7 @@ class Components::WorldEnableNotificationsAlert < Components::Base
               )
               button.inline_start_icon(
                 "huge/settings-01",
-                class: "hidden notification-permission-denied:revert-display-layer",
+                class: "not-notification-permission-denied:hidden",
               )
               span { "enable notifications" }
             end

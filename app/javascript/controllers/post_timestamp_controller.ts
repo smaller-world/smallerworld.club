@@ -38,7 +38,7 @@ export default class PostTimestampController extends Typed(
       formatted = time;
     } else if (date.getFullYear() === now.getFullYear()) {
       const monthDay = date.toLocaleDateString("en-US", {
-        month: "long",
+        month: "short",
         day: "numeric",
       });
       formatted = `${monthDay}, ${time}`;

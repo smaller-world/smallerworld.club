@@ -31,6 +31,7 @@ class Components::Dialog < Components::Base
         class: "contents",
         data: {
           controller: "dialog",
+          action: "turbo:click@document->dialog#visitAfterClose",
         },
       },
       @attributes,

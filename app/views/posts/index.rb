@@ -54,7 +54,7 @@ class Views::Posts::Index < Views::Base
             active_reports_by_post_id: @active_reports_by_post_id,
           )
         end
-        Components::Empty(class: "hidden [ul:empty+&]:revert-display-layer") do |empty|
+        Components::Empty(class: "[ul:not(:empty)+&]:hidden") do |empty|
           empty.header do
             empty.title(class: "text-muted-foreground") do
               if first_post

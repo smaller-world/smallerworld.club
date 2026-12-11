@@ -133,10 +133,6 @@
   }
 }
 
-@utility revert-display-layer {
-  display: revert-layer;
-}
-
 @utility visually-hidden {
   @apply fixed top-0 left-0 -m-px size-px overflow-hidden border-0 p-0 whitespace-nowrap;
 
