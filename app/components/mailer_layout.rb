@@ -34,6 +34,7 @@ class Components::MailerLayout < Components::Base
         # == Fonts
         link(
           rel: "stylesheet",
+          data: { premailer: "ignore" },
           href: "https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Manrope:wght@200..800&display=swap",
         )
 
@@ -102,7 +103,7 @@ class Components::MailerLayout < Components::Base
                             class: "text-sm underline!",
                           )
                           br
-                          plain("a place share your feelings with friends.")
+                          plain("a place to share your feelings with friends.")
                         end
                       end
                     end
