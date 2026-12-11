@@ -45,7 +45,10 @@ class DevicePushTokensController < ApplicationController
             message = "#{message}: #{error}"
           end
           Sentry.capture_message(message)
-          redirect_back_or_to(worlds_path, alert: message)
+          redirect_back_or_to(
+            worlds_path,
+            alert: [ "failed to update push token", error ].compact.join(": "),
+          )
         end
       end
     end

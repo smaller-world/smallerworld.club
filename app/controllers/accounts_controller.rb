@@ -116,7 +116,7 @@ class AccountsController < ApplicationController
             status: :see_other,
           )
         else
-          render turbo_stream: append_toast("no v1 account found :(")
+          render turbo_stream: append_toast("no v1 account found :(", type: :warning)
         end
       end
     end
