@@ -140,6 +140,10 @@ primitives without `!important`.
 
 ### Adding a component
 
+When a Phlex component wraps another component, forward caller attributes to
+the root component with `**mix({ class: "..." }, @attributes)`. This merges
+caller-supplied classes, `data`, and `aria` with the wrapper's defaults.
+
 Prefer importing from shadcn and converting — there is a dedicated skill for
 this at `.agents/skills/import-shadcn-component/`, and `components.json` is
 configured (style `base-luma`, base color `olive`, icon library `hugeicons`).
