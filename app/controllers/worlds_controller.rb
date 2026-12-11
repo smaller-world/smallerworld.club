@@ -32,7 +32,7 @@ class WorldsController < ApplicationController
         only_post_type = if post_type_id.is_a?(String)
           authorized_scope(world.post_types).find_by(id: post_type_id)
         end
-        favorited = cast_boolean(params[:favorited] || params[:only_favorited])
+        favorited = cast_boolean(params[:favorited])
         celebrate = !!flash[:celebrate]
         new_post_dialog_open = cast_boolean(params[:new_post])
         render Views::Worlds::Show.new(
@@ -103,10 +103,14 @@ class WorldsController < ApplicationController
 
   # DELETE /worlds/:id
   def destroy
-    world = find_world
-    authorize!(world)
-    world.destroy
-    recede_or_redirect_to(worlds_path)
+    respond_to do |format|
+      format.html do
+        world = find_world
+        authorize!(world)
+        world.destroy
+        recede_or_redirect_to(worlds_path)
+      end
+    end
   end
 
   private

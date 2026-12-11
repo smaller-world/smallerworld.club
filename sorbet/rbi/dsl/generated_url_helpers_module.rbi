@@ -13,9 +13,6 @@ module GeneratedUrlHelpersModule
   def accept_world_key_grant_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def accept_world_keys_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_app_visits_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -290,9 +287,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def src_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def start_pwa_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def start_url(*args); end

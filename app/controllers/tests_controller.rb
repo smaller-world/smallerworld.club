@@ -15,10 +15,14 @@ class TestsController < ApplicationController
 
   # GET /test/sign_in/:user_id
   def sign_in
-    user = User.find(params.fetch(:user_id))
-    verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: true)
-    start_new_session_for(user, phone_number_verification_request: verification_request)
-    redirect_to(worlds_path)
+    respond_to do |format|
+      format.html do
+        user = User.find(params.fetch(:user_id))
+        verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: true)
+        start_new_session_for(user, phone_number_verification_request: verification_request)
+        redirect_to(worlds_path)
+      end
+    end
   end
 
   private
