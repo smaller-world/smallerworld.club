@@ -93,7 +93,7 @@ class Device < ApplicationRecord
         )
     end
     notification = DevicePushNotification
-      .with_data(target_url: url_helpers.home_path)
+      .with_data(target_url: url_helpers.worlds_path)
       .with_apple(apple_data)
       .new(
         title: "test notification",

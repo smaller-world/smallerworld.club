@@ -88,9 +88,6 @@ module GeneratedUrlHelpersModule
   def fly_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def home_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def install_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

@@ -26,6 +26,6 @@ class UsersTest < ApplicationSystemTestCase
     fill_in "your email", with: "bobbysue@example.ca"
     click_button "create account"
 
-    assert_current_path home_path, wait: 10
+    assert_current_path worlds_path, wait: 10
   end
 end

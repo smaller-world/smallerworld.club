@@ -28,7 +28,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_empty cookies[:session_id]
 
     cookies[:session_id] = session_cookie
-    get home_path
+    get worlds_path
     assert_redirected_to new_session_path
   end
 end

@@ -15,7 +15,7 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
         as: :turbo_stream
     end
 
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
     assert_response :see_other
     assert_equal session_cookie, cookies[:session_id]
   end
@@ -31,7 +31,7 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
       verify_request(verification_request, code: verification_request.verification_code)
     end
 
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
     assert_response :see_other
     assert_nil verification_request.reload.verified_at
     assert_equal session_cookie, cookies[:session_id]
@@ -55,7 +55,7 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
       end
     end
 
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
     assert_response :see_other
     assert_nil verification_request.reload.verified_at
     assert_equal session_cookie, cookies[:session_id]
@@ -109,7 +109,7 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
         },
         as: :turbo_stream
     end
-    original_client.assert_redirected_to(home_url)
+    original_client.assert_redirected_to(worlds_url)
     assert_predicate original_client.cookies[:session_id], :present?
     assert_predicate verification_request.reload, :verified?
     assert_equal "America/Los_Angeles", user.reload.time_zone_name

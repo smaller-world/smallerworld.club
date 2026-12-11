@@ -90,7 +90,7 @@ class Views::Worlds::Show < Views::Base
               image_tag(
                 @world.page_icon_variant,
                 id: dom_id(@world, :page_icon),
-                class: "world-icon size-32",
+                class: "world-icon",
                 data: {
                   turbo_permanent: true,
                   controller: "confetti connection",
@@ -212,7 +212,7 @@ class Views::Worlds::Show < Views::Base
 
   sig { params(navigation_bar: Components::AppNavigationBar).void }
   def navigation_buttons(navigation_bar)
-    navigation_bar.button_back_to(:home)
+    navigation_bar.button_back_to("your worlds", worlds_path)
 
     if allowed_to?(:manage?, @world)
       navigation_bar.button_link_to(

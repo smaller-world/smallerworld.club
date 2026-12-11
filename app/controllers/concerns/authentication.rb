@@ -87,7 +87,7 @@ module Authentication
   sig { returns(String) }
   def after_authentication_url
     session.delete(:return_to_after_authenticating) ||
-      Rails.application.routes.url_helpers.home_path
+      Rails.application.routes.url_helpers.worlds_path
   end
 
   sig do

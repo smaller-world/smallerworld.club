@@ -58,9 +58,6 @@ Rails.application.routes.draw do
     post :test
   end
 
-  # == Home
-  get :home, to: "home#show"
-
   # == Places
   scope controller: :places, path: "/places", as: :places do
     get :dock
@@ -70,7 +67,7 @@ Rails.application.routes.draw do
   resources :user_reports, path: "/users/:user_id/reports", only: [ :new, :create ]
 
   # == Worlds
-  resources :worlds, except: :index do
+  resources :worlds do
     resources :posts, only: [ :index, :new, :create ]
     resources :post_types, only: [ :new, :create ]
     resource :post_draft, only: [] do

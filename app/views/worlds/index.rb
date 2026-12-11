@@ -1,13 +1,15 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Views::Home::Show < Views::Base
+class Views::Worlds::Index < Views::Base
   # == Initialization ==
 
-  sig { params(current_user: User).void }
-  def initialize(current_user:)
+  sig { params(current_user: User, display_try_app_alert: T.nilable(T::Boolean)).void }
+  def initialize(current_user:, display_try_app_alert: nil)
     super()
     @current_user = current_user
+    @display_try_app_alert = display_try_app_alert
+
     @owned_worlds = T.let(
       @current_user.owned_worlds
         .chronological
@@ -35,32 +37,12 @@ class Views::Home::Show < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(
-      page_title: ("home" unless hotwire_native_app?),
+      page_title: ("your worlds" unless hotwire_native_app?),
       force_header: true,
     ) do |app_layout|
-      show_alert = !hotwire_native_app? && !android_browser?
-      if show_alert
+      if show_try_app_alert?
         app_layout.with_alert do
-          Components::Alert(class: "px-3 flex flex-row gap-4") do |alert|
-            image_tag("app_on_homescreen-square.png", alt: "", class: "size-20 rounded-lg")
-            div(class: "flex-1 flex flex-col items-start gap-1.5") do
-              div do
-                alert.title(class: "leading-tight") do
-                  "we made an app for you!"
-                end
-                alert.description do
-                  plain("hi this is kai the developer... will u try my app? ")
-                  span(class: "font-emoji text-base leading-none", aria: { hidden: "true" }) { "🥺 👉 👈" }
-                end
-              end
-              button_link_to(
-                "try the app!",
-                install_path,
-                variant: :default,
-                icon: "huge/app-store",
-              )
-            end
-          end
+          Components::TryAppAlert()
         end
       end
 
@@ -78,32 +60,30 @@ class Views::Home::Show < Views::Base
           accessible_worlds
         end
 
-        if show_alert
+        if show_try_app_alert?
           div(class: "flex-1 max-h-40 min-h-0 shrink")
         end
+      end
 
-        div(class: [
-          "absolute top-[env(safe-area-inset-top,0px)] right-[env(safe-area-inset-right,0px)]",
-          "flex items-center",
-        ]) do
-          button_link_to(
-            edit_account_path,
-            variant: :ghost,
-            size: :icon,
-            icon: "huge/account-setting-01",
-            class: "mt-2 mr-6 [&>svg]:size-5 text-muted-foreground",
-          )
-        end
+      div(class: "absolute top-[env(safe-area-inset-top,0px)] right-[env(safe-area-inset-right,0px)]") do
+        button_link_to(
+          edit_account_path,
+          variant: :ghost,
+          size: :icon,
+          icon: "huge/account-setting-01",
+          class: "mt-2 mr-6 [&>svg]:size-5 text-muted-foreground",
+        )
+      end
 
-        Components::AccountAppVisitForm(current_user: @current_user)
-        if (current_device = Current.device)
-          # Auto-update device push token
-          Components::DeviceUpdatePushTokenForm(current_device:)
-        end
+      if !@current_user.email_address? && !@current_user.unconfirmed_email_address?
+        current_user_email_appeal
+      end
 
-        if !@current_user.email_address? && !@current_user.unconfirmed_email_address?
-          current_user_email_appeal
-        end
+      # Auto-track app visit
+      Components::AccountAppVisitForm(current_user: @current_user)
+      if (current_device = Current.device)
+        # Auto-update device push token
+        Components::DeviceUpdatePushTokenForm(current_device:)
       end
     end
   end
@@ -112,15 +92,17 @@ class Views::Home::Show < Views::Base
 
   # == Helpers ==
 
+  sig { returns(T::Boolean) }
+  def show_try_app_alert?
+    return @display_try_app_alert unless @display_try_app_alert.nil?
+
+    !hotwire_native_app? && !android_browser?
+  end
+
   sig { void }
   def owned_worlds
     if @owned_worlds.any?
-      ul(class: "flex gap-6 flex-wrap justify-center") do
-        li(class: "world-icon-container self-center invisible") do
-          div(class: "world-icon", data: { world_icon_size: "xs" })
-          span(class: "world-icon-label") { "\u00A0" }
-        end
-
+      ul(class: "flex gap-4 flex-wrap justify-center") do
         @owned_worlds.each do |world|
           li(class: "relative") do
             link_to(world, class: "world-icon-container hover:underline") do
@@ -137,23 +119,6 @@ class Views::Home::Show < Views::Base
               },
             )
           end
-        end
-
-        li(class: "world-icon-container self-center") do
-          button_link_to(
-            places_dock_path,
-            variant: :outline,
-            class: class_names(
-              "world-icon border-dashed border-muted-foreground/40 shadow-none p-1.5",
-              "flex flex-col items-center justify-center",
-            ),
-            data: {
-              world_icon_size: "xs",
-            },
-          ) do
-            image_tag("places/dock_icon.webp", class: "dark:invert")
-          end
-          span(class: "world-icon-label") { "\u00A0" }
         end
       end
     else

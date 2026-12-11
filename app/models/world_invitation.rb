@@ -94,7 +94,7 @@ class WorldInvitation < ApplicationRecord
     world = world!
     world_owner = world_owner!
     Notification::Message.new(
-      target_url: :home,
+      target_url: Rails.application.routes.url_helpers.worlds_path,
       title: "you're invited to #{world.name}!",
       body: "#{world_owner.name} invited you to join their world",
       world:,

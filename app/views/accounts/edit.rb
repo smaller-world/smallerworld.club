@@ -18,7 +18,7 @@ class Views::Accounts::Edit < Views::Base
   def view_template
     Components::AppLayout(title: "your account") do |app_layout|
       app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
-        navigation_bar.button_back_to(:home)
+        navigation_bar.button_back_to("your worlds", worlds_path)
       end
 
       app_layout.page_container(class: "max-w-md flex-1") do

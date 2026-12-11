@@ -21,7 +21,7 @@ class UserReportsTest < ApplicationSystemTestCase
     fill_in "note", with: "this account is harassing me"
     click_button "report and remove account"
 
-    assert_current_path home_path
+    assert_current_path worlds_path
     assert_text "your report has been submitted and will be reviewed by our team."
     report = owner.reports.find_by!(reporter:)
     assert_equal "other", report.category

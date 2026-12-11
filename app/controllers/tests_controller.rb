@@ -18,7 +18,7 @@ class TestsController < ApplicationController
     user = User.find(params.fetch(:user_id))
     verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: true)
     start_new_session_for(user, phone_number_verification_request: verification_request)
-    redirect_to(home_path)
+    redirect_to(worlds_path)
   end
 
   private
