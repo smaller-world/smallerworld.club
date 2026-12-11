@@ -13,9 +13,6 @@ module GeneratedPathHelpersModule
   def accept_world_key_grant_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def accept_world_keys_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_app_visits_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -293,9 +290,6 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def start_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def start_pwa_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def support_path(*args); end

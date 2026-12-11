@@ -25,7 +25,6 @@ export default class WorldPostFiltersFormController extends Controller<HTMLFormE
     } else {
       url.searchParams.delete("post_type_id");
     }
-    url.searchParams.delete("only_favorited");
     if (formData.getAll("favorited").includes("1")) {
       url.searchParams.set("favorited", "1");
     } else {

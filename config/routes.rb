@@ -94,11 +94,7 @@ Rails.application.routes.draw do
   resources :world_key_types, only: [ :edit, :update, :destroy ]
 
   # == World Keys
-  resources :world_keys, only: [ :show, :edit, :update, :destroy ] do
-    collection do
-      post :accept
-    end
-  end
+  resources :world_keys, only: [ :show, :edit, :update, :destroy ]
   resources :world_key_world_visits,
     path: "/world_keys/:world_key_id/world_visits",
     only: :create
@@ -153,12 +149,6 @@ Rails.application.routes.draw do
   get "/metrics" => redirect(SmallerWorld.application.metrics_url, status: 302)
   get "/sentry" => redirect(SmallerWorld.application.sentry_url, status: 302)
   get "/ci" => redirect(SmallerWorld.application.ci_url, status: 302)
-
-  # == V1 Redirects
-  scope controller: "v1_redirects" do
-    get "/start/pwa", action: "redirect"
-    get "/@:v1_world_handle", action: "redirect"
-  end
 
   # == UI Docs
   if Rails.env.development?

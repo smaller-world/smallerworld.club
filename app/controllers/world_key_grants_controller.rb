@@ -17,23 +17,31 @@ class WorldKeyGrantsController < ApplicationController
 
   # GET /world_key_grants/:message
   def show
-    verified_grant = verify_grant_message
-    world = verified_grant.world!
-    if (recipient = Current.user) && recipient.world_keys.exists?(world:)
-      redirect_to(world)
-    else
-      render Views::WorldKeyGrants::Show.new(verified_grant:)
+    respond_to do |format|
+      format.html do
+        verified_grant = verify_grant_message
+        world = verified_grant.world!
+        if (recipient = Current.user) && recipient.world_keys.exists?(world:)
+          redirect_to(world)
+        else
+          render Views::WorldKeyGrants::Show.new(verified_grant:)
+        end
+      end
     end
   end
 
   # GET /worlds/:world_id/key_grants/new?key_type_id=...
   def new
-    world = find_world
-    authorize!(world, to: :manage?)
+    respond_to do |format|
+      format.html do
+        world = find_world
+        authorize!(world, to: :manage?)
 
-    grant = WorldKeyGrant.new(params.permit(:key_type_id), world:)
-    grant.validate
-    render Views::WorldKeyGrants::New.new(grant:, return_url:)
+        grant = WorldKeyGrant.new(params.permit(:key_type_id), world:)
+        grant.validate
+        render Views::WorldKeyGrants::New.new(grant:, return_url:)
+      end
+    end
   end
 
   # POST /world_key_grants/:message/accept

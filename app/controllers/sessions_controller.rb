@@ -28,13 +28,17 @@ class SessionsController < ApplicationController
 
   # DELETE /session
   def destroy
-    terminate_session
-    session.delete(:registration_token)
-    redirect_to(
-      after_sign_out_url,
-      notice: "bye! see ya next time.",
-      status: :see_other,
-    )
+    respond_to do |format|
+      format.html do
+        terminate_session
+        session.delete(:registration_token)
+        redirect_to(
+          after_sign_out_url,
+          notice: "bye! see ya next time.",
+          status: :see_other,
+        )
+      end
+    end
   end
 
   private
