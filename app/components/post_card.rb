@@ -56,8 +56,11 @@ class Components::PostCard < Components::Base
       )) do |card|
         card.header do
           card.description do
-            div(class: "flex-1 flex items-center gap-x-2 gap-y-1 flex-wrap") do
-              Components::Badge(variant: :secondary, class: "text-muted-foreground") do |badge|
+            div(class: "flex-1 flex items-center gap-x-2") do
+              Components::Badge(
+                variant: :secondary,
+                class: "text-muted-foreground shrink min-w-0 [>[data-icon]]:shrink-0",
+              ) do |badge|
                 if (emoji = @post.emoji)
                   div(
                     class: "font-emoji text-md mr-0.5 align-baseline leading-none",
@@ -68,11 +71,13 @@ class Components::PostCard < Components::Base
                 elsif (icon = @post_type.icon)
                   badge.inline_start_icon(icon)
                 end
-                span(class: "font-normal") { @post_type.name }
+                span(class: "font-normal shrink min-w-0 truncate") do
+                  @post_type.name
+                end
               end
 
               time(
-                class: "lowercase text-xs block",
+                class: "lowercase text-xs block shrink-0",
                 data: {
                   controller: "post-timestamp",
                   post_timestamp_datetime_value: @post.created_at.iso8601,
@@ -88,6 +93,7 @@ class Components::PostCard < Components::Base
                   variant: :ghost,
                   size: :xs,
                   icon: "huge/pencil-edit-01",
+                  class: "px-1.5",
                 )
                 favorite_button
                 copy_link_button
@@ -224,44 +230,4 @@ class Components::PostCard < Components::Base
       Icon("huge/link-01", aria: { hidden: "true" })
     end
   end
-
-  # sig { params(card: Components::Card).void }
-  # def edit_menu(card:)
-  #   Components::DropdownMenu() do |menu|
-  #     menu.with_trigger_button(variant: :outline, size: :xs) do
-  #       div(class: "relative h-full w-1.5") do
-  #         div(class: "absolute bottom-0 top-0 -left-1.25 flex items-center") do
-  #           Icon("huge/more-vertical", class: "size-3.5")
-  #         end
-  #       end
-  #       span { "edit" }
-  #     end
-
-  #     menu.with_content(anchor: [ :bottom, :end ]) do |menu_content|
-  #       menu_content.link_item_to([ :edit, @post ]) do
-  #         Icon("huge/pencil-edit-01")
-  #         span { "edit" }
-  #       end
-  #       form_with(
-  #         url: @post,
-  #         method: :delete,
-  #         data: {
-  #           controller: "haptic-bridge",
-  #           action: "turbo:submit-end->haptic-bridge#vibrate",
-  #         },
-  #       ) do
-  #         menu_content.button_item(
-  #           type: :submit,
-  #           variant: :destructive,
-  #           data: {
-  #             action: "dropdown-menu#preventAutoClose",
-  #           },
-  #         ) do
-  #           Icon("huge/delete-01")
-  #           span { "delete" }
-  #         end
-  #       end
-  #     end
-  #   end
-  # end
 end

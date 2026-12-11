@@ -26,21 +26,21 @@ class Views::Admin::Reports::Index < Views::Base
       end
 
       app_layout.page_container do
-        Components::ItemGroup(class: "empty:hidden gap-3") do
-          @reports.each do |report|
-            report_item(report)
-          end
-        end
-
-        Components::Empty(
-          class: "hidden [[role=list]:empty+&]:revert-display-layer",
-        ) do |empty|
-          empty.header(class: "gap-0") do
-            empty.media(variant: :icon) do
-              Icon("huge/flag-01")
+        if @reports.any?
+          Components::ItemGroup() do
+            @reports.each do |report|
+              report_item(report)
             end
-            empty.title do
-              "no reports yet!"
+          end
+        else
+          Components::Empty() do |empty|
+            empty.header(class: "gap-0") do
+              empty.media(variant: :icon) do
+                Icon("huge/flag-01")
+              end
+              empty.title do
+                "no reports yet!"
+              end
             end
           end
         end

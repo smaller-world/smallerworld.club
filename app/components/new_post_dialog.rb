@@ -56,7 +56,7 @@ class Components::NewPostDialog < Components::Base
           form_with(
             url: [ :new, @world, :post ],
             method: :get,
-            class: "hidden group-data-[draft-available]/item-group:revert-display-layer mb-2",
+            class: "group-not-data-[draft-available]/item-group:hidden mb-2",
           ) do |form|
             form.hidden_field(:type_id, data: {
               post_draft_info_target: "typeIdInput",
@@ -67,9 +67,6 @@ class Components::NewPostDialog < Components::Base
               type: :submit,
               size: :sm,
               class: "bg-primary text-primary-foreground transition-colors hover:bg-primary/80",
-              data: {
-                controller: "dialog#closeAndClick",
-              },
             ) do |item|
               item.content do |item_content|
                 item_content.title do
@@ -92,9 +89,6 @@ class Components::NewPostDialog < Components::Base
                 href: url_for([ :new, @world, :post, type_id: post_type.id ]),
                 variant: :muted,
                 size: :sm,
-                data: {
-                  action: "dialog#closeAndClick",
-                },
                 class: "flex-1",
               ) do |item|
                 item.media(variant: :icon) do

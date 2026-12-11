@@ -54,7 +54,7 @@
     }
 
     [data-slot="button"] {
-      @apply hidden group-has-data-checked/field-label:revert-display-layer;
+      @apply group-not-has-data-checked/field-label:hidden;
       @apply size-auto bg-primary-foreground p-1 text-primary hover:bg-primary-foreground/80;
     }
   }

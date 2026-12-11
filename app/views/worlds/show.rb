@@ -151,7 +151,7 @@ class Views::Worlds::Show < Views::Base
                   )
                   button.inline_start_icon(
                     "huge/more-horizontal-circle-02",
-                    class: "hidden group-data-draft-available/new-post-button:revert-display-layer",
+                    class: "group-not-data-draft-available/new-post-button:hidden",
                   )
                   span { "new post" }
                 end

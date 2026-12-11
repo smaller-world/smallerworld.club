@@ -28,6 +28,12 @@
   }
 }
 
+@custom-variant without-notification-token-bridge {
+  html:not([data-bridge-components~="notification-token"]) & {
+    @slot;
+  }
+}
+
 @custom-variant with-app-settings-bridge {
   html[data-bridge-components~="app-settings"] & {
     @slot;
