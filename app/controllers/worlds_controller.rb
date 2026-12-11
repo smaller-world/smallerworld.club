@@ -4,9 +4,22 @@
 class WorldsController < ApplicationController
   # == Configuration ==
 
-  skip_verify_authorized only: [ :new, :create ]
+  skip_verify_authorized only: [ :index, :new, :create ]
 
   # == Actions ==
+
+  # GET /worlds
+  def index
+    respond_to do |format|
+      format.html do
+        current_user = Current.user!
+        display_try_app_alert = if Rails.env.development? && (value = params[:display_try_app_alert])
+          cast_boolean(value)
+        end
+        render Views::Worlds::Index.new(current_user:, display_try_app_alert:)
+      end
+    end
+  end
 
   # GET /worlds/:id?post_type_id=...[&new_post=1][&favorited=1]
   def show
@@ -93,7 +106,7 @@ class WorldsController < ApplicationController
     world = find_world
     authorize!(world)
     world.destroy
-    recede_or_redirect_to(home_path)
+    recede_or_redirect_to(worlds_path)
   end
 
   private

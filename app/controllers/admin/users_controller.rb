@@ -27,7 +27,7 @@ module Admin
       end
       session.delete(:return_to_after_authenticating)
       session.delete(:registration_token)
-      redirect_to(home_path, status: :see_other)
+      redirect_to(worlds_path, status: :see_other)
     end
 
     private

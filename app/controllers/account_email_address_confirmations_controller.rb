@@ -27,10 +27,7 @@ class AccountEmailAddressConfirmationsController < ApplicationController
         end
         render Views::AccountEmailAddressConfirmations::Show.new(confirmation_token:)
       rescue ActiveSupport::MessageVerifier::InvalidSignature
-        redirect_to(
-          authenticated? ? home_path : root_path,
-          alert: bad_confirmation_token_alert,
-        )
+        redirect_to(start_path, alert: bad_confirmation_token_alert)
       end
     end
   end
@@ -42,11 +39,7 @@ class AccountEmailAddressConfirmationsController < ApplicationController
         user = User.find_by_email_address_confirmation_token!(confirmation_token)
         user.confirm_email_address!
         notice = "your email address has been confirmed. thanks!"
-        if authenticated?
-          redirect_to(home_path, notice:)
-        else
-          redirect_to(root_path, notice:)
-        end
+        redirect_to(start_path, notice:)
       rescue ActiveRecord::RecordNotFound
         redirect_to(root_path, alert: bad_confirmation_token_alert)
       end

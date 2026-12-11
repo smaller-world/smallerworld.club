@@ -19,7 +19,7 @@ class Views::Places::Dock < Views::Base
   def view_template
     Components::AppLayout(page_title: "the dock") do |app_layout|
       app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
-        navigation_bar.button_back_to(:home)
+        navigation_bar.button_back_to("worlds path", worlds_path)
       end
 
       # app_layout.with_alert do

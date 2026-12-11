@@ -20,7 +20,7 @@ class Views::Errors::InvalidWorldKeyGrant < Views::Base
           end
           if authenticated?
             empty.content do
-              button_back_to(:home, variant: :secondary)
+              button_back_to("your worlds", worlds_path, variant: :secondary)
             end
           end
         end

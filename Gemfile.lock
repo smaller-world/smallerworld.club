@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/hulloitskai/phlex-icons.git
-  revision: 78f775445364bffe0743e4f6912bc112660ccb28
+  revision: af12cf8c97ebb7ff04a4b48ae02fe7a4c01909d5
   branch: huge-gem
   specs:
     phlex-icons-huge (2.89.0)

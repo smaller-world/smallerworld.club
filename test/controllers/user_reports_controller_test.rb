@@ -27,7 +27,7 @@ class UserReportsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_redirected_to home_path
+    assert_redirected_to worlds_path
     assert_empty WorldKey.where(id: @keys.map(&:id))
     assert_empty Deprecated::PostTypeGrant.where(world_key_id: @keys.map(&:id))
     report = Report.last!

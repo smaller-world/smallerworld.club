@@ -13,7 +13,7 @@
 
     @apply rounded-world-icon object-cover;
     @apply border border-accent-foreground/80 dark:border-muted-foreground/80 dark:shadow-muted-foreground/80;
-    @apply size-32 [--shadow-spread:18px];
+    @apply size-28 [--shadow-spread:18px];
 
     &[data-world-icon-size="sm"],
     &[data-world-icon-size="xs"] {

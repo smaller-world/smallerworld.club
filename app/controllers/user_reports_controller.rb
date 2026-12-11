@@ -37,18 +37,11 @@ class UserReportsController < ApplicationController
           true
         end
         if saved
-          if hotwire_native_ios?
-            redirect_to(
-              home_path(report_notice: true),
-              status: :see_other,
-            )
-          else
-            redirect_to(
-              home_path,
-              notice: "your report has been submitted and will be reviewed by our team.",
-              status: :see_other,
-            )
-          end
+          redirect_to(
+            worlds_path,
+            notice: "your report has been submitted and will be reviewed by our team.",
+            status: :see_other,
+          )
         else
           world = user.owned_worlds
             .where(id: current_user.world_keys.select(:world_id)).first!

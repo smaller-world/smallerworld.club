@@ -93,9 +93,9 @@ class Components::AppHeader < Components::Base
     if (current_user = Current.user)
       unless hotwire_native_app?
         items << MenuItem.new do |content|
-          content.link_item_to(home_path) do
-            Icon("huge/home-01")
-            span { "home" }
+          content.link_item_to(worlds_path) do
+            Icon("huge/dashboard-square-01")
+            span { "your worlds" }
           end
         end
       end

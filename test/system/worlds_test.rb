@@ -76,13 +76,13 @@ class WorldsTest < ApplicationSystemTestCase
     end
   end
 
-  test "a user creates their first world from home" do
+  test "a user creates their first world from the worlds page" do
     user = users(:jane)
     user.update!(email_address: "jane@example.com")
     world_name = "Jane's World"
 
     sign_in_as(user)
-    assert_current_path home_path
+    assert_current_path worlds_path
     click_link "create your world"
 
     fill_in "world[name]", with: world_name
@@ -92,7 +92,7 @@ class WorldsTest < ApplicationSystemTestCase
     find(:button, text: /\Acreate /).click
 
     assert_selector "h1", text: world_name
-    visit home_path
+    visit worlds_path
     assert_link world_name
     assert_no_link "create your world"
   end

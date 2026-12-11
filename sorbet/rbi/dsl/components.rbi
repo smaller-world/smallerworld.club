@@ -530,6 +530,10 @@ module Components
   end
   def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), required: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
 
+  # source://app/components/try_app_alert.rb:4
+  sig { params(attributes: T.untyped).void }
+  def TryAppAlert(**attributes); end
+
   # source://app/components/uppy.rb:4
   sig do
     params(
@@ -1148,6 +1152,10 @@ module Components
       ).void
     end
     def ToggleGroup(multiple: T.unsafe(nil), selected: T.unsafe(nil), disabled: T.unsafe(nil), required: T.unsafe(nil), variant: T.unsafe(nil), size: T.unsafe(nil), spacing: T.unsafe(nil), orientation: T.unsafe(nil), **attributes, &content); end
+
+    # source://app/components/try_app_alert.rb:4
+    sig { params(attributes: T.untyped).void }
+    def TryAppAlert(**attributes); end
 
     # source://app/components/uppy.rb:4
     sig do

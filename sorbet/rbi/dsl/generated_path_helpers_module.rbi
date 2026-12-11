@@ -88,9 +88,6 @@ module GeneratedPathHelpersModule
   def fly_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def home_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def install_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

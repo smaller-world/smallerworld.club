@@ -82,11 +82,11 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes member.response.body, body
   end
 
-  test "member deletes their own key and is redirected to home" do
+  test "member deletes their own key and is redirected to the worlds page" do
     sign_in_as(@member)
     assert_difference -> { @world.keys.count }, -1 do
       delete world_key_path(@world_key)
     end
-    assert_redirected_to home_path
+    assert_redirected_to worlds_path
   end
 end

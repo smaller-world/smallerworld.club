@@ -67,7 +67,7 @@ class WorldKeysController < ApplicationController
         if allowed_to?(:manage?, world)
           refresh_or_redirect_to([ world, :keys ], status: :see_other)
         else
-          redirect_to(home_path, status: :see_other)
+          redirect_to(worlds_path, status: :see_other)
         end
       end
     end

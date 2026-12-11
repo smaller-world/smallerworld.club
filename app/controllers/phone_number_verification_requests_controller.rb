@@ -151,7 +151,7 @@ class PhoneNumberVerificationRequestsController < ApplicationController
 
   sig { void }
   def reject_authenticated_access
-    redirect_to(home_path, status: :see_other) if authenticated?
+    redirect_to(worlds_path, status: :see_other) if authenticated?
   end
 
   sig { void }
