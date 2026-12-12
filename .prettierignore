@@ -1,5 +1,6 @@
 # == Agents
 .agents/skills/
+/SESSION.md
 
 # == Rails
 .bundle/

@@ -4,9 +4,6 @@
 # belong in git's global ignore instead:
 # `$XDG_CONFIG_HOME/git/ignore` or `~/.config/git/ignore`
 
-# == Agents
-SESSION.md
-
 # == Sorbet
 sorbet/rbi/hidden-definitions/errors.txt
 

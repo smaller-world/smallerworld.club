@@ -75,6 +75,10 @@
     @apply font-heading;
   }
 
+  blockquote {
+    border-left: 2px solid;
+  }
+
   a {
     color: inherit;
     -webkit-text-decoration: inherit;
