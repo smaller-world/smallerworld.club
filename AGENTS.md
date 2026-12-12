@@ -12,6 +12,8 @@ to show what happens under each option.
 
 ## Docs
 
+- **Formatting** — after creating or editing Markdown, run
+  `bunx prettier --write` on each changed `.md` file.
 - **Naming** — read the [domain glossary](CONTEXT.md) before naming anything.
 - **UI** — read the [design guide](docs/design.md) before writing UI.
 - **Testing** — read [docs/testing.md](docs/testing.md) before proposing,
