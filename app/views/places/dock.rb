@@ -13,23 +13,14 @@ class Views::Places::Dock < Views::Base
     @current_user = current_user
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "the dock") do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do
-        button_back_to(:home, variant: :secondary)
+      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+        navigation_bar.button_back_to("worlds path", worlds_path)
       end
-
-      # app_layout.with_alert do
-      #   Components::Alert(variant: :destructive) do |alert|
-      #     Icon("huge/wrench-01")
-      #     alert.description do
-      #       "this feature is under active development..."
-      #     end
-      #   end
-      # end
 
       app_layout.page_container(class: "max-w-lg flex flex-col gap-6") do
         div(class: "flex flex-col gap-3") do

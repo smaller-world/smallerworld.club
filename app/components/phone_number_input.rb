@@ -4,7 +4,7 @@
 class Components::PhoneNumberInput < Components::Input
   include DeleteFrom
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

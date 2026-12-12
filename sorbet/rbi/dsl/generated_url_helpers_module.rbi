@@ -13,9 +13,6 @@ module GeneratedUrlHelpersModule
   def accept_world_key_grant_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def accept_world_keys_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_app_visits_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -73,6 +70,9 @@ module GeneratedUrlHelpersModule
   def edit_world_invitation_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def edit_world_key_type_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def edit_world_key_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -83,9 +83,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def fly_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def home_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def install_url(*args); end
@@ -133,6 +130,9 @@ module GeneratedUrlHelpersModule
   def new_world_key_grant_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def new_world_key_type_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def new_world_post_type_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -160,9 +160,6 @@ module GeneratedUrlHelpersModule
   def post_reactions_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def post_recipients_select_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def post_reply_initiations_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -173,6 +170,9 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def post_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def pwa_manifest_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def rails_blob_representation_proxy_url(*args); end
@@ -289,9 +289,6 @@ module GeneratedUrlHelpersModule
   def src_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def start_pwa_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def start_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -341,6 +338,12 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def world_key_grant_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def world_key_type_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def world_key_types_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def world_key_url(*args); end

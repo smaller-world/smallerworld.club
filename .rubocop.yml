@@ -25,6 +25,8 @@ Layout/BlockEndNewline:
   Enabled: true
 Layout/EndAlignment:
   Enabled: true
+Layout/EmptyLines:
+  Enabled: true
 Layout/ExtraSpacing:
   Enabled: true
 Layout/FirstArrayElementIndentation:
@@ -36,6 +38,10 @@ Layout/FirstHashElementIndentation:
   Enabled: true
   EnforcedStyle: consistent
 Layout/FirstMethodArgumentLineBreak:
+  Enabled: true
+Layout/FirstMethodParameterLineBreak:
+  Enabled: true
+Layout/FirstParameterIndentation:
   Enabled: true
 Layout/HashAlignment:
   Enabled: true
@@ -49,6 +55,9 @@ Layout/IndentationWidth:
 Layout/MultilineHashBraceLayout:
   Enabled: true
   EnforcedStyle: symmetrical
+Layout/MultilineArrayBraceLayout:
+  Enabled: true
+  EnforcedStyle: symmetrical
 Layout/MultilineMethodArgumentLineBreaks:
   Enabled: true
 Layout/MultilineMethodCallBraceLayout:
@@ -57,6 +66,15 @@ Layout/MultilineMethodCallBraceLayout:
 Layout/MultilineMethodCallIndentation:
   Enabled: true
   EnforcedStyle: indented
+Layout/MultilineMethodDefinitionBraceLayout:
+  Enabled: true
+Layout/MultilineMethodParameterLineBreaks:
+  Enabled: true
+Layout/MultilineOperationIndentation:
+  Enabled: true
+  EnforcedStyle: indented
+Layout/ParameterAlignment:
+  Enabled: true
 Layout/SpaceInsideArrayLiteralBrackets:
   EnforcedStyle: space
 
@@ -92,6 +110,8 @@ Style/MethodCallWithArgsParentheses:
     - puts
     - throw
 Style/MethodCallWithoutArgsParentheses:
+  Enabled: true
+Style/MultilineTernaryOperator:
   Enabled: true
 Style/RedundantParentheses:
   Enabled: true

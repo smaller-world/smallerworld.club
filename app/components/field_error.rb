@@ -15,7 +15,7 @@ class Components::FieldError < Components::Base
     @messages = messages
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)

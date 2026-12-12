@@ -6,14 +6,6 @@
       @apply border border-dashed border-destructive pb-2 ring-0;
     }
 
-    /*&[data-quiet] {
-      @apply border border-dashed border-foreground/10 bg-background shadow-none ring-0;
-
-      [data-slot="post-card-body"][data-collapsed="true"]::after {
-        @apply from-background;
-      }
-    }*/
-
     [data-slot="card-header"] {
       @apply gap-1.5;
     }
@@ -34,37 +26,37 @@
     [data-slot="card-footer"] {
       @apply flex items-end gap-6;
     }
+  }
 
-    [data-slot="post-card-favorite-button"] {
-      &[data-favorited] {
-        @apply text-primary;
+  .post-card-favorite-button {
+    &[data-favorited] {
+      @apply text-primary;
 
-        > svg {
-          @apply fill-primary;
-        }
+      > svg {
+        @apply fill-primary;
       }
+    }
+  }
+
+  .post-card-expand-content {
+    @apply max-h-80 overflow-y-hidden transition-[max-height] duration-250 ease-in;
+  }
+
+  .post-card-expand-control {
+    @apply pointer-events-none absolute right-0 bottom-0 left-0 z-10;
+    @apply flex flex-col items-center;
+
+    > button {
+      @apply pointer-events-auto;
     }
   }
 
   .post-card-body {
     @apply relative;
 
-    [data-slot="expand-content"] {
-      @apply max-h-80 overflow-y-hidden transition-[max-height] duration-250 ease-in;
-    }
-
-    [data-slot="expand-control"] {
-      @apply pointer-events-none absolute right-0 bottom-0 left-0 z-10;
-      @apply flex flex-col items-center;
-
-      > button {
-        @apply pointer-events-auto;
-      }
-    }
-
     &:not([data-collapsed]),
     &[data-collapsed="false"] {
-      [data-slot="expand-control"] {
+      .post-card-expand-control {
         @apply hidden;
       }
     }
@@ -79,16 +71,14 @@
     }
 
     &[data-collapsed="false"] {
-      [data-slot="expand-content"] {
+      .post-card-expand-content {
         @apply max-h-(--content-height);
       }
     }
+  }
 
-    /*&[data-user-expanded] {
-      [data-slot="expand-content"] {
-        @apply transition-none;
-      }
-    }*/
+  .post-reactions {
+    @apply flex flex-1 flex-wrap gap-1;
   }
 
   .post-form {
@@ -102,11 +92,29 @@
     }
   }
 
-  .post-form-checkbox-label {
-    @apply grow-0 text-sm font-normal text-muted-foreground;
+  .post-form-sharing-dialog-key-type-card {
+    box-shadow: unset;
+
+    @apply border;
+
+    &:has(.post-form-sharing-dialog-key-type-mirror-checkbox[data-checked]) {
+      @apply border-key-foreground;
+    }
+
+    &:not(
+      :has(.post-form-sharing-dialog-key-type-mirror-checkbox[data-checked])
+    ) {
+      @apply border-dashed;
+    }
   }
 
-  .post-reactions {
-    @apply flex flex-1 flex-wrap gap-1;
+  .post-form-sharing-dialog-recipient-item {
+    @apply px-0 py-1;
+
+    &:has([data-slot="toggle-group-item"][value="hidden"][data-pressed]) {
+      [data-slot="item-title"] {
+        @apply text-muted-foreground;
+      }
+    }
   }
 }

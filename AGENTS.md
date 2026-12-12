@@ -3,19 +3,26 @@
 A Rails 8 app: Phlex views/components, Tailwind v4, Hotwire (+ a Hotwire Native
 iOS shell), Sorbet, Action Policy, Minitest.
 
+## Explaining things to Kai
+
+Use the [caveman skill](/Users/kai/.agents/skills/caveman/SKILL.md) by default
+when explaining something to Kai. Lead with the answer, keep the technical
+facts, and use concrete examples. When comparing options, use the same scenario
+to show what happens under each option.
+
 ## Docs
 
-- [CONTEXT.md](CONTEXT.md) — domain glossary. Read before naming anything.
-- [docs/design.md](docs/design.md) — the visual language. Read before writing
-  UI.
+- **Formatting** — after creating or editing Markdown, run
+  `bunx prettier --write` on each changed `.md` file.
+- **Naming** — read the [domain glossary](CONTEXT.md) before naming anything.
+- **UI** — read the [design guide](docs/design.md) before writing UI.
 - **Testing** — read [docs/testing.md](docs/testing.md) before proposing,
   writing, or reviewing tests. Get Kai's approval for each proposed test before
   writing it.
 - **Post access** — read [docs/post-access.md](docs/post-access.md) when
   changing post visibility, copied links, or key revocation.
-- [docs/adr/](docs/adr/) — decisions and why they were made.
-- **Transparent video** — for luma-keying or encoding web backgrounds, read
-  [docs/transparent-background-video.md](docs/transparent-background-video.md).
+- **Admin** — for admin or Mission Control changes, read the
+  [admin access ADR](docs/adr/0002-separate-admin-policy-namespace.md).
 
 ## Agent skills
 
@@ -45,14 +52,22 @@ Before typechecking and finishing a change, regenerate the affected RBIs:
 - `Gemfile` or `Gemfile.lock` changed: run `mise run tapioca:gem`.
 - Active Job, Active Record, Active Model, or Action Controller classes added,
   changed, or removed, or schema/routes changed: run `mise run tapioca:dsl`.
+- For any change in `app/components/`, run `mise run tapioca:dsl` to regenerate
+  `Phlex::Kit` helpers.
 
 Review the generated diff and include the RBI changes with the source changes.
 
-When local PostgreSQL is needed and stopped, start it with `bin/postgres` in a
-background tool session, then retry the database operation. Kai authorizes
-starting it automatically; request sandbox escalation when required for Podman
-or local database access. A sandbox permission error alone does not mean
-PostgreSQL is stopped: retry the blocked operation with escalation.
+In a sandbox, typecheck with `bundle exec srb tc --cache-dir=` to keep the
+repo's Sorbet config and disable its writable cache.
+
+In a sandbox, use `sandbox_permissions: "require_escalated"` for commands that
+need local PostgreSQL, including Rails tests. Request it on the first run when
+the dependency is known, or retry once if the sandbox blocks the connection.
+
+For failed Rails commands, use the first actionable error to choose the retry.
+If Podman or PostgreSQL is stopped, ask Kai to start it and wait. Start it
+yourself only when Kai explicitly asks for the current task, using
+`bin/postgres` in a background session for PostgreSQL.
 
 ## Code style
 
@@ -82,9 +97,17 @@ controllers and components. Keep to the order already in the file.
 
 **UI copy is all lowercase**, always. See [docs/design.md](docs/design.md).
 
-## Admin
+## General best practices
 
-`AdminController#verify_admin!` applies `AdminPolicy#manage?` to the dashboard,
-reports, and Mission Control. Denials render the Forbidden page with 403. Admins
-come from `credentials.admin_phone_numbers` via `User#admin?`. Nothing in the
-app links to the admin area.
+### SESSION.md
+
+While working, if you come across any bugs, missing features, or other oddities
+about the implementation, structure, or workflow, **add a concise description of
+them to SESSION.md** to defer solving such incidental tasks until later. You do
+not need to fix them all straight away unless they block your progress; writing
+them down is often sufficient. **Do not write your accomplishments into this
+file.**
+
+Before committing, make sure that outstanding items in SESSION.md are brought up
+to the user, and addressed either in a fast-follow or by adding them to the
+issue tracker.

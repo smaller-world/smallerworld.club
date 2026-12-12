@@ -1,21 +1,25 @@
 @layer components {
   .world-key-grant-form {
-    [data-slot="qr-code-frame"] {
-      @apply flex flex-col gap-4 empty:hidden;
-    }
+    @apply gap-12;
+  }
 
-    [data-slot="copy-invite-link-button"] {
-      &[data-copied] {
-        @apply bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted/50;
+  .world-key-grant-form-qr-code-frame {
+    @apply flex flex-col gap-4 empty:hidden;
+
+    &:has(.world-key-grant-form-copy-invite-link-button:not([data-copied])) {
+      .world-key-grant-form-invite-link-warning {
+        @apply opacity-60;
       }
     }
+  }
 
-    [data-slot="copy-invite-link-description"] {
-      @apply max-w-60 text-center text-xs text-balance text-muted-foreground italic;
+  .world-key-grant-form-invite-link-warning {
+    @apply text-center text-xs text-balance text-muted-foreground;
+  }
 
-      [data-copied] + & {
-        @apply font-medium text-foreground;
-      }
+  .world-key-grant-form-copy-invite-link-button {
+    &[data-copied] {
+      @apply bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted/50;
     }
   }
 }

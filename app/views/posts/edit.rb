@@ -11,26 +11,21 @@ class Views::Posts::Edit < Views::Base
     @world = T.let(post.world!, World)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "edit post") do |app_layout|
-      app_layout.with_navigation do
-        button_back_to(
+      app_layout.with_navigation do |navigation_bar|
+        navigation_bar.button_back_to(
           @world.name,
           @world,
-          variant: :secondary,
         )
       end
 
-      app_layout.page_container(class: "gap-0.5") do
+      app_layout.page_container(class: "gap-1.5") do
         Components::PostForm(post: @post)
-        Components::ConfirmDeleteButton(
-          url: @post,
-          variant: :link,
-          class: "self-center text-muted-foreground",
-        ) do
+        Components::ConfirmDeleteButton(url: @post, class: "self-center") do
           "delete post"
         end
       end

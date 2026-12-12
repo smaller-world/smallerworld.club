@@ -8,9 +8,11 @@ import {
   AlertController,
   DismissableController,
   IntersectionController,
+  ScrollIntoFocusController,
 } from "stimulus-library";
 import { VisibilityController } from "stimulus-use";
 
+import AccordionController from "./accordion_controller";
 import AppSettingsBridgeController from "./app_settings_bridge_controller";
 import { application } from "./application";
 import AsyncItemController from "./async_item_controller";
@@ -18,6 +20,7 @@ import AsyncSubmissionController from "./async_submission_controller";
 import AutoclickController from "./autoclick_controller";
 import AutoplayController from "./autoplay_controller";
 import CheckableProxyController from "./checkable_proxy_controller";
+import CheckboxMirrorController from "./checkbox_mirror_controller";
 import ClearableFileInputController from "./clearable_file_input_controller";
 import ClickController from "./click_controller";
 import ClickTrackingController from "./click_tracking_controller";
@@ -38,7 +41,9 @@ import EventController from "./event_controller";
 import ExpandController from "./expand_controller";
 import FieldErrorController from "./field_error_controller";
 import FlashTextController from "./flash_text_controller";
+import FontWeightPreviewController from "./font_weight_preview_controller";
 import ForwardClickController from "./forward_click_controller";
+import ForwardEventController from "./forward_event_controller";
 import FrameReloadController from "./frame_reload_controller";
 import FrameResetController from "./frame_reset_controller";
 import ImageStackController from "./image_stack_controller";
@@ -48,6 +53,7 @@ import LexxyEditorController from "./lexxy_editor_controller";
 import LightboxController from "./lightbox_controller";
 import MediaStatusController from "./media_status_controller";
 import MessagingPlatformDropdownController from "./messaging_platform_dropdown_controller";
+import MirrorSelectedRadioGroupItemController from "./mirror_selected_radio_group_item_controller";
 import NotificationBadgeCountBridgeController from "./notification_badge_count_bridge_controller";
 import NotificationPermissionBridgeController from "./notification_permission_bridge_controller";
 import NotificationTokenBridgeController from "./notification_token_bridge_controller";
@@ -57,19 +63,23 @@ import PhoneNumberInputController from "./phone_number_input_controller";
 import PhoneNumberVerificationFormController from "./phone_number_verification_form_controller";
 import PostDraftController from "./post_draft_controller";
 import PostDraftInfoController from "./post_draft_info_controller";
+import PostFormNotificationsPreviewController from "./post_form_notifications_preview_controller";
+import PostFormRecipientControlsController from "./post_form_recipient_controls_controller";
+import PostFormSharingKeyTypeDefaultsController from "./post_form_sharing_key_type_defaults_controller";
+import PostFormSharingNotificationDefaultsController from "./post_form_sharing_notification_defaults_controller";
 import PostFormTypeController from "./post_form_type_controller";
-import PostRecipientsSelectcontroller from "./post_recipients_select_controller";
 import PostTimestampController from "./post_timestamp_controller";
-import RadioGroupItemController from "./radio_group_item_controller";
-import RadioToggleController from "./radio_toggle_controller";
-import RedirectBackToSelfController from "./redirect_back_to_self_controller";
+import RadioGroupDirtyController from "./radio_group_dirty_controller";
 import ReportFormController from "./report_form_controller";
+import ReturnToSelfController from "./return_to_self_controller";
 import SelectAllController from "./select_all_controller";
 import SelectController from "./select_controller";
 import StreamedLogMessageController from "./streamed_log_message_controller";
 import StreamedToastController from "./streamed_toast_controller";
 import SubmitController from "./submit_controller";
 import ToasterController from "./toaster_controller";
+import ToggleController from "./toggle_controller";
+import ToggleGroupController from "./toggle_group_controller";
 import TooltipController from "./tooltip_controller";
 // @ts-expect-error - Untyped package
 import TransitionController from "./transition_controller";
@@ -114,15 +124,21 @@ application.register("expand", ExpandController);
 application.register("event", EventController);
 application.register("lightbox", LightboxController);
 application.register("forward-click", ForwardClickController);
+application.register("forward-event", ForwardEventController);
 application.register("checkable-proxy", CheckableProxyController);
-application.register("radio-group-item", RadioGroupItemController);
-application.register("radio-toggle", RadioToggleController);
-application.register("redirect-back-to-self", RedirectBackToSelfController);
+application.register("checkbox-mirror", CheckboxMirrorController);
+application.register("radio-group-dirty", RadioGroupDirtyController);
+application.register(
+  "mirror-selected-radio-group-item",
+  MirrorSelectedRadioGroupItemController,
+);
+application.register("return-to-self", ReturnToSelfController);
 application.register("async-submission", AsyncSubmissionController);
 application.register("dismissable", DismissableController);
 application.register("notifications-status", NotificationsStatusController);
 application.register("page-visibility", VisibilityController);
 application.register("select-all", SelectAllController);
+application.register("scroll-into-focus", ScrollIntoFocusController);
 
 // == Bridge Components
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
@@ -146,6 +162,10 @@ application.register(
 application.register("app-settings-bridge", AppSettingsBridgeController);
 
 // == General components
+application.register("accordion", AccordionController);
+application.register("toggle", ToggleController);
+application.register("toggle-group", ToggleGroupController);
+application.register("font-weight-preview", FontWeightPreviewController);
 application.register("clearable-file-input", ClearableFileInputController);
 application.register("current-time-zone-input", CurrentTimeZoneInputController);
 application.register("emoji-select", EmojiSelectController);
@@ -173,7 +193,22 @@ application.register("post-timestamp", PostTimestampController);
 application.register("post-draft", PostDraftController);
 application.register("post-draft-info", PostDraftInfoController);
 application.register("post-form-type", PostFormTypeController);
-application.register("post-recipients-select", PostRecipientsSelectcontroller);
+application.register(
+  "post-form-notifications-preview",
+  PostFormNotificationsPreviewController,
+);
+application.register(
+  "post-form-recipient-controls",
+  PostFormRecipientControlsController,
+);
+application.register(
+  "post-form-sharing-key-type-defaults",
+  PostFormSharingKeyTypeDefaultsController,
+);
+application.register(
+  "post-form-sharing-notification-defaults",
+  PostFormSharingNotificationDefaultsController,
+);
 application.register("report-form", ReportFormController);
 application.register(
   "messaging-platform-dropdown",

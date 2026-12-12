@@ -20,7 +20,7 @@ class Components::Alert < Components::Base
     @variant = variant
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)

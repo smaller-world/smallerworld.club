@@ -2,11 +2,15 @@
 # frozen_string_literal: true
 
 class Components::ReflectionItemSkeleton < Components::Base
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
-    Components::Item(variant: :outline, size: :xs, **@attributes) do |item|
+    Components::Item(
+      variant: :outline,
+      size: :xs,
+      **mix({ class: "rounded-none" }, @attributes),
+    ) do |item|
       item.content do |item_content|
         item_content.title do
           span(class: "skeleton") do

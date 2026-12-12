@@ -23,7 +23,7 @@ class Components::ImageStack < Components::Base
     @flip_boundary = flip_boundary
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

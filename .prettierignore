@@ -1,27 +1,26 @@
+# == Agents
+.agents/skills/
+/SESSION.md
+
 # == Rails
-.ruby-lsp/
 .bundle/
-.claude/handoffs/*.md
+.ruby-lsp/
+.kamal/hooks/*.sample
+.zed/settings.json
+app/assets/builds/
 app/components/shadcn/
 bin/
 config/*.yml
-dist/
 db/
 log/
 node_modules/
-public/dist*/
 sorbet/
 storage/
 test/fixtures/**/*.yml
 tmp/
 vendor/
 package-lock.json
+bun.lock
 **/*generated*
 Gemfile
 Gemfile.lock
-
-# == Agents
-.agents/skills/
-
-# == Delta
-.delta/

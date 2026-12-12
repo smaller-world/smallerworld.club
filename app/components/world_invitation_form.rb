@@ -7,82 +7,74 @@ class Components::WorldInvitationForm < Components::Base
   sig do
     params(
       invitation: WorldInvitation,
-      previous_url: T.nilable(String),
+      return_url: T.nilable(String),
       attributes: T.untyped,
     ).void
   end
-  def initialize(invitation:, previous_url: nil, **attributes)
+  def initialize(invitation:, return_url: nil, **attributes)
     super(**attributes)
     @invitation = invitation
-    @previous_url = previous_url
-    @world = T.let(@invitation.world!, World)
+    @return_url = return_url
+
     @recipient = T.let(@invitation.recipient!, User)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
+    world = @invitation.world!
     Components::Form(
       @invitation,
+      action: @invitation.new_record? ? world_invitations_path(world) : @invitation,
       vibrate_on_submit: true,
-      **mix(
-        {
-          data: {
-            controller: "submit",
-          },
-        },
-        @attributes,
-      ),
+      **@attributes,
     ) do |form|
-      if (previous_url = @previous_url)
-        input(type: "hidden", name: "previous_url", value: previous_url)
+      if @return_url
+        input(type: "hidden", name: "return_to", value: @return_url)
       end
       if @invitation.new_record?
         form.Field(:recipient_id).hidden
       end
 
       Components::FieldSet() do |field_set|
-        field_set.legend(class: "text-center mb-0") do
-          "invite #{@recipient.name} to see:"
+        field_set.legend(variant: :label) do
+          "pick a key to give to #{@recipient.name}"
         end
-        form.Field(:granted_post_type_ids).checkboxes(
-          @world.post_types,
-          class: "flex-row justify-center gap-2 flex-wrap",
-        ) do |choice|
-          choice.label(class: "cursor-pointer w-fit") do
-            Components::Field(
-              orientation: :horizontal,
-              invalid: form.invalid?(:granted_post_type_ids),
-              class: "w-auto py-1 pl-2 pr-2 items-center",
-            ) do |field|
-              field.content do
-                field.title(class: "flex items-center gap-1.5") do
-                  Icon(choice.item.icon, class: "size-4")
-                  span do
-                    choice.item.label
+        form.Field(:key_type_id).radios(world.key_types.alphabetical) do |choice|
+          div(class: "flex items-center gap-1") do
+            choice.label(
+              class: "cursor-pointer has-data-checked:border-key-foreground",
+              data: { key_color: choice.item.color },
+            ) do
+              Components::Field(orientation: :horizontal, invalid: form.invalid?(:key_type_id)) do |field|
+                Icon("huge/key-02", class: "size-4 text-key-foreground")
+                field.content do
+                  field.title(class: "text-xs text-key-foreground text-center text-balance") do
+                    choice.item.name
                   end
                 end
+                choice.input(invalid: form.invalid?(:key_type_id))
               end
-              choice.input(class: "rounded-full")
             end
+            button_link_to(
+              "edit",
+              [ :edit, choice.item ],
+              size: :sm,
+              class: "text-muted-foreground",
+              data: {
+                controller: "return-to-self",
+              },
+            )
           end
         end
-        field_set.description(
-          class: class_names(
-            "mt-0 text-center [[data-slot=checkbox-group]:has(:checked)+&]:hidden",
-            "hidden" => form.invalid?(:granted_post_type_ids),
-          ),
-        ) do
-          "select at least one"
-        end
-        form.error_for(:granted_post_type_ids, class: "text-center")
+        form.error_for(:key_type_id)
       end
 
-      form.submit(size: :lg) do |button|
+      form.submit do |button|
         if @invitation.new_record?
           button.inline_start_icon("huge/mail-send-01")
-          span { "send invite" }
+          span { "send invitation" }
         else
           button.inline_start_icon("huge/floppy-disk")
           span { "save changes" }

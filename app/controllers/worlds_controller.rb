@@ -4,28 +4,42 @@
 class WorldsController < ApplicationController
   # == Configuration ==
 
-  skip_verify_authorized only: [ :new, :create ]
+  skip_verify_authorized only: [ :index, :new, :create ]
 
   # == Actions ==
 
-  # GET /worlds/:id?post_type_id=...[&new_post=1][&only_favorited=1]
+  # GET /worlds
+  def index
+    respond_to do |format|
+      format.html do
+        current_user = Current.user!
+        display_try_app_alert = if Rails.env.development? && (value = params[:display_try_app_alert])
+          cast_boolean(value)
+        end
+        render Views::Worlds::Index.new(current_user:, display_try_app_alert:)
+      end
+    end
+  end
+
+  # GET /worlds/:id?post_type_id=...[&new_post=1][&favorited=1]
   def show
     respond_to do |format|
       format.html do
         current_user = Current.user!
         world = find_world
         authorize!(world)
-        only_post_type = if (type_id = params[:post_type_id])
-          world.post_types.find(type_id)
+        post_type_id = params[:post_type_id]
+        only_post_type = if post_type_id.is_a?(String)
+          authorized_scope(world.post_types).find_by(id: post_type_id)
         end
-        only_favorited = cast_boolean(params[:only_favorited])
+        favorited = cast_boolean(params[:favorited])
         celebrate = !!flash[:celebrate]
         new_post_dialog_open = cast_boolean(params[:new_post])
         render Views::Worlds::Show.new(
           current_user:,
           world:,
           only_post_type:,
-          only_favorited:,
+          favorited:,
           celebrate:,
           new_post_dialog_open:,
         )
@@ -89,10 +103,14 @@ class WorldsController < ApplicationController
 
   # DELETE /worlds/:id
   def destroy
-    world = find_world
-    authorize!(world)
-    world.destroy
-    recede_or_redirect_to(home_path)
+    respond_to do |format|
+      format.html do
+        world = find_world
+        authorize!(world)
+        world.destroy
+        recede_or_redirect_to(worlds_path)
+      end
+    end
   end
 
   private

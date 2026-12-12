@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_180040) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -93,6 +93,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.datetime "updated_at", null: false
     t.string "username", null: false
     t.index ["username"], name: "index_console1984_users_on_username"
+  end
+
+  create_table "cutover_invitations", id: false, force: :cascade do |t|
+    t.uuid "id"
+    t.uuid "key_type_id"
+  end
+
+  create_table "cutover_key_types", id: :uuid, default: nil, force: :cascade do |t|
+    t.string "previous_color"
+  end
+
+  create_table "cutover_pending_worlds", id: false, force: :cascade do |t|
+    t.uuid "id"
+  end
+
+  create_table "cutover_posts", id: false, force: :cascade do |t|
+    t.uuid "id"
+    t.uuid "visible_to_key_type_ids", array: true
+    t.uuid "visible_to_user_ids", array: true
+  end
+
+  create_table "cutover_world_keys", id: false, force: :cascade do |t|
+    t.uuid "id"
+    t.uuid "type_id"
+  end
+
+  create_table "deprecated_post_type_grants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.timestamptz "created_at", null: false
+    t.uuid "post_type_id", null: false
+    t.uuid "world_key_id", null: false
+    t.uuid "world_id", null: false
+    t.index ["post_type_id"], name: "index_deprecated_post_type_grants_on_post_type_id"
+    t.index ["world_key_id", "post_type_id"], name: "index_post_type_grants_uniqueness", unique: true
+    t.index ["world_key_id"], name: "index_deprecated_post_type_grants_on_world_key_id"
   end
 
   create_table "deprecated_world_cards", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -182,24 +216,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.timestamptz "verified_at"
   end
 
-  create_table "post_type_grants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.timestamptz "created_at", null: false
-    t.uuid "post_type_id", null: false
-    t.uuid "world_key_id", null: false
-    t.uuid "world_id", null: false
-    t.index ["post_type_id"], name: "index_post_type_grants_on_post_type_id"
-    t.index ["world_key_id", "post_type_id"], name: "index_post_type_grants_uniqueness", unique: true
-    t.index ["world_key_id"], name: "index_post_type_grants_on_world_key_id"
-  end
-
   create_table "post_types", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "icon"
-    t.string "label", null: false
+    t.string "name", null: false
     t.datetime "updated_at", null: false
     t.uuid "world_id", null: false
     t.index ["id", "world_id"], name: "index_post_types_on_id_and_world_id", unique: true
-    t.index ["world_id", "label"], name: "index_post_types_uniqueness", unique: true
+    t.index ["world_id", "name"], name: "index_post_types_uniqueness", unique: true
     t.index ["world_id"], name: "index_post_types_on_world_id"
   end
 
@@ -207,18 +231,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.datetime "created_at", null: false
     t.string "emoji"
     t.timestamptz "favorited_at"
-    t.uuid "hidden_from_ids", default: [], null: false, array: true
+    t.uuid "hidden_from_user_ids", default: [], null: false, array: true
     t.uuid "ordered_images_attachment_ids", default: [], null: false, array: true
     t.text "plain_body", null: false
-    t.boolean "quiet", default: false, null: false
+    t.boolean "notify_by_default", default: true, null: false
     t.string "title"
     t.uuid "type_id", null: false
     t.datetime "updated_at", null: false
     t.jsonb "v1_attributes"
     t.uuid "world_id", null: false
+    t.uuid "visible_to_key_type_ids", default: [], null: false, array: true
+    t.uuid "visible_to_user_ids", default: [], null: false, array: true
+    t.uuid "user_ids_to_notify", default: [], null: false, array: true
     t.index ["favorited_at"], name: "index_posts_on_favorited_at"
-    t.index ["hidden_from_ids"], name: "index_posts_on_hidden_from_ids", using: :gin
-    t.index ["quiet"], name: "index_posts_on_quiet"
+    t.index ["hidden_from_user_ids"], name: "index_posts_on_hidden_from_user_ids", using: :gin
+    t.index ["notify_by_default"], name: "index_posts_on_notify_by_default"
     t.index ["type_id", "created_at"], name: "index_posts_on_type_id_and_created_at"
     t.index ["world_id"], name: "index_posts_on_world_id"
   end
@@ -309,6 +336,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.index ["key_hash"], name: "index_solid_cache_entries_on_key_hash", unique: true
   end
 
+  create_table "solid_queue_batch_executions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "job_id", null: false
+    t.uuid "batch_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["batch_id"], name: "index_solid_queue_batch_executions_on_batch_id"
+    t.index ["job_id"], name: "index_solid_queue_batch_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "active_job_batch_id"
+    t.string "description"
+    t.text "on_finish"
+    t.text "on_success"
+    t.text "on_failure"
+    t.text "metadata"
+    t.integer "total_jobs", default: 0, null: false
+    t.integer "completed_jobs", default: 0, null: false
+    t.integer "failed_jobs", default: 0, null: false
+    t.datetime "enqueued_at"
+    t.datetime "finished_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active_job_batch_id"], name: "index_solid_queue_batches_on_active_job_batch_id", unique: true
+    t.index ["finished_at"], name: "index_solid_queue_batches_on_finished_at"
+  end
+
   create_table "solid_queue_blocked_executions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "concurrency_key", null: false
     t.datetime "created_at", null: false
@@ -347,7 +401,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.string "queue_name", null: false
     t.datetime "scheduled_at"
     t.datetime "updated_at", null: false
+    t.uuid "batch_id"
     t.index ["active_job_id"], name: "index_solid_queue_jobs_on_active_job_id"
+    t.index ["batch_id"], name: "index_solid_queue_jobs_on_batch_id"
     t.index ["class_name"], name: "index_solid_queue_jobs_on_class_name"
     t.index ["finished_at"], name: "index_solid_queue_jobs_on_finished_at"
     t.index ["queue_name", "finished_at"], name: "index_solid_queue_jobs_for_filtering"
@@ -448,20 +504,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.string "unconfirmed_email_address"
     t.datetime "updated_at", null: false
     t.index "lower((email_address)::text)", name: "index_users_on_email_addresses_case_insensitive", unique: true, where: "(email_address IS NOT NULL)"
+    t.index ["name"], name: "index_users_on_name"
     t.index ["phone_number"], name: "index_users_on_phone_number", unique: true
   end
 
   create_table "world_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.uuid "granted_post_type_ids", default: [], null: false, array: true
+    t.uuid "deprecated_granted_post_type_ids", default: [], null: false, array: true
     t.uuid "recipient_id"
     t.string "recipient_phone_number", null: false
     t.datetime "updated_at", null: false
     t.uuid "world_id", null: false
+    t.uuid "key_type_id", null: false
     t.index ["id", "world_id"], name: "index_world_invitations_on_id_and_world_id", unique: true
     t.index ["recipient_id"], name: "index_world_invitations_on_recipient_id"
     t.index ["world_id", "recipient_phone_number"], name: "index_world_invitations_uniqueness", unique: true
     t.index ["world_id"], name: "index_world_invitations_on_world_id"
+  end
+
+  create_table "world_key_types", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "world_id", null: false
+    t.string "name", null: false
+    t.string "color", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["world_id", "id"], name: "index_world_key_types_on_world_id_and_id", unique: true
+    t.index ["world_id", "name"], name: "index_world_key_types_on_world_id_and_name", unique: true
   end
 
   create_table "world_keys", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -472,6 +540,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.datetime "updated_at", null: false
     t.uuid "world_id", null: false
     t.timestamptz "world_last_visited_at"
+    t.uuid "type_id", null: false
     t.index ["id", "world_id"], name: "index_world_keys_on_id_and_world_id", unique: true
     t.index ["invitation_id"], name: "index_world_keys_on_invitation_id"
     t.index ["muted_post_type_ids"], name: "index_world_keys_on_muted_post_type_ids", using: :gin
@@ -487,12 +556,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
     t.string "name", null: false
     t.uuid "owner_id", null: false
     t.datetime "updated_at", null: false
+    t.boolean "key_types_review_pending", default: false, null: false
     t.index ["name", "owner_id"], name: "index_worlds_on_name_and_owner_id", unique: true
     t.index ["owner_id"], name: "index_worlds_on_owner_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "deprecated_post_type_grants", "post_types", column: ["post_type_id", "world_id"], primary_key: ["id", "world_id"]
+  add_foreign_key "deprecated_post_type_grants", "world_keys", column: ["world_key_id", "world_id"], primary_key: ["id", "world_id"]
   add_foreign_key "deprecated_world_cards", "devices"
   add_foreign_key "deprecated_world_cards", "users", column: "cardholder_id"
   add_foreign_key "deprecated_world_cards", "world_keys"
@@ -501,8 +573,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
   add_foreign_key "notifications", "users", column: "recipient_id"
   add_foreign_key "passkit_registrations", "passkit_devices"
   add_foreign_key "passkit_registrations", "passkit_passes"
-  add_foreign_key "post_type_grants", "post_types", column: ["post_type_id", "world_id"], primary_key: ["id", "world_id"]
-  add_foreign_key "post_type_grants", "world_keys", column: ["world_key_id", "world_id"], primary_key: ["id", "world_id"]
   add_foreign_key "post_types", "worlds"
   add_foreign_key "posts", "post_types", column: ["type_id", "world_id"], primary_key: ["id", "world_id"]
   add_foreign_key "posts", "worlds"
@@ -517,6 +587,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
   add_foreign_key "reports", "users", column: "reporter_id"
   add_foreign_key "sessions", "phone_number_verification_requests"
   add_foreign_key "sessions", "users"
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -524,9 +596,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_000000) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "world_invitations", "users", column: "recipient_id"
+  add_foreign_key "world_invitations", "world_key_types", column: ["world_id", "key_type_id"], primary_key: ["world_id", "id"]
   add_foreign_key "world_invitations", "worlds"
+  add_foreign_key "world_key_types", "worlds"
   add_foreign_key "world_keys", "users", column: "recipient_id"
   add_foreign_key "world_keys", "world_invitations", column: ["invitation_id", "world_id"], primary_key: ["id", "world_id"]
+  add_foreign_key "world_keys", "world_key_types", column: ["world_id", "type_id"], primary_key: ["world_id", "id"]
   add_foreign_key "world_keys", "worlds"
   add_foreign_key "worlds", "users", column: "owner_id"
 end

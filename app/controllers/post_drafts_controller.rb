@@ -9,7 +9,18 @@ class PostDraftsController < ApplicationController
     respond_to do |format|
       format.turbo_stream do
         world = find_world
-        post_params = params.expect(post: [ :type_id, :emoji, :title, :body, :quiet, images: [] ])
+        post_params = params.expect(post: [
+          :type_id,
+          :emoji,
+          :title,
+          :body,
+          :notify_by_default,
+          images: [],
+          visible_to_key_type_ids: [],
+          visible_to_user_ids: [],
+          hidden_from_user_ids: [],
+          user_ids_to_notify: [],
+        ])
         authorize!(world, to: :manage?)
         post = world.posts.build(**post_params)
         render turbo_stream: replace_post_form(post:)

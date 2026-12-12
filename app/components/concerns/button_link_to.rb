@@ -9,6 +9,7 @@ module ButtonLinkTo
 
   include Phlex::Rails::Helpers::Routes
   include Phlex::Rails::Helpers::URLFor
+  include PhlexIcons
 
   # == Methods ==
 
@@ -36,7 +37,11 @@ module ButtonLinkTo
       **attributes,
     ) do |button|
       if icon.present?
-        button.inline_start_icon(icon, class: icon_class)
+        if label || label_html
+          button.inline_start_icon(icon, class: icon_class)
+        else
+          Icon(icon, class: icon_class)
+        end
         if label_html
           raw(label_html) # rubocop:disable Rails/OutputSafety
         elsif label

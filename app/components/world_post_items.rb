@@ -20,7 +20,7 @@ class Components::WorldPostItems < Components::Base
     @active_reports_by_post_id = active_reports_by_post_id
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template

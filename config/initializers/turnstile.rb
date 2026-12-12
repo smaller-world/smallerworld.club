@@ -1,13 +1,20 @@
 # typed: strict
 # frozen_string_literal: true
 
+# Cloudflare Turnstile server-side test secret keys.
+# See: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_TEST_SECRET_KEY = "1x0000000000000000000000000000000AA"
+TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA"
+
 class SmallerWorld::Application
+  # == Helpers ==
+
   sig { returns(String) }
   def turnstile_site_key
     if Rails.env.production?
       credentials.turnstile!.site_key!
     else
-      config.x.turnstile_test_site_keys.always_passes_key
+      TURNSTILE_TEST_SITE_KEY
     end
   end
 
@@ -16,7 +23,7 @@ class SmallerWorld::Application
     if Rails.env.production?
       credentials.turnstile!.secret_key!
     else
-      config.x.turnstile_test_secret_keys.always_passes_key
+      TURNSTILE_TEST_SECRET_KEY
     end
   end
 
@@ -29,12 +36,12 @@ class SmallerWorld::Application
   end
 
   sig { void }
-  def invalidate_turnstile_client
+  def invalidate_turnstile_client!
     @turnstile_client = nil
   end
 end
 
 # Invalidate memoized value after hot-reload
 Rails.application.reloader.to_complete do
-  SmallerWorld.application.invalidate_turnstile_client
+  SmallerWorld.application.invalidate_turnstile_client!
 end

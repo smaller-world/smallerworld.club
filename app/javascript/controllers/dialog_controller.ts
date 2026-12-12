@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { type TurboClickEvent, visit } from "@hotwired/turbo";
 import { Typed } from "stimulus-typescript";
 
 import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
@@ -35,5 +36,22 @@ export default class DialogController extends Typed(Controller<HTMLElement>, {
 
   closeImmediately(): void {
     this.contentTarget.requestClose();
+  }
+
+  visitAfterClose(event: TurboClickEvent): void {
+    if (!this.contentTarget.open) {
+      return;
+    }
+    const { url, originalEvent } = event.detail;
+    originalEvent.preventDefault();
+    event.preventDefault();
+    this.contentTarget.addEventListener(
+      "transitionend",
+      () => {
+        visit(url);
+      },
+      { once: true },
+    );
+    this.contentTarget.close();
   }
 }

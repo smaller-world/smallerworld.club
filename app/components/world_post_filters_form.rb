@@ -19,7 +19,7 @@ class Components::WorldPostFiltersForm < Components::Base
     @current_post_type = current_post_type
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -27,10 +27,12 @@ class Components::WorldPostFiltersForm < Components::Base
       @world,
       action: [ @world, :posts ],
       method: :get,
+      id: dom_id(@world, :post_filters),
       class: "flex-row items-start gap-2",
       data: {
         turbo_frame: dom_id(@world, :posts),
         controller: "world-post-filters-form",
+        action: "reset->world-post-filters-form#clear",
       },
     ) do |form|
       form.Field(:type_id).radios(
@@ -47,12 +49,12 @@ class Components::WorldPostFiltersForm < Components::Base
           ) do
             Icon(choice.item.icon, data: { icon: :inline_start })
             span do
-              choice.item.label
+              choice.item.name
             end
             if allowed_to?(:edit?, choice.item)
               button_link_to([ :edit, choice.item ], size: :icon_xs, data: {
-                controller: "event redirect-back-to-self",
-                action: "event#stopPropagation redirect-back-to-self#visit",
+                controller: "event return-to-self",
+                action: "event#stopPropagation",
               }) do
                 Icon("huge/settings-01")
               end
@@ -62,9 +64,7 @@ class Components::WorldPostFiltersForm < Components::Base
               checked: choice.item == @current_post_type,
               class: "visually-hidden",
               toggleable: true,
-              data: {
-                action: "world-post-filters-form#updateSearchParamsAndSubmit",
-              },
+              input: { data: { action: "world-post-filters-form#updateSearchParamsAndSubmit" } },
             )
           end
         end
@@ -86,9 +86,7 @@ class Components::WorldPostFiltersForm < Components::Base
               checked: @currently_showing_favorited,
               class: "visually-hidden",
               name: "favorited",
-              data: {
-                action: "world-post-filters-form#updateSearchParamsAndSubmit",
-              },
+              input: { data: { action: "world-post-filters-form#updateSearchParamsAndSubmit" } },
             )
           end
         end
@@ -103,14 +101,5 @@ class Components::WorldPostFiltersForm < Components::Base
   sig { returns(PostType::PrivateAssociationRelation) }
   def post_types
     authorized_scope(@world.post_types).chronological
-  end
-
-  sig { returns(String) }
-  def favorited_world_url
-    options = {}
-    unless @currently_showing_favorited
-      options[:only_favorited] = true
-    end
-    world_url(@world, **options)
   end
 end

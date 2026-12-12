@@ -33,6 +33,7 @@ class WorldKeysController < ApplicationController
       format.html do
         world_key = find_world_key
         authorize!(world_key)
+        world_key.preserve_historical_access = true
         render Views::WorldKeys::Edit.new(world_key:)
       end
     end
@@ -44,10 +45,13 @@ class WorldKeysController < ApplicationController
       format.html do
         world_key = find_world_key
         authorize!(world_key)
-        world_key_params = params.expect(world_key: [ granted_post_type_ids: [] ])
-          .reverse_merge(granted_post_type_ids: [])
-        world_key.update!(world_key_params)
-        refresh_or_redirect_to([ world_key.world, :keys ], status: :see_other)
+        world_key_params = params.expect(world_key: [ :type_id, :preserve_historical_access ])
+        updated = world_key.with_lock { world_key.update(world_key_params) }
+        if updated
+          refresh_or_redirect_to([ world_key.world, :keys ], status: :see_other)
+        else
+          render Views::WorldKeys::Edit.new(world_key:), status: :unprocessable_content
+        end
       end
     end
   end
@@ -63,7 +67,7 @@ class WorldKeysController < ApplicationController
         if allowed_to?(:manage?, world)
           refresh_or_redirect_to([ world, :keys ], status: :see_other)
         else
-          redirect_to(home_path, status: :see_other)
+          redirect_to(worlds_path, status: :see_other)
         end
       end
     end

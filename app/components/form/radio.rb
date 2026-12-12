@@ -19,14 +19,11 @@ class Components::Form
       @toggleable = toggleable
     end
 
-    # == Component ==
+    # == Template ==
 
     sig { override.void }
     def view_template
-      Components::RadioGroupItem(
-        toggleable: @toggleable,
-        **attributes,
-      )
+      render Components::RadioGroup::Item.new(toggleable: @toggleable, **attributes)
     end
 
     protected

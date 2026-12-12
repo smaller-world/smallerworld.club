@@ -53,37 +53,28 @@ export default class PostDraftController extends Typed(
     requestIdleCallback(() => {
       const value = this.#serializeFormData();
       localStorage.setItem(this.#localStorageKey, value);
+      this.#updateSearchParams();
       this.#flashSavedTimestamp();
     });
   }
 
   restore(): void {
-    const formData = this.#reconstructFormData();
-    formData.forEach((value, key) => {
-      if (value instanceof File) {
-        return;
-      }
-      const input = this.element.elements.namedItem(key);
-      if (!key.endsWith("[]") && input) {
-        if (
-          input instanceof HTMLInputElement ||
-          input instanceof RadioNodeList
-        ) {
-          input.value = value;
-        } else if (input.tagName === "LEXXY-EDITOR") {
-          // @ts-expect-error Untyped property
-          input.value = value;
-        }
-      } else {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = value;
-        this.element.appendChild(input);
-      }
-    });
+    const serializedDraft = localStorage.getItem(this.#localStorageKey);
+    if (typeof serializedDraft !== "string") {
+      return;
+    }
+    const draft = new URLSearchParams(serializedDraft);
     requestAnimationFrame(() => {
-      this.element.requestSubmit();
+      const form = this.element;
+      form.addEventListener(
+        "formdata",
+        ({ formData }) => {
+          for (const key of draft.keys()) formData.delete(key);
+          draft.forEach((value, key) => formData.append(key, value));
+        },
+        { once: true },
+      );
+      form.requestSubmit();
     });
   }
 
@@ -91,9 +82,10 @@ export default class PostDraftController extends Typed(
   // - Draft was not restored successfully
   // - Post was submitted successfully
   clear(event: TurboSubmitEndEvent): void {
+    const { success } = event.detail;
     if (
-      (this.restoringValue && !event.detail.success) ||
-      (!this.restoringValue && event.detail.success)
+      (this.restoringValue && !success) ||
+      (!this.restoringValue && success)
     ) {
       localStorage.removeItem(this.#localStorageKey);
     }
@@ -119,18 +111,6 @@ export default class PostDraftController extends Typed(
     return searchParams.toString();
   }
 
-  #reconstructFormData(): FormData {
-    const formData = new FormData();
-    const value = localStorage.getItem(this.#localStorageKey);
-    if (value) {
-      const searchParams = new URLSearchParams(value);
-      searchParams.forEach((value, key) => {
-        formData.append(key, value);
-      });
-    }
-    return formData;
-  }
-
   #flashSavedTimestamp(): void {
     delete this.savedTimestampLabelTarget.dataset.fade;
     this.savedTimestampLabelTarget.textContent =
@@ -149,5 +129,11 @@ export default class PostDraftController extends Typed(
       minute: "2-digit",
     });
     return `draft saved at ${time}`;
+  }
+
+  #updateSearchParams() {
+    const url = new URL(location.href);
+    url.searchParams.set("restore_draft", "1");
+    history.replaceState(history.state, "", url.href);
   }
 }

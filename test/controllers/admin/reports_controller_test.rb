@@ -10,8 +10,8 @@ module Admin
       @owner = users(:bob)
       @reporter = users(:sue)
       @world = create_world(owner: @owner)
-      @post = create_post(world: @world)
-      create_member_key(world: @world, recipient: @reporter)
+      key = create_member_key(world: @world, recipient: @reporter)
+      @post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id ])
       @report = @post.reports.create!(reporter: @reporter, category: "spam")
     end
 
@@ -36,21 +36,6 @@ module Admin
       end
       assert_response :success
       assert_select "body", text: /hello world/
-    end
-
-    test "upholding keeps the post hidden from recipients" do
-      sign_in_as(@admin)
-      with_admins(@admin) do
-        post resolve_admin_report_path(@report), params: {
-          report: { resolution: "upheld" },
-        }
-      end
-      assert_redirected_to admin_report_path(@report)
-
-      @report.reload
-      assert_equal "upheld", @report.resolution
-      assert_equal @admin, @report.moderator
-      assert_not @post.reload.visible_to?(@reporter)
     end
 
     test "dismissing restores the post for recipients" do
@@ -78,7 +63,9 @@ module Admin
         post resolve_admin_report_path(@report), params: {
           report: { resolution: "upheld" },
         }
+        assert_redirected_to admin_report_path(@report)
         assert_equal "upheld", @report.reload.resolution
+        assert_equal @admin, @report.moderator
         recipient.get(feed_path, headers:)
         recipient.assert_response(:success)
         assert_not_includes recipient.response.body, "hello world"

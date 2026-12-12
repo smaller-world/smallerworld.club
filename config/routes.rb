@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   get :up, to: "rails/health#show", as: :rails_health_check
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # == Well-known
@@ -58,9 +58,6 @@ Rails.application.routes.draw do
     post :test
   end
 
-  # == Home
-  get :home, to: "home#show"
-
   # == Places
   scope controller: :places, path: "/places", as: :places do
     get :dock
@@ -70,7 +67,7 @@ Rails.application.routes.draw do
   resources :user_reports, path: "/users/:user_id/reports", only: [ :new, :create ]
 
   # == Worlds
-  resources :worlds, except: :index do
+  resources :worlds do
     resources :posts, only: [ :index, :new, :create ]
     resources :post_types, only: [ :new, :create ]
     resource :post_draft, only: [] do
@@ -78,6 +75,9 @@ Rails.application.routes.draw do
     end
   end
   resources :world_keys, path: "/worlds/:world_id/keys", only: :index
+  resources :world_key_types,
+    path: "/worlds/:world_id/key_types",
+    only: [ :index, :new, :create ]
   resources :world_key_grants, path: "/worlds/:world_id/key_grants", only: :new
   resources :world_invitations,
     path: "/worlds/:world_id/invitations",
@@ -90,12 +90,11 @@ Rails.application.routes.draw do
   # == World Invitations
   resources :world_invitations, only: [ :show, :edit, :update, :destroy ]
 
+  # == World Key Types
+  resources :world_key_types, only: [ :edit, :update, :destroy ]
+
   # == World Keys
-  resources :world_keys, only: [ :show, :edit, :update, :destroy ] do
-    collection do
-      post :accept
-    end
-  end
+  resources :world_keys, only: [ :show, :edit, :update, :destroy ]
   resources :world_key_world_visits,
     path: "/world_keys/:world_key_id/world_visits",
     only: :create
@@ -109,9 +108,6 @@ Rails.application.routes.draw do
 
   # == Post Types
   resources :post_types, only: [ :edit, :update, :destroy ]
-  resource :post_recipients_select,
-    path: "/post_types/:post_type_id/post_recipients_select",
-    only: :show
 
   # == Posts
   resources :posts, only: [ :show, :edit, :update, :destroy ] do
@@ -138,7 +134,7 @@ Rails.application.routes.draw do
 
   # == Installation
   get "/install",
-    to: redirect(Rails.configuration.x.install_url, status: 302),
+    to: redirect(SmallerWorld.application.install_url, status: 302),
     as: :install
 
   # == Contact Us
@@ -147,18 +143,12 @@ Rails.application.routes.draw do
   get "/support" => redirect("/contact", status: 302)
 
   # == Tools
-  get "/src" => redirect(Rails.configuration.x.github_url, status: 302)
-  get "/fly" => redirect(Rails.configuration.x.fly_url, status: 302)
-  get "/logs" => redirect(Rails.configuration.x.logs_url, status: 302)
-  get "/metrics" => redirect(Rails.configuration.x.metrics_url, status: 302)
-  get "/sentry" => redirect(Rails.configuration.x.sentry_url, status: 302)
-  get "/ci" => redirect(Rails.configuration.x.ci_url, status: 302)
-
-  # == V1 Redirects
-  scope controller: "v1_redirects" do
-    get "/start/pwa", action: "redirect"
-    get "/@:v1_world_handle", action: "redirect"
-  end
+  get "/src" => redirect(SmallerWorld.application.github_url, status: 302)
+  get "/fly" => redirect(SmallerWorld.application.fly_url, status: 302)
+  get "/logs" => redirect(SmallerWorld.application.logs_url, status: 302)
+  get "/metrics" => redirect(SmallerWorld.application.metrics_url, status: 302)
+  get "/sentry" => redirect(SmallerWorld.application.sentry_url, status: 302)
+  get "/ci" => redirect(SmallerWorld.application.ci_url, status: 302)
 
   # == UI Docs
   if Rails.env.development?

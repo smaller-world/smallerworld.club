@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Components::ItemGroup < Components::Base
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)
@@ -28,7 +28,7 @@ class Components::ItemGroup < Components::Base
     ).void
   end
   def item(variant: :default, size: :default, **attributes, &content)
-    Components::Item(variant:, size:, **attributes, &content)
+    Components::Item(variant:, size:, **mix({ role: "listitem" }, attributes), &content)
   end
 
   sig { params(attributes: T.untyped).void }

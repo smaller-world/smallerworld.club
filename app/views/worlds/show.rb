@@ -9,7 +9,7 @@ class Views::Worlds::Show < Views::Base
       current_user: User,
       world: World,
       only_post_type: T.nilable(PostType),
-      only_favorited: T::Boolean,
+      favorited: T::Boolean,
       celebrate: T::Boolean,
       new_post_dialog_open: T::Boolean,
     ).void
@@ -18,7 +18,7 @@ class Views::Worlds::Show < Views::Base
     current_user:,
     world:,
     only_post_type:,
-    only_favorited:,
+    favorited:,
     celebrate:,
     new_post_dialog_open:
   )
@@ -26,7 +26,7 @@ class Views::Worlds::Show < Views::Base
     @current_user = current_user
     @world = world
     @only_post_type = only_post_type
-    @only_favorited = only_favorited
+    @favorited = favorited
     @celebrate = celebrate
     @new_post_dialog_open = new_post_dialog_open
 
@@ -37,13 +37,13 @@ class Views::Worlds::Show < Views::Base
     )
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: @world.name) do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do
-        navigation_buttons
+      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+        navigation_buttons(navigation_bar)
       end
 
       if @current_user == @owner
@@ -67,16 +67,17 @@ class Views::Worlds::Show < Views::Base
             )
           end
         end
-        if (own_worlds = @current_user
+        if (own_inaccessible_worlds = @current_user
             .owned_worlds_without_key_or_invitation_for(@owner)
             .to_a
             .presence) &&
             # If the owner is already invited to one of the user's worlds, don't show this
             # alert.
-            own_worlds.size == @current_user.owned_worlds.size
+            own_inaccessible_worlds.size == @current_user.owned_worlds.size
           app_layout.with_alert do
-            send_own_world_invitation_alert(
-              own_worlds:,
+            Components::WorldInvitationAlert(
+              recipient: @owner,
+              worlds: own_inaccessible_worlds,
               class: "notifications-disabled:hidden",
             )
           end
@@ -86,22 +87,28 @@ class Views::Worlds::Show < Views::Base
       app_layout.page_container(class: "max-w-lg") do
         div(class: "flex flex-col gap-6") do
           section(class: "flex flex-col items-center gap-2") do
-            div(class: "relative") do
+            div(class: "relative mt-2") do
               image_tag(
                 @world.page_icon_variant,
                 id: dom_id(@world, :page_icon),
-                class: "world-icon size-32",
+                class: "world-icon",
                 data: {
                   turbo_permanent: true,
                   controller: "confetti connection",
                   confetti_emoji_value: "🎉",
-                  confetti_canvas_id_value: Rails.configuration.x.confetti_canvas_id,
+                  confetti_canvas_id_value: SmallerWorld.application.confetti_canvas_id,
                   connection_delay_value: 1000,
                   action: ("turbo:load@document->confetti#launch" if @celebrate),
                 },
               )
               if allowed_to?(:manage?, @world)
-                Components::WorldKeyGrantIconButton(world: @world)
+                Components::NewWorldKeyGrantButton(
+                  world: @world,
+                  class: "absolute -top-2 -right-2",
+                  data: {
+                    controller: "return-to-self",
+                  },
+                )
               end
             end
             h1(class: "text-2xl text-center") do
@@ -145,7 +152,7 @@ class Views::Worlds::Show < Views::Base
                   )
                   button.inline_start_icon(
                     "huge/more-horizontal-circle-02",
-                    class: "hidden group-data-draft-available/new-post-button:revert-display-layer",
+                    class: "group-not-data-draft-available/new-post-button:hidden",
                   )
                   span { "new post" }
                 end
@@ -153,7 +160,7 @@ class Views::Worlds::Show < Views::Base
               button_link_to(
                 "your friends",
                 [ @world, :keys ],
-                variant: :outline,
+                variant: :secondary,
                 size: :lg,
                 icon: "huge/user-group",
                 class: "world-action-button",
@@ -165,7 +172,7 @@ class Views::Worlds::Show < Views::Base
         div(class: "flex flex-col gap-4") do
           Components::WorldPostFiltersForm(
             world: @world,
-            currently_showing_favorited: @only_favorited,
+            currently_showing_favorited: @favorited,
             current_post_type: @only_post_type,
           )
 
@@ -175,7 +182,7 @@ class Views::Worlds::Show < Views::Base
               @world,
               :posts,
               type_id: @only_post_type&.id,
-              only_favorited: (true if @only_favorited),
+              favorited: ("1" if @favorited),
             ],
             target: "_top",
             class: "world-posts-frame",
@@ -204,25 +211,23 @@ class Views::Worlds::Show < Views::Base
 
   # == Helpers ==
 
-  sig { void }
-  def navigation_buttons
-    button_back_to(:home, variant: :secondary)
+  sig { params(navigation_bar: Components::AppNavigationBar).void }
+  def navigation_buttons(navigation_bar)
+    navigation_bar.button_back_to("your worlds", worlds_path)
 
     if allowed_to?(:manage?, @world)
-      button_link_to(
+      navigation_bar.button_link_to(
         "edit",
         [ :edit, @world ],
         icon: "huge/pencil-edit-01",
-        variant: :secondary,
         data: {
           controller: "button-bridge",
         },
       )
     elsif @world_key
-      button_link_to(
+      navigation_bar.button_link_to(
         "settings",
         @world_key,
-        variant: :secondary,
         icon: "huge/settings-01",
         data: {
           controller: "button-bridge",
@@ -245,90 +250,6 @@ class Views::Worlds::Show < Views::Base
         },
       )
       turbo_stream_from(@world, :v1_posts_import, hidden: true)
-    end
-  end
-
-  sig { params(own_worlds: T::Array[World], attributes: T.untyped).void }
-  def send_own_world_invitation_alert(own_worlds:, **attributes)
-    Components::Alert(**mix({ class: "flex flex-col" }, attributes)) do |alert|
-      alert.title do
-        "you can see #{@owner.name}'s posts, but #{@owner.name} can't see yours!"
-      end
-      description_html = capture do
-        alert.description(class: "text-end") do
-          "give #{@owner.name} a key to your world?"
-        end
-      end
-      primary_world, *other_worlds = own_worlds
-      if other_worlds.none?
-        link_to(
-          [ :new, primary_world, :invitation, recipient_id: @owner.id ],
-          class: "underline underline-offset-4",
-          data: {
-            controller: "redirect-back-to-self",
-            action: "redirect-back-to-self#visit",
-          },
-        ) do
-          raw(description_html) # rubocop:disable Rails/OutputSafety
-        end
-      else
-        Components::Dialog() do |dialog|
-          dialog.with_trigger do
-            button(
-              data: { action: "dialog#open" },
-              class: "text-muted-foreground underline self-end",
-            ) do
-              raw(description_html) # rubocop:disable Rails/OutputSafety
-            end
-          end
-          dialog.with_content do |dialog_content|
-            dialog_content.header do |dialog_header|
-              dialog_header.title do
-                "give #{@owner.name} a key to your world!"
-              end
-            end
-
-            div(class: "space-y-3") do
-              div(class: "text-sm") do
-                "pick the world you'd like to invite #{@owner.name} to:"
-              end
-              Components::ItemGroup() do |group|
-                own_worlds.each do |world|
-                  group.item(
-                    element: :a,
-                    href: url_for([
-                      :new,
-                      world,
-                      :invitation,
-                      recipient_id: @owner.id,
-                    ]),
-                    variant: :outline,
-                    size: :sm,
-                    data: {
-                      controller: "redirect-back-to-self",
-                      action: "redirect-back-to-self#visit",
-                    },
-                  ) do |item|
-                    item.media(variant: :image, class: "size-14 rounded-world-icon") do
-                      image_tag(world.page_icon_variant)
-                    end
-                    item.content(class: "gap-0.5") do |item_content|
-                      item_content.title(class: "text-base font-heading") do
-                        world.name
-                      end
-                      if (blurb = world.blurb)
-                        item_content.description(class: "text-xs") do
-                          blurb
-                        end
-                      end
-                    end
-                  end
-                end
-              end
-            end
-          end
-        end
-      end
     end
   end
 end

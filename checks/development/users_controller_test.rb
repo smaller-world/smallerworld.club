@@ -27,12 +27,6 @@ module Admin
       end
     end
 
-    test "development guard is registered as a before action" do
-      assert UsersController._process_action_callbacks.any? { |callback|
-        callback.kind == :before && callback.filter == :ensure_development_env
-      }
-    end
-
     test "development guard rejects test and production" do
       %w[test production].each do |environment|
         Rails.stub(:env, ActiveSupport::EnvironmentInquirer.new(environment)) do
@@ -59,7 +53,7 @@ module Admin
         end
         assert_select "h2", text: "seed baseline"
         assert_select "img[src*='development-seed-graph']"
-        assert_select "a[href='/admin']"
+        assert_select "a[href=?]", admin_dashboard_url, text: "back to admin dashboard"
       end
     end
 
@@ -71,16 +65,16 @@ module Admin
         assert_response :success
         assert_select "form[action=?]", "/admin/users/#{users(:bob).id}/switch", count: 0
         assert_select "form[action=?]", "/admin/users/#{users(:sue).id}/switch", count: 1
-        get home_path
+        get worlds_path
 
         assert_select "a[href='/admin']", text: "admin"
       end
-      get home_path
+      get worlds_path
 
       assert_select "a[href='/admin']", count: 0
     end
 
-    test "signed out switching creates a verified normal session and redirects home" do
+    test "signed out switching creates a verified normal session and redirects to the worlds page" do
       with_routes_for("development") do
         assert_difference -> { Session.count }, 1 do
           assert_difference -> { PhoneNumberVerificationRequest.count }, 1 do
@@ -88,7 +82,7 @@ module Admin
           end
         end
         assert_response :see_other
-        assert_redirected_to home_path
+        assert_redirected_to worlds_path
         new_session = signed_in_session
 
         assert_equal users(:bob), new_session.user

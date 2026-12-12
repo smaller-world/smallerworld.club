@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class Views::Errors::Forbidden < Views::Base
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -20,7 +20,7 @@ class Views::Errors::Forbidden < Views::Base
           end
           if authenticated?
             empty.content do
-              button_back_to("your worlds", home_path, variant: :secondary)
+              button_back_to("your worlds", worlds_path, variant: :secondary)
             end
           end
         end

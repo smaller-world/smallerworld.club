@@ -95,18 +95,6 @@ jobs:
         run: mise run check --all
         env:
           MISE_VERBOSE: "1"
-      - name: Dump hk output log on failure
-        if: failure()
-        run: |
-          echo "=== ~/.local/state/hk/output.log ==="
-          cat ~/.local/state/hk/output.log || echo "(no output.log found)"
-          echo
-          echo "=== dmesg tail (for segfault details) ==="
-          sudo dmesg | tail -50 || true
-          echo
-          echo "=== core dumps ==="
-          ls -la /var/lib/systemd/coredump/ 2>/dev/null || true
-          ls -la core* 2>/dev/null || true
 
   test:
     name: Run tests

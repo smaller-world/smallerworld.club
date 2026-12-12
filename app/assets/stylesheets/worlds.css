@@ -3,13 +3,17 @@
     @apply gap-2 px-3.5 text-base font-semibold has-data-[icon=inline-start]:pl-3 [&_svg]:size-5;
   }
 
+  .new-world-key-grant-button {
+    @apply border-primary/40;
+  }
+
   .world-icon {
     box-shadow: 0 0 var(--shadow-spread) -5px
       var(--tw-shadow-color, rgb(0 0 0 / 0.5));
 
     @apply rounded-world-icon object-cover;
     @apply border border-accent-foreground/80 dark:border-muted-foreground/80 dark:shadow-muted-foreground/80;
-    @apply size-32 [--shadow-spread:18px];
+    @apply size-28 [--shadow-spread:18px];
 
     &[data-world-icon-size="sm"],
     &[data-world-icon-size="xs"] {
@@ -50,7 +54,7 @@
     }
 
     [data-slot="button"] {
-      @apply hidden group-has-data-checked/field-label:revert-display-layer;
+      @apply group-not-has-data-checked/field-label:hidden;
       @apply size-auto bg-primary-foreground p-1 text-primary hover:bg-primary-foreground/80;
     }
   }

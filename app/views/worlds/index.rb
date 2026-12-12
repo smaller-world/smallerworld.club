@@ -1,0 +1,306 @@
+# typed: strict
+# frozen_string_literal: true
+
+class Views::Worlds::Index < Views::Base
+  # == Initialization ==
+
+  sig { params(current_user: User, display_try_app_alert: T.nilable(T::Boolean)).void }
+  def initialize(current_user:, display_try_app_alert: nil)
+    super()
+    @current_user = current_user
+    @display_try_app_alert = display_try_app_alert
+
+    @owned_worlds = T.let(
+      @current_user.owned_worlds
+        .chronological
+        .with_attached_icon,
+      World::PrivateAssociationRelation,
+    )
+    @world_keys = T.let(
+      @current_user
+        .world_keys
+        .with_visible_post_activity
+        .order("latest_post_at DESC NULLS LAST")
+        .with_world_and_attached_icon,
+      WorldKey::PrivateAssociationRelation,
+    )
+    @pending_world_invitations = T.let(
+      @current_user.world_invitations
+        .pending_acceptance
+        .with_world_and_attached_icon,
+      WorldInvitation::PrivateAssociationRelation,
+    )
+  end
+
+  # == Template ==
+
+  sig { override.void }
+  def view_template
+    Components::AppLayout(
+      page_title: ("your worlds" unless hotwire_native_app?),
+      force_header: true,
+    ) do |app_layout|
+      if show_try_app_alert?
+        app_layout.with_alert do
+          Components::TryAppAlert()
+        end
+      end
+
+      section(class: "flex flex-col flex-1") do
+        app_layout.page_container(
+          element: :div,
+          class: "flex-1 gap-8 justify-center",
+          data: {
+            controller: "transition-group connection",
+            transition_group_item_delay_value: 100,
+            action: "connection:connect->transition-group#start",
+          },
+        ) do
+          owned_worlds
+          accessible_worlds
+        end
+
+        if show_try_app_alert?
+          div(class: "flex-1 max-h-40 min-h-0 shrink")
+        end
+      end
+
+      div(class: "absolute top-[env(safe-area-inset-top,0px)] right-[env(safe-area-inset-right,0px)]") do
+        button_link_to(
+          edit_account_path,
+          variant: :ghost,
+          size: :icon,
+          icon: "huge/account-setting-01",
+          class: "mt-2 mr-6 [&>svg]:size-5 text-muted-foreground",
+        )
+      end
+
+      if !@current_user.email_address? && !@current_user.unconfirmed_email_address?
+        current_user_email_appeal
+      end
+
+      # Auto-track app visit
+      Components::AccountAppVisitForm(current_user: @current_user)
+      if (current_device = Current.device)
+        # Auto-update device push token
+        Components::DeviceUpdatePushTokenForm(current_device:)
+      end
+    end
+  end
+
+  private
+
+  # == Helpers ==
+
+  sig { returns(T::Boolean) }
+  def show_try_app_alert?
+    return @display_try_app_alert unless @display_try_app_alert.nil?
+
+    !hotwire_native_app? && !android_browser?
+  end
+
+  sig { void }
+  def owned_worlds
+    if @owned_worlds.any?
+      ul(class: "flex gap-4 flex-wrap justify-center") do
+        @owned_worlds.each do |world|
+          li(class: "relative") do
+            link_to(world, class: "world-icon-container hover:underline") do
+              image_tag(world.page_icon_variant, class: "world-icon")
+              span(class: "world-icon-label") do
+                world.name
+              end
+            end
+            Components::NewWorldKeyGrantButton(
+              world:,
+              class: "absolute -top-2 -right-2",
+              data: {
+                controller: "return-to-self",
+              },
+            )
+          end
+        end
+      end
+    else
+      link_to(new_world_path, class: "mx-auto world-icon-container hover:underline") do
+        Components::Button(
+          element: :div,
+          variant: :outline,
+          class: "world-icon border-dashed",
+        ) do
+          image_tag("logo.png", class: "size-12")
+        end
+        span(class: "world-icon-label shimmer shimmer-repeat-delay-2000") do
+          "create your world"
+        end
+      end
+    end
+  end
+
+  sig { void }
+  def accessible_worlds
+    ul(class: "flex gap-4 flex-wrap justify-center") do
+      @world_keys.each do |world_key|
+        world = world_key.world!
+        badge_count = world_key[:unread_count]
+        li(
+          class: "hidden starting:opacity-0 starting:scale-95",
+          data: {
+            hidden_inline: true,
+            transition_group_target: "item",
+            controller: "transition",
+            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart",
+            action: [
+              "transition-group:start->transition#enter",
+              "transition-group:start->transition-group#startNext",
+            ],
+          },
+        ) do
+          link_to(world, class: "world-icon-container hover:underline") do
+            div(class: "relative") do
+              image_tag(
+                world.page_icon_variant,
+                class: "world-icon",
+                data: { world_icon_size: "sm" },
+              )
+              if badge_count > 0
+                Components::Badge(class: "absolute -top-1.5 -right-1.5 px-1 min-w-5") do
+                  badge_count
+                end
+              end
+            end
+            span(class: "world-icon-label text-xs") do
+              world.name
+            end
+          end
+        end
+      end
+
+      @pending_world_invitations.find_each do |invitation|
+        world = invitation.world!
+        li(
+          class: "hidden starting:opacity-0 starting:scale-95",
+          data: {
+            hidden_inline: true,
+            transition_group_target: "item",
+            controller: "transition",
+            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart",
+            action: [
+              "transition-group:start->transition#enter",
+              "transition-group:start->transition-group#startNext",
+            ],
+          },
+        ) do
+          link_to(invitation, class: "world-icon-container hover:underline") do
+            div(class: "relative") do
+              image_tag(
+                world.page_icon_variant,
+                class: "world-icon opacity-50",
+                data: { world_icon_size: "sm" },
+              )
+              div(class: "absolute inset-0 flex items-center justify-center") do
+                Icon("huge/key-02", class: "size-10 text-white")
+              end
+            end
+            span(class: "world-icon-label text-xs text-muted-foreground") do
+              world.name
+            end
+          end
+        end
+      end
+
+      if hotwire_native_app? && !ios_app_on_mac?
+        li(
+          class: "hidden starting:opacity-0 starting:scale-95",
+          data: {
+            hidden_inline: true,
+            transition_group_target: "item",
+            controller: "transition",
+            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart",
+            action: "transition-group:start->transition#enter",
+          },
+        ) do
+          link_to("/native/scan_qr_code", class: "world-icon-container hover:underline") do
+            Components::Button(
+              element: :div,
+              variant: :outline,
+              class: "world-icon border-dashed border-muted-foreground/40 shadow-none",
+              data: {
+                world_icon_size: "sm",
+              },
+            ) do
+              Icon("huge/qr-code", class: "size-7 text-muted-foreground")
+            end
+            span(class: "world-icon-label text-xs text-muted-foreground") do
+              "join a friend's world"
+            end
+          end
+        end
+      end
+    end
+  end
+
+  sig { void }
+  def current_user_email_appeal
+    Components::Dialog(open: true) do |dialog|
+      dialog.with_content(class: "gap-4") do |dialog_content|
+        dialog_content.header do |dialog_header|
+          dialog_header.title(class: "leading-tight") do
+            "can we have your email address pweeeease?"
+          end
+        end
+        div(class: "space-y-3") do
+          p do
+            "so basically adam told me that he'd like to be able to email people " \
+              "when we have important updates and stuff."
+          end
+          p do
+            "and i was like—can we just text people?? we already have y'alls " \
+              "phone #s on file..."
+          end
+          p do
+            plain("but he insisted and told me: ")
+            span(class: "italic") do
+              "but then i have to reach out manually to everyone on my personal # " \
+                "and when i did that to invite people to the smaller world reunion " \
+                "it took like 2 hours, i can't keep doing that"
+            end
+          end
+          p { "and so i would like to appeal to you, the user..." }
+        end
+        Components::Form(
+          @current_user,
+          action: account_path,
+          vibrate_on_submit: true,
+          class: "gap-4",
+        ) do |form|
+          form.wrapped(
+            form.field(:unconfirmed_email_address).email(
+              placeholder: "email@example.com",
+              required: true,
+              autocomplete: "email",
+            ),
+            label: "please give us your email!!",
+          )
+          div(class: "flex flex-col gap-1") do
+            form.submit do |button|
+              button.inline_start_icon("huge/floppy-disk")
+              span { "save account email" }
+            end
+            Components::Button(
+              type: :button,
+              variant: :link,
+              size: :xs,
+              class: "self-center text-muted-foreground underline",
+              data: {
+                action: "dialog#close",
+              },
+            ) do
+              "not right now >:("
+            end
+          end
+        end
+      end
+    end
+  end
+end

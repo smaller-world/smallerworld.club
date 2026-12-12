@@ -12,13 +12,13 @@ class Views::Admin::Users::Index < Views::Base
     @users = users
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: [ "admin", "users" ], disable_cache: true) do |app_layout|
-      app_layout.with_navigation(class: "max-w-2xl") do
-        button_back_to("admin dashboard", [ :admin, :dashboard ], variant: :secondary)
+      app_layout.with_navigation(class: "max-w-2xl") do |navigation_bar|
+        navigation_bar.button_back_to("admin dashboard", [ :admin, :dashboard ])
       end
 
       app_layout.page_container(class: "max-w-2xl flex flex-col gap-6") do
@@ -27,9 +27,9 @@ class Views::Admin::Users::Index < Views::Base
           p(class: "text-sm text-muted-foreground") { "all local accounts. switching replaces this browser's current session." }
         end
 
-        Components::ItemGroup(class: "gap-3") do
+        Components::ItemGroup(class: "gap-3") do |item_group|
           @users.each do |user|
-            Components::Item(variant: :outline) do |item|
+            item_group.item(variant: :outline) do |item|
               item.content do |content|
                 content.title { user.name }
                 content.description { user.phone_number }
@@ -53,38 +53,38 @@ class Views::Admin::Users::Index < Views::Base
         section(class: "flex flex-col gap-3") do
           h2(class: "text-xl") { "seed baseline" }
           p(class: "text-sm text-muted-foreground") do
-            "these scenarios and the graph describe the seed baseline and may be stale after " \
-              "local edits. other local accounts appear above too."
+            "the scenarios below describe the seed baseline. the graph also shows rowan's local " \
+              "post visibility setup. the list above shows the accounts in this database."
           end
           div(class: "overflow-x-auto") do
             image_tag(
               "development-seed-graph.svg",
-              alt: "seed baseline: directed keys and pending invitations; full scenarios follow below",
+              alt: "seed baseline with directed keys and pending invitations. rowan's local world has " \
+                "alex and blair in chosen family, casey and drew in new friends, and ellis and frankie in acquaintances.",
               class: "min-w-xl",
             )
           end
           p(class: "text-sm text-muted-foreground") do
-            "arrows point from worlds to key recipients; dashed arrows are pending invitations " \
-            "and grant no access. repeated names are the same account. default types means all " \
-            "four default post types. post counts include intros."
+            "arrows point from worlds to key recipients. dashed arrows are pending invitations " \
+              "for new friends. repeated names are the same account. post counts include intros."
           end
           dl(class: "text-sm flex flex-col gap-3") do
             scenario(
               "alex",
-              "owns a world with only its intro and no friends. holds keys to blair's journal " \
-                "entries and casey's default post types.",
+              "owns a world with only its intro and no friends. can see blair's historical journal " \
+                "entries and posts shared with new friends in casey's world.",
             )
             scenario(
               "blair",
-              "owns a world with 60 posts and all four other accounts as friends. shares " \
-                "reciprocal keys with casey and ellis. the first generated journal entry is " \
-                "hidden from drew and favorited, with a reaction from casey.",
+              "owns the migrated world with 60 historical posts and four existing friends. " \
+                "historical audiences are saved by person and the key types review is pending. " \
+                "a favorited journal entry is hidden from drew and has a reaction from casey.",
             )
             scenario(
               "casey",
               "owns a world with 8 posts, shared with alex and blair, and a quiet corner with " \
-                "only its intro and no friends. the custom field note type is shared " \
-                "only with blair. has a pending invitation to ellis.",
+                "only its intro and no friends. the field note is shared with chosen family, " \
+                "which includes blair. ellis has a pending new friends invitation.",
             )
             scenario(
               "drew",
@@ -93,8 +93,8 @@ class Views::Admin::Users::Index < Views::Base
             )
             scenario(
               "ellis",
-              "owns a world with 15 posts, shared with blair and drew. mutes blair's poems and " \
-                "has a favorited post with drew's reaction.",
+              "owns a world with 15 posts. a favorited post is shared with chosen family (blair) " \
+                "and drew by name. the newest post is visible only to ellis.",
             )
             scenario(
               "read state and notifications",

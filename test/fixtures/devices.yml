@@ -25,15 +25,15 @@
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
 bobs_phone:
   identifier: bob-iphone
-  platform: apple
+  platform: ios
   owner: bob
 
 sues_phone:
   identifier: sue-iphone
-  platform: apple
+  platform: ios
   owner: sue
 
 sues_tablet:
   identifier: sue-ipad
-  platform: apple
+  platform: ios
   owner: sue

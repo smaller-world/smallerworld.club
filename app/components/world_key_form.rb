@@ -4,46 +4,97 @@
 class Components::WorldKeyForm < Components::Base
   # == Initialization ==
 
-  sig { params(world_key: WorldKey, attributes: T.untyped).void }
+  sig do
+    params(
+      world_key: WorldKey,
+      attributes: T.untyped,
+    ).void
+  end
   def initialize(world_key:, **attributes)
     super(**attributes)
     @world_key = world_key
-    @world = T.let(@world_key.world!, World)
+
     @recipient = T.let(@world_key.recipient!, User)
+    @affected_posts_count_by_new_key_type_id = T.let(
+      @world_key.affected_posts_by_new_key_type_id,
+      T::Hash[String, Integer],
+    )
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
-    Components::Form(@world_key, vibrate_on_submit: true) do |form|
+    Components::Form(@world_key, **mix(
+      {
+        class: "world-key-form",
+        data: {
+          controller: "mirror-selected-radio-group-item",
+          mirror_selected_radio_group_item_selector_value: "[data-template=historical-access-description]",
+        },
+      },
+      @attributes,
+    )) do |form|
       Components::FieldSet() do |field_set|
-        field_set.legend(class: "text-center mb-0") do
-          "which post types can #{@recipient.name} see?"
+        field_set.legend(variant: :label) do
+          "key type"
         end
-        form.Field(:granted_post_type_ids).checkboxes(
-          @world_key.world_post_types,
-          class: "flex-row justify-center gap-2 flex-wrap",
+        form.Field(:type_id).radios(
+          @world_key.world_key_types.alphabetical,
+          class: "world-key-form-type-radio-group",
+          data: {
+            controller: "radio-group-dirty",
+            action: "change->mirror-selected-radio-group-item#update",
+          },
         ) do |choice|
-          choice.label(class: "cursor-pointer w-fit") do
-            Components::Field(
-              orientation: :horizontal,
-              invalid: form.invalid?(:granted_post_type_ids),
-              class: "w-auto py-1 pl-2 pr-2 items-center",
-            ) do |field|
+          affected_posts_count = @affected_posts_count_by_new_key_type_id.fetch(choice.item.id, 0)
+          choice.label(
+            class: "text-key-foreground cursor-pointer has-data-checked:border-key-foreground",
+            data: {
+              mirror_selected_radio_group_item_target: "item",
+              key_color: choice.item.color,
+            },
+          ) do
+            Components::Field(orientation: :horizontal, invalid: form.invalid?(:type)) do |field|
+              Icon("huge/key-02", class: "size-4")
               field.content do
-                field.title(class: "flex items-center gap-1.5") do
-                  Icon(choice.item.icon, class: "size-4")
-                  span do
-                    choice.item.label
-                  end
+                field.title(class: "text-xs text-center text-balance") do
+                  choice.item.name
                 end
               end
-              choice.input(class: "rounded-full")
+              choice.input(
+                invalid: form.invalid?(:type),
+                input: {
+                  data: {
+                    has_affected_posts: ("" if affected_posts_count.positive?),
+                  },
+                },
+              )
+            end
+            template(data: { template: "historical-access-description" }) do
+              plain("keeps access to ")
+              plain(affected_posts_count.to_s)
+              plain(" posts that aren't currently visible to ")
+              span(class: "text-key-foreground", data: { key_color: choice.item.color }) do
+                choice.item.name
+              end
             end
           end
         end
-        form.error_for(:granted_post_type_ids)
+        form.error_for(:type)
+      end
+
+      Components::Field(
+        orientation: :horizontal,
+        class: "world-key-form-preserve-historical-access-field",
+      ) do |field|
+        form.Field(:preserve_historical_access).checkbox
+        field.content do
+          form.label_for(:preserve_historical_access) do |field_label|
+            "keep #{@recipient.name}'s access to previous posts?"
+          end
+          field.description(data: { mirror_selected_radio_group_item_target: "mirror" })
+        end
       end
 
       form.submit do |button|

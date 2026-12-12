@@ -13,38 +13,34 @@ class Views::Admin::Reports::Index < Views::Base
     @pagy = pagy
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: [ "admin", "reports" ]) do |app_layout|
-      app_layout.with_navigation do
-        button_back_to(
-          "admin dashboard",
-          [ :admin, :dashboard ],
-          variant: :secondary,
-        )
+      app_layout.with_navigation do |navigation_bar|
+        navigation_bar.button_back_to("admin dashboard", [ :admin, :dashboard ])
         span(class: "text-sm text-muted-foreground") do
           pluralize(@pagy.count, "report")
         end
       end
 
       app_layout.page_container do
-        Components::ItemGroup(class: "empty:hidden gap-3") do
-          @reports.each do |report|
-            report_item(report)
-          end
-        end
-
-        Components::Empty(
-          class: "hidden [[role=list]:empty+&]:revert-display-layer",
-        ) do |empty|
-          empty.header(class: "gap-0") do
-            empty.media(variant: :icon) do
-              Icon("huge/flag-01")
+        if @reports.any?
+          Components::ItemGroup() do
+            @reports.each do |report|
+              report_item(report)
             end
-            empty.title do
-              "no reports yet!"
+          end
+        else
+          Components::Empty() do |empty|
+            empty.header(class: "gap-0") do
+              empty.media(variant: :icon) do
+                Icon("huge/flag-01")
+              end
+              empty.title do
+                "no reports yet!"
+              end
             end
           end
         end
@@ -69,6 +65,7 @@ class Views::Admin::Reports::Index < Views::Base
     Components::Item(
       element: :a,
       variant: report.resolved? ? :muted : :outline,
+      role: "listitem",
       href: admin_report_path(report),
       class: "flex-nowrap items-start gap-2",
     ) do |item|

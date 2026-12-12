@@ -61,8 +61,8 @@ class Notification < ApplicationRecord
 
   # == Scopes ==
 
-  # scope :delivered, -> { where.not(delivered_at: nil) }
-  # scope :undelivered, -> { where(delivered_at: nil) }
+  scope :delivered, -> { where.not(delivered_at: nil) }
+  scope :undelivered, -> { where(delivered_at: nil) }
 
   # == Delivery Token ==
 
@@ -84,28 +84,35 @@ class Notification < ApplicationRecord
 
   sig { void }
   def deliver
-    recipient = recipient!
-    message = self.message
-    data = T.let({ "target_url" => message.target_url }, T::Hash[String, T.untyped])
-    apple_data = T.let({}, T::Hash[T.untyped, T.untyped])
-    world = message.world
-    if world
-      apple_data.deep_merge!({ aps: { "mutable-content" => 1 } })
-      apple_data["icon_url"] = world_icon_url(world)
+    if (message = self.message)
+      recipient = recipient!
+      data = T.let({ "target_url" => message.target_url }, T::Hash[String, T.untyped])
+      apple_data = T.let({ "apns-collapse-id": id }, T::Hash[Symbol, T.untyped])
+      world = message.world
+      if world
+        apple_data.deep_merge!({
+          aps: {
+            "mutable-content" => 1,
+          },
+          icon_url: world_icon_url(world),
+        })
+      end
+      device_notification = DevicePushNotification
+        .with_data(data)
+        .with_apple(apple_data)
+        .new(
+          thread_id: world&.id,
+          title: message.title,
+          body: message.body,
+          badge: recipient.notifications_received_since_app_last_visited.count,
+        )
+      recipient.devices.notifiable.find_each do |device|
+        device.push(device_notification)
+      end
+      update!(delivered_at: Time.current)
+    else
+      destroy! unless delivered?
     end
-    device_notification = DevicePushNotification
-      .with_data(data)
-      .with_apple(apple_data)
-      .new(
-        thread_id: world&.id,
-        title: message.title,
-        body: message.body,
-        badge: recipient.notifications_received_since_app_last_visited.count,
-      )
-    recipient.devices.notifiable.find_each do |device|
-      device.push(device_notification)
-    end
-    update!(delivered_at: Time.current)
   end
 
   sig { params(options: T.untyped).void }
@@ -115,7 +122,7 @@ class Notification < ApplicationRecord
 
   # == Methods ==
 
-  sig { returns(Message) }
+  sig { returns(T.nilable(Message)) }
   def message
     noticeable!.notification_message(recipient: recipient!)
   end

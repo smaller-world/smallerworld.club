@@ -1,0 +1,22 @@
+@layer components {
+  .world-key-form {
+    &:not(
+      :has(
+        .world-key-form-type-radio-group[data-dirty]
+          input[type="radio"][data-has-affected-posts]:checked
+      )
+    ) {
+      .world-key-form-preserve-historical-access-field {
+        @apply hidden;
+      }
+    }
+  }
+
+  .world-key-form-preserve-historical-access-field {
+    @apply transition transition-discrete starting:opacity-0;
+  }
+
+  .world-key-form-type-radio-group-item-text {
+    @apply text-key-foreground;
+  }
+}

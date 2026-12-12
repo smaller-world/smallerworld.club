@@ -5,7 +5,7 @@ class Components::Form
   class Radios < Superform::Rails::Components::Radios
     extend T::Generic
 
-    Elem = type_member
+    Elem = type_member { { upper: Object } }
 
     # == Initialization ==
 
@@ -24,27 +24,22 @@ class Components::Form
       @toggleable = toggleable
     end
 
-    # == Component ==
+    # == Template ==
 
     sig do
       params(
-        content: T.nilable(
-          T.proc.params(choice: Choices::Choice[Elem]).returns(T.untyped),
-        ),
+        content: T.nilable(T.proc.params(choice: Choices::Choice[Elem]).returns(T.untyped)),
       ).returns(T.untyped)
     end
     def view_template(&content)
-      Components::RadioGroup(**@attributes) do
+      Components::RadioGroup(**@attributes) do |radio_group|
         choices.each do |choice|
           if block_given?
             yield(choice)
           else
-            Components::Field(
-              orientation: :horizontal,
-              invalid: field.invalid?,
-            ) do |field|
+            radio_group.field(invalid: field.invalid?) do |field|
               choice.input(toggleable: @toggleable)
-              field.label(for: Superform::DOM.join(dom.id, choice.index))
+              choice.label(for: Superform::DOM.join(dom.id, choice.index))
             end
           end
         end

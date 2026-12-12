@@ -10,7 +10,7 @@ class Components::AccountForm < Components::Base
     @user = user
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -31,6 +31,7 @@ class Components::AccountForm < Components::Base
             maxlength: User::NAME_MAX_LENGTH,
           ),
           label: "your name",
+          description: "shown to other users when you join their world",
         )
 
         email_address_value = @user[:unconfirmed_email_address] || @user[:email_address]

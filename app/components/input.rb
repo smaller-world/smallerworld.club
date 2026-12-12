@@ -10,16 +10,15 @@ class Components::Input < Components::Base
     @invalid = invalid
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
-    slot = @attributes[:data]&.delete(:slot) || "input"
     root_element(
       :input,
       class: "input",
       data: {
-        slot:,
+        slot: "input",
       },
       aria: {
         invalid: ("true" if @invalid),

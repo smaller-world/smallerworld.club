@@ -11,6 +11,8 @@ class Components::ConfirmDeleteButton < Components::Base
       url: Object,
       description: String,
       confirm_label: String,
+      variant: Symbol,
+      size: Symbol,
       attributes: T.untyped,
     ).void
   end
@@ -18,20 +20,29 @@ class Components::ConfirmDeleteButton < Components::Base
     url:,
     description: "this action is permanent and cannot be undone",
     confirm_label: "really delete",
+    variant: :ghost,
+    size: :sm,
     **attributes
   )
     super(**attributes)
     @url = url
     @description = description
     @confirm_label = confirm_label
+    @variant = variant
+    @size = size
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.params(button: Components::Button).void).void }
   def view_template(&content)
     Components::Popover() do |popover|
-      popover.with_trigger_button(**@attributes, &content)
+      popover.with_trigger_button(
+        variant: @variant,
+        size: @size,
+        **mix({ class: "confirm-delete-button" }, @attributes),
+        &content
+      )
       popover.with_content(class: "max-w-60") do |popover_content|
         popover_content.header(class: "text-center") do |popover_header|
           popover_header.title { "are you sure?" }

@@ -38,7 +38,7 @@ class Components::ClearableFileInput < Components::Input
   #   # )
   # end
 
-  # # == Component ==
+  # # == Template ==
 
   # sig { override(allow_incompatible: true).void }
   # def view_template

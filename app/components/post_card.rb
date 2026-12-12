@@ -40,7 +40,7 @@ class Components::PostCard < Components::Base
     @post_type = T.let(@post.type!, PostType)
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -56,8 +56,11 @@ class Components::PostCard < Components::Base
       )) do |card|
         card.header do
           card.description do
-            div(class: "flex-1 flex items-start gap-x-2 gap-y-1 flex-wrap") do
-              Components::Badge(variant: :outline, class: "text-muted-foreground") do |badge|
+            div(class: "flex-1 flex items-center gap-x-2") do
+              Components::Badge(
+                variant: :secondary,
+                class: "text-muted-foreground shrink min-w-0 [>[data-icon]]:shrink-0",
+              ) do |badge|
                 if (emoji = @post.emoji)
                   div(
                     class: "font-emoji text-md mr-0.5 align-baseline leading-none",
@@ -68,11 +71,13 @@ class Components::PostCard < Components::Base
                 elsif (icon = @post_type.icon)
                   badge.inline_start_icon(icon)
                 end
-                span(class: "font-normal") { @post_type.label }
+                span(class: "font-normal shrink min-w-0 truncate") do
+                  @post_type.name
+                end
               end
 
               time(
-                class: "lowercase text-xs block",
+                class: "lowercase text-xs block shrink-0",
                 data: {
                   controller: "post-timestamp",
                   post_timestamp_datetime_value: @post.created_at.iso8601,
@@ -85,14 +90,15 @@ class Components::PostCard < Components::Base
                 button_link_to(
                   "edit",
                   [ :edit, @post ],
-                  variant: :secondary,
+                  variant: :ghost,
                   size: :xs,
                   icon: "huge/pencil-edit-01",
+                  class: "px-1.5",
                 )
                 favorite_button
                 copy_link_button
               end
-            elsif allowed_to?(:show?, @post)
+            else
               Components::DropdownMenu() do |menu|
                 menu.with_trigger_button(
                   variant: :ghost,
@@ -121,19 +127,20 @@ class Components::PostCard < Components::Base
           div(
             class: "post-card-body",
             data: {
-              slot: "post-card-body",
               controller: "expand",
               collapsed: ("false" unless @auto_collapse),
               user_expanded: (true unless @auto_collapse),
             },
           ) do
-            div(data: {
-              expand_target: "content",
-              slot: "expand-content",
-            }) do
+            div(
+              class: "post-card-expand-content",
+              data: {
+                expand_target: "content",
+              },
+            ) do
               @post.body.to_s
             end
-            div(data: { slot: "expand-control" }) do
+            div(class: "post-card-expand-control") do
               Components::Button(
                 variant: :ghost,
                 size: :sm,
@@ -151,7 +158,6 @@ class Components::PostCard < Components::Base
             Components::ImageStack(images:)
           end
         end
-
         card.footer do
           if @active_report
             span(class: "text-xs text-destructive") do
@@ -177,7 +183,7 @@ class Components::PostCard < Components::Base
         end
       end
 
-      turbo_stream_from(@post, hidden: true)
+      turbo_stream_from(@post)
     end
   end
 
@@ -196,12 +202,13 @@ class Components::PostCard < Components::Base
         type: :submit,
         variant: :ghost,
         size: :icon_xs,
+        class: "post-card-favorite-button",
+        aria: { label: "#{action} post" },
         data: {
-          slot: "post-card-favorite-button",
           favorited: ("" if @post.favorited?),
         },
       ) do
-        Icon("huge/star")
+        Icon("huge/star", aria: { hidden: "true" })
       end
     end
   end
@@ -211,6 +218,7 @@ class Components::PostCard < Components::Base
     Components::Button(
       variant: :ghost,
       size: :icon_xs,
+      aria: { label: "copy secret link" },
       data: {
         controller: "clipboard tooltip",
         clipboard_copy_value: post_url(@post),
@@ -219,47 +227,7 @@ class Components::PostCard < Components::Base
         action: "clipboard#copy clipboard:copied->tooltip#flash",
       },
     ) do
-      Icon("huge/link-01")
+      Icon("huge/link-01", aria: { hidden: "true" })
     end
   end
-
-  # sig { params(card: Components::Card).void }
-  # def edit_menu(card:)
-  #   Components::DropdownMenu() do |menu|
-  #     menu.with_trigger_button(variant: :outline, size: :xs) do
-  #       div(class: "relative h-full w-1.5") do
-  #         div(class: "absolute bottom-0 top-0 -left-1.25 flex items-center") do
-  #           Icon("huge/more-vertical", class: "size-3.5")
-  #         end
-  #       end
-  #       span { "edit" }
-  #     end
-
-  #     menu.with_content(anchor: [ :bottom, :end ]) do |menu_content|
-  #       menu_content.link_item_to([ :edit, @post ]) do
-  #         Icon("huge/pencil-edit-01")
-  #         span { "edit" }
-  #       end
-  #       form_with(
-  #         url: @post,
-  #         method: :delete,
-  #         data: {
-  #           controller: "haptic-bridge",
-  #           action: "turbo:submit-end->haptic-bridge#vibrate",
-  #         },
-  #       ) do
-  #         menu_content.button_item(
-  #           type: :submit,
-  #           variant: :destructive,
-  #           data: {
-  #             action: "dropdown-menu#preventAutoClose",
-  #           },
-  #         ) do
-  #           Icon("huge/delete-01")
-  #           span { "delete" }
-  #         end
-  #       end
-  #     end
-  #   end
-  # end
 end

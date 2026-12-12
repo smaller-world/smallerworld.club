@@ -6,12 +6,12 @@ class Components::FieldSet < Components::Base
 
   LEGEND_VARIANTS = [ :legend, :label ].freeze
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)
     root_element(
-      :div,
+      :fieldset,
       class: "field-set",
       data: {
         slot: "field-set",
@@ -57,5 +57,15 @@ class Components::FieldSet < Components::Base
       ),
       &content
     )
+  end
+
+  sig do
+    params(
+      attributes: T.untyped,
+      content: T.proc.params(component: Components::FieldGroup).void,
+    ).void
+  end
+  def group(**attributes, &content)
+    render Components::FieldGroup.new(**attributes, &content)
   end
 end

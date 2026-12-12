@@ -9,12 +9,15 @@
 #  id                            :uuid             not null, primary key
 #  emoji                         :string
 #  favorited_at                  :timestamptz
-#  hidden_from_ids               :uuid             default([]), not null, is an Array
+#  hidden_from_user_ids          :uuid             default([]), not null, is an Array
+#  notify_by_default             :boolean          default(TRUE), not null
 #  ordered_images_attachment_ids :uuid             default([]), not null, is an Array
 #  plain_body                    :text             not null
-#  quiet                         :boolean          default(FALSE), not null
 #  title                         :string
+#  user_ids_to_notify            :uuid             default([]), not null, is an Array
 #  v1_attributes                 :jsonb
+#  visible_to_key_type_ids       :uuid             default([]), not null, is an Array
+#  visible_to_user_ids           :uuid             default([]), not null, is an Array
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
 #  type_id                       :uuid             not null
@@ -23,8 +26,8 @@
 # Indexes
 #
 #  index_posts_on_favorited_at            (favorited_at)
-#  index_posts_on_hidden_from_ids         (hidden_from_ids) USING gin
-#  index_posts_on_quiet                   (quiet)
+#  index_posts_on_hidden_from_user_ids    (hidden_from_user_ids) USING gin
+#  index_posts_on_notify_by_default       (notify_by_default)
 #  index_posts_on_type_id_and_created_at  (type_id,created_at)
 #  index_posts_on_world_id                (world_id)
 #
@@ -80,20 +83,10 @@ class Post < ApplicationRecord
   # == Associations ==
 
   belongs_to :type, class_name: "PostType"
-  has_many :type_recipients, through: :type, source: :recipients
-  has_many :type_subscribers,
-    ->(post) {
-      post = T.let(post, Post)
-      where.not(
-        id: WorldKey.where("? = ANY(muted_post_type_ids)", post.type_id)
-          .select(:recipient_id),
-      )
-    },
-    through: :type,
-    source: :recipients
-
   belongs_to :world
   has_many :world_keys, through: :world, source: :keys
+  has_many :world_key_recipients, through: :world, source: :key_recipients
+  has_many :world_key_types, through: :world, source: :key_types
   has_many :world_post_types, through: :world, source: :post_types
   has_one :world_owner, through: :world, source: :owner
 
@@ -131,6 +124,12 @@ class Post < ApplicationRecord
   # == Validations ==
 
   validates :type, inclusion: { in: :world_post_types }
+  validates :visible_to_key_type_ids,
+    inclusion: { in: :world_key_type_ids, message: "must belong to this world" }
+  validates :visible_to_user_ids,
+    inclusion: { in: :world_key_recipient_ids, message: "must hold a key to this world" }
+  validates :hidden_from_user_ids,
+    inclusion: { in: :world_key_recipient_ids, message: "must hold a key to this world" }
   validates :emoji, emoji: true, allow_nil: true
   validates :body, presence: true
   validates :images,
@@ -145,12 +144,17 @@ class Post < ApplicationRecord
 
   # == Hooks ==
 
+  after_initialize :set_user_ids_to_notify,
+    if: [ :new_record?, :notify_by_default? ],
+    unless: :user_ids_to_notify_came_from_user?
   before_validation :chomp_rich_text_body!, if: :body?
+  before_validation :filter_visible_to_key_type_ids!, if: :visible_to_key_type_ids?
+  before_validation :filter_visible_to_user_ids!, if: :visible_to_user_ids?
+  before_validation :filter_hidden_from_user_ids!, if: :hidden_from_user_ids?
+  before_validation :filter_user_ids_to_notify!, if: :user_ids_to_notify?
   before_save :set_plain_body
-  before_create :set_hidden_from_ids_from_recipient_ids
   after_save :preserve_images_attachments_ordering, if: :images_attachments_changed?
-  after_create_commit :create_notifications_for_subscribers!,
-    if: :should_create_notifications?
+  after_save_commit :create_notifications, if: [ :user_ids_to_notify?, :notification_selection_changed? ]
   broadcasts_world_items
 
   sig { override.params(report: Report).void }
@@ -160,58 +164,88 @@ class Post < ApplicationRecord
 
   # == Scopes ==
 
-  scope :visible_to, ->(user) {
-    authored = PostType.where(world: World.where(owner: user))
-    granted = PostTypeGrant
-      .where("post_type_grants.world_key_id = world_keys.id")
-      .where("post_type_grants.post_type_id = post_types.id")
-    received = PostType.joins(:world_keys)
-      .where(world_keys: { recipient: user })
-      .where(granted.arel.exists)
+  scope :with_v1_attributes, -> { where.not(v1_attributes: nil) }
+  scope :with_recipient_keys, -> {
+    joins(:world_keys).where(<<~SQL.squish)
+      (
+        world_keys.type_id = ANY(posts.visible_to_key_type_ids)
+        OR world_keys.recipient_id = ANY(posts.visible_to_user_ids)
+      )
+      AND NOT (world_keys.recipient_id = ANY(posts.hidden_from_user_ids))
+    SQL
+  }
+
+  scope :unreported, -> {
     reported = Report.not_dismissed
       .where(reportable_type: "Post")
-      .where("reports.reportable_id = posts.id")
-    where(type: authored)
-      .or(where(type: received).where.not(reported.arel.exists))
-      .where.not(":user_id = ANY(posts.hidden_from_ids)", user_id: user.id)
+      .where(Report.arel_table[:reportable_id].eq(Post.arel_table[:id]))
+    where.not(reported.arel.exists)
+  }
+  scope :visible_to, ->(user) {
+    recipient_posts = Post.with_recipient_keys
+      .where(world_keys: { recipient_id: user.id })
+      .select(:id)
+
+    where(world_id: user.owned_worlds.select(:id))
+      .or(where(id: recipient_posts).unreported)
   }
   scope :favorited, -> { where.not(favorited_at: nil) }
 
-  # scope :with_type, -> { includes(:type) }
-  # scope :with_world_owner, -> { includes(:world_owner) }
-  scope :with_v1_attributes, -> { where.not(v1_attributes: nil) }
+  # == Recipients ==
+
+  sig { returns(ActiveRecord::Relation) }
+  def recipient_ids
+    Post.with_recipient_keys.where(id:).select("world_keys.recipient_id")
+  end
+
+  sig { returns(User::PrivateRelation) }
+  def recipients
+    User.where(id: recipient_ids)
+  end
+
+  sig { returns(User::PrivateRelation) }
+  def visible_to_users
+    User.where(id: visible_to_user_ids)
+  end
+
+  sig { returns(User::PrivateRelation) }
+  def hidden_from_users
+    User.where(id: hidden_from_user_ids)
+  end
 
   # == Notifications ==
 
-  sig { override.params(recipient: User).returns(Notification::Message) }
-  def notification_message(recipient:)
-    world = world!
-    Notification::Message.new(
-      target_url: [ world, anchor: dom_id(self) ],
-      title: world.name,
-      body: snippet,
-      world:,
-    )
+  sig { returns(User::PrivateRelation) }
+  def type_subscribers
+    subscribed_keys = world_keys.where.not("? = ANY(world_keys.muted_post_type_ids)", type_id)
+    User.where(id: subscribed_keys.select(:recipient_id))
   end
 
-  sig { returns(User::PrivateAssociationRelation) }
+  sig { returns(User::PrivateRelation) }
   def subscribers
-    type_subscribers.where.not(id: hidden_from_ids)
+    return User.none if reports.not_dismissed.exists?
+
+    audience_keys = world_keys.where(type_id: visible_to_key_type_ids)
+      .or(world_keys.where(recipient_id: visible_to_user_ids))
+      .where.not(recipient_id: hidden_from_user_ids)
+    type_subscribers.where(id: audience_keys.select(:recipient_id))
   end
 
-  # == Recipients ==
-
-  sig { returns(T::Array[String]) }
-  def recipient_ids
-    @recipient_ids || type_recipient_ids - hidden_from_ids
+  sig { returns(User::PrivateRelation) }
+  def users_to_notify
+    subscribers.where(id: user_ids_to_notify)
   end
 
-  sig { params(value: T::Array[String]).void }
-  def recipient_ids=(value)
-    if new_record?
-      @recipient_ids = T.let(value.compact_blank, T.nilable(T::Array[String]))
-    else
-      self.hidden_from_ids = type_recipient_ids - value
+  sig { override.params(recipient: User).returns(T.nilable(Notification::Message)) }
+  def notification_message(recipient:)
+    if users_to_notify.include?(recipient)
+      world = world!
+      Notification::Message.new(
+        target_url: [ world, anchor: dom_id(self) ],
+        title: world.name,
+        body: snippet,
+        world:,
+      )
     end
   end
 
@@ -248,6 +282,7 @@ class Post < ApplicationRecord
       images.attachments.to_a
     else
       images.attachments
+        .includes(:blob)
         .index_by(&:id)
         .values_at(*T.unsafe(ordered_images_attachment_ids))
         .compact
@@ -273,22 +308,23 @@ class Post < ApplicationRecord
 
   # == Favoriting ==
 
+  # Toggling a favorite keeps the saved recipient exceptions intact.
   sig { returns(T::Boolean) }
   def favorite
-    update(favorited_at: Time.current)
+    now = Time.current
+    update_columns(favorited_at: now, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
   end
 
   sig { returns(T::Boolean) }
   def unfavorite
-    update(favorited_at: nil)
+    update_columns(favorited_at: nil, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 
   # == Visibility ==
 
   sig { params(user: User).returns(T::Boolean) }
   def visible_to?(user)
-    user == world_owner! ||
-      (recipient_ids.include?(user.id) && reports.not_dismissed.none?)
+    Post.visible_to(user).exists?(id)
   end
 
   # == Methods ==
@@ -306,11 +342,6 @@ class Post < ApplicationRecord
   private
 
   # == Helpers ==
-
-  sig { returns(T::Boolean) }
-  def should_create_notifications?
-    !v1_attributes? && !quiet?
-  end
 
   sig { returns(T::Boolean) }
   def previously_latest_post?
@@ -334,6 +365,34 @@ class Post < ApplicationRecord
   # == Callbacks ==
 
   sig { void }
+  def set_user_ids_to_notify
+    self.user_ids_to_notify = notify_by_default? ? subscribers.pluck(:id) : []
+  end
+
+  sig { void }
+  def filter_visible_to_key_type_ids!
+    world_key_types.reset
+    self.visible_to_key_type_ids &= world_key_type_ids
+  end
+
+  sig { void }
+  def filter_visible_to_user_ids!
+    world_key_recipients.reset
+    self.visible_to_user_ids &= world_key_recipient_ids
+  end
+
+  sig { void }
+  def filter_hidden_from_user_ids!
+    world_key_recipients.reset
+    self.hidden_from_user_ids &= world_key_recipient_ids
+  end
+
+  sig { void }
+  def filter_user_ids_to_notify!
+    self.user_ids_to_notify &= subscribers.ids
+  end
+
+  sig { void }
   def chomp_rich_text_body!
     document = body.body.fragment.source
     document.children.reverse_each do |node|
@@ -352,24 +411,30 @@ class Post < ApplicationRecord
   end
 
   sig { void }
-  def set_hidden_from_ids_from_recipient_ids
-    if @recipient_ids
-      self.hidden_from_ids = type_recipient_ids - @recipient_ids
-    end
-  end
-
-  sig { void }
   def preserve_images_attachments_ordering
     update_column("ordered_images_attachment_ids", images_attachments.map(&:id)) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  sig { returns(T::Boolean) }
+  def notification_selection_changed?
+    saved_change_to_user_ids_to_notify? &&
+      user_ids_to_notify.to_set != user_ids_to_notify_before_last_save.to_a.to_set
+  end
+
   sig { void }
-  def create_notifications_for_subscribers!
-    subscribers.find_each do |subscriber|
-      notifications.create!(
-        recipient: subscriber,
-        delivery_delay: NOTIFICATION_DELIVERY_DELAY,
-      )
+  def create_notifications
+    Post.transaction do
+      # Serialize notification creation for this post across overlapping saves.
+      if (post = Post.lock.find_by(id:))
+        post.users_to_notify
+          .where.not(id: post.notifications.select(:recipient_id))
+          .find_each do |user|
+            post.notifications.create!(
+              recipient: user,
+              delivery_delay: NOTIFICATION_DELIVERY_DELAY,
+            )
+          end
+      end
     end
   end
 end

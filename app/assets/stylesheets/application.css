@@ -1,14 +1,15 @@
-@layer theme, base, base-components, components, utilities;
-
-@import "tailwindcss";
 @source not "../../../sorbet/";
 @source not "../../views/mailers/";
 
+@layer theme, base, base-components, components, utilities;
+
+@import "tailwindcss";
 @import "tw-fade";
 @import "tw-animate-css";
 @import "tw-shimmer";
 @import "shadcn/tailwind.css";
 
+@import "./phlex_icons.css";
 @import "./hotwire_native.css";
 @import "./theme.css";
 @import "./notifications.css";
@@ -28,6 +29,7 @@
 @import "./badges.css";
 @import "./buttons.css";
 @import "./cards.css";
+@import "./tables.css";
 @import "./labels.css";
 @import "./dialogs.css";
 @import "./dropdown_menus.css";
@@ -42,13 +44,15 @@
 @import "./forms.css";
 @import "./comboboxes.css";
 @import "./radio_groups.css";
+@import "./toggles.css";
+@import "./toggle_groups.css";
+@import "./accordions.css";
 @import "./checkboxes.css";
 @import "./switches.css";
 @import "./selects.css";
 
 @import "./phone_number_inputs.css";
 @import "./emoji_selects.css";
-@import "./post_recipients_selects.css";
 @import "./image_stacks.css";
 
 @import "./layouts.css";
@@ -56,14 +60,60 @@
 @import "./places.css";
 @import "./reflections.css";
 @import "./posts.css";
+@import "./world_keys.css";
 @import "./world_key_grants.css";
 
 /* @import "./sign_in_with_apple.css";
 @import "./sign_in_with_google.css"; */
 
 @layer base {
+  html {
+    @apply font-sans;
+
+    /* Transformed elements (i.e. image stack images mid-drag) must never grow
+       the page horizontally. `clip` rather than `hidden` so that the document
+       doesn't become a scroll container. */
+    overflow-x: clip;
+  }
+
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+
+    @apply bg-background text-foreground;
+  }
+
   * {
     @apply border-border outline-ring/50;
+  }
+
+  dialog {
+    @apply backdrop:bg-transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-semibold;
+  }
+
+  h1 {
+    @apply text-3xl;
+  }
+
+  h2 {
+    @apply text-2xl;
+  }
+
+  h3 {
+    @apply text-xl;
+  }
+
+  h4 {
+    @apply text-lg;
   }
 
   button:not(:disabled),
@@ -81,10 +131,6 @@
     display: revert-layer;
     opacity: 0;
   }
-}
-
-@utility revert-display-layer {
-  display: revert-layer;
 }
 
 @utility visually-hidden {

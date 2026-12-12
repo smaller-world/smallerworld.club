@@ -9,7 +9,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     verification_request = begin_registration
     registration_cookie = cookies[session_cookie_key]
     register_account
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
     user = User.find_by!(phone_number: verification_request.phone_number)
     registration = Registration.find_by!(phone_number_verification_request: verification_request)
     assert_equal user, registration.created_user
@@ -20,7 +20,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     assert_not User.exists?(user.id)
     assert_nil registration.reload.created_user_id
     assert_predicate registration, :completed_at?
-    get home_path
+    get worlds_path
     assert_redirected_to new_session_path
 
     # Replay the genuine cookie issued before registration completed.
@@ -38,8 +38,8 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
       assert_difference -> { User.count }, 1 do
         register_account
       end
-      assert_redirected_to home_url
-      get home_path
+      assert_redirected_to worlds_url
+      get worlds_path
       assert_response :success
     end
   end
@@ -58,7 +58,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     assert_nil registration.created_user_id
 
     register_account
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
     assert_predicate registration.reload, :completed_at?
     assert_equal "bobby", User.find_by!(phone_number: verification_request.phone_number).name
   end
@@ -103,7 +103,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal 1, clients.count { |client| client.cookies[:session_id].present? }
-    assert_equal 1, clients.count { |client| client.response.location == home_url }
+    assert_equal 1, clients.count { |client| client.response.location == worlds_url }
     assert_equal 1, clients.count { |client| client.response.location == new_session_url }
   end
 
@@ -120,7 +120,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
         },
       },
       as: :turbo_stream
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
 
     delete session_path
     assert_redirected_to root_path
@@ -131,7 +131,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
   test "a deleted account session cookie cannot authenticate again" do
     verification_request = begin_registration
     register_account
-    assert_redirected_to home_url
+    assert_redirected_to worlds_url
     user = User.find_by!(phone_number: verification_request.phone_number)
     session_cookie = cookies[:session_id]
 
@@ -140,7 +140,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     assert_not User.exists?(user.id)
 
     cookies[:session_id] = session_cookie
-    get home_path
+    get worlds_path
     assert_redirected_to new_session_path
   end
 
@@ -191,7 +191,7 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to(new_session_path)
 
-    get(home_path)
+    get(worlds_path)
     assert_redirected_to(new_session_path)
   end
 end

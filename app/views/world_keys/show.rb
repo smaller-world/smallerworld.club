@@ -14,20 +14,17 @@ class Views::WorldKeys::Show < Views::Base
     @owner = T.let(@world.owner!, User)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "world settings") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
-        button_back_to("world", @world, variant: :secondary)
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+        navigation_bar.button_back_to("world", @world)
       end
 
       app_layout.page_container(class: "max-w-md") do
-        Components::Card(
-          size: :sm,
-          class: "hidden with-notification-token-bridge:revert-display-layer",
-        ) do |card|
+        Components::Card(size: :sm, class: "without-notification-token-bridge:hidden") do |card|
           card.header do
             card.title(class: "text-center") { "notification settings" }
           end

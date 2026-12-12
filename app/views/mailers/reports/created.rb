@@ -10,7 +10,7 @@ class Views::Mailers::Reports::Created < Views::Mailers::Base
     @report = report
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -28,7 +28,7 @@ class Views::Mailers::Reports::Created < Views::Mailers::Base
         end
 
         if (note = @report.note)
-          blockquote(class: "mt-4 pl-3 border-l-2 text-muted-foreground") do
+          blockquote(class: "mt-4 pl-3 text-muted-foreground") do
             note
           end
         end

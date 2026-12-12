@@ -584,6 +584,9 @@ class User
     def all; end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def alphabetical(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def and(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
@@ -1486,6 +1489,9 @@ class User
   module GeneratedRelationMethods
     sig { returns(PrivateRelation) }
     def all; end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def alphabetical(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def and(*args, &blk); end

@@ -22,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_email_addresses_case_insensitive  (lower((email_address)::text)) UNIQUE WHERE (email_address IS NOT NULL)
+#  index_users_on_name                              (name)
 #  index_users_on_phone_number                      (phone_number) UNIQUE
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
@@ -36,15 +37,17 @@ class UserTest < ActiveSupport::TestCase
 
   test "world invitations include account and phone matches without duplicates" do
     world = create_world(owner: users(:sue))
-    direct = world.invitations.create!(recipient: @user, granted_post_type_ids: world.post_type_ids)
+    key_type = world.key_types.create!(name: "close friends", color: "pink")
+    direct = world.invitations.create!(recipient: @user, key_type:)
     phone_world = create_world(owner: users(:sue), name: "another world")
+    phone_key_type = phone_world.key_types.create!(name: "close friends", color: "pink")
     phone_only = phone_world.invitations.create!(
       recipient_phone_number: @user.phone_number,
-      granted_post_type_ids: phone_world.post_type_ids,
+      key_type: phone_key_type,
     )
     unrelated = world.invitations.create!(
       recipient_phone_number: "+14165550101",
-      granted_post_type_ids: world.post_type_ids,
+      key_type:,
     )
 
     assert_equal [ direct.id ], @user.received_world_invitations.pluck(:id)
@@ -60,7 +63,8 @@ class UserTest < ActiveSupport::TestCase
       time_zone_name: "America/Toronto",
     )
     world = create_world(owner: users(:sue))
-    invitation = world.invitations.create!(recipient:, granted_post_type_ids: world.post_type_ids)
+    key_type = world.key_types.create!(name: "close friends", color: "pink")
+    invitation = world.invitations.create!(recipient:, key_type:)
 
     assert_no_difference "WorldInvitation.count" do
       recipient.destroy!
@@ -68,12 +72,12 @@ class UserTest < ActiveSupport::TestCase
 
     assert_nil invitation.reload.recipient_id
     assert_equal recipient.phone_number, invitation.recipient_phone_number
-    assert_equal world.post_type_ids.sort, invitation.granted_post_type_ids.sort
+    assert_equal key_type.id, invitation.key_type_id
     assert_predicate invitation, :persisted?
   end
 
   test "disabled v1 checks preserve user creation, validation, and other callbacks" do
-    assert_predicate User, :v1_checks_disabled?
+    assert_predicate SmallerWorld.application, :v1_checks_disabled?
     V1::User.stub(:exists?, ->(**) { flunk("unexpected v1 lookup") }) do
       user = User.new(
         name: " Alex ",
@@ -93,9 +97,9 @@ class UserTest < ActiveSupport::TestCase
 
   test "enabled v1 checks look up the account during creation" do
     config = SmallerWorld.application.config.x
-    previous = config.v1_checks_disabled
-    config.v1_checks_disabled = false
-    assert_not User.v1_checks_disabled?
+    previous = config.v1.checks_disabled
+    config.v1.checks_disabled = false
+    assert_not SmallerWorld.application.v1_checks_disabled?
     lookups = []
     V1::User.stub(:exists?, ->(**attributes) {
       lookups << attributes
@@ -111,13 +115,13 @@ class UserTest < ActiveSupport::TestCase
       assert_equal [ { phone_number: user.phone_number } ], lookups
     end
   ensure
-    config.v1_checks_disabled = previous
+    config.v1.checks_disabled = previous
   end
 
   test "record_app_visit! saves the visit and enqueues a badge update with pending notifications" do
     freeze_time do
       @user.update!(app_last_visited_at: 1.minute.ago)
-      post = create_post(world: create_world(owner: users(:sue)), quiet: true)
+      post = create_post(world: create_world(owner: users(:sue)))
       post.notifications.create!(recipient: @user)
 
       assert_enqueued_with(job: ClearUserBadgeCountsJob, args: [ @user ]) do
@@ -139,7 +143,7 @@ class UserTest < ActiveSupport::TestCase
   test "record_app_visit! skips the badge update for notifications from before the previous visit" do
     freeze_time do
       @user.update!(app_last_visited_at: 1.minute.ago)
-      post = create_post(world: create_world(owner: users(:sue)), quiet: true)
+      post = create_post(world: create_world(owner: users(:sue)))
       post.notifications.create!(recipient: @user, created_at: 2.minutes.ago)
 
       assert_no_enqueued_jobs(only: ClearUserBadgeCountsJob) do

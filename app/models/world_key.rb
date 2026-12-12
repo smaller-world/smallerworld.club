@@ -13,6 +13,7 @@
 #  updated_at            :datetime         not null
 #  invitation_id         :uuid
 #  recipient_id          :uuid             not null
+#  type_id               :uuid             not null
 #  world_id              :uuid             not null
 #
 # Indexes
@@ -27,6 +28,7 @@
 # Foreign Keys
 #
 #  fk_rails_...  ([invitation_id, world_id] => world_invitations[id, world_id])
+#  fk_rails_...  ([world_id, type_id] => world_key_types[world_id, id])
 #  fk_rails_...  (recipient_id => users.id)
 #  fk_rails_...  (world_id => worlds.id)
 #
@@ -34,16 +36,21 @@
 class WorldKey < ApplicationRecord
   include Noticeable
 
+  # == Attributes ==
+
+  attribute :preserve_historical_access, :boolean, default: false
+
   # == Associations ==
 
   belongs_to :world, inverse_of: :keys
+  belongs_to :type, class_name: "WorldKeyType"
   has_many :world_invitations, through: :world, source: :invitations
+  has_many :world_key_types, through: :world, source: :key_types
   has_one :world_owner, through: :world, source: :owner
   has_many :world_post_types, through: :world, source: :post_types
   has_many :world_posts, through: :world_post_types, source: :posts
 
-  has_many :post_type_grants, dependent: :destroy
-  has_many :granted_post_types, through: :post_type_grants, source: :post_type
+  has_many :deprecated_post_type_grants, class_name: "Deprecated::PostTypeGrant", dependent: :destroy
 
   belongs_to :recipient, class_name: "User"
   belongs_to :invitation,
@@ -66,8 +73,15 @@ class WorldKey < ApplicationRecord
     recipient or raise ActiveRecord::RecordNotFound, "Missing recipient"
   end
 
+  sig { returns(WorldKeyType) }
+  def type!
+    type or raise ActiveRecord::RecordNotFound, "Missing type"
+  end
+
   # == Validations ==
 
+  validates :type,
+    inclusion: { in: :world_key_types, message: "must belong to this world" }
   validates :recipient, uniqueness: {
     scope: :world,
     message: ->(object, _data) {
@@ -79,34 +93,28 @@ class WorldKey < ApplicationRecord
 
   # == Hooks ==
 
-  after_initialize :set_invitation, unless: :invitation_id?
+  before_create :set_invitation, unless: :invitation_id?
   after_create_commit :create_notification_for_world_owner!
   after_create_commit :broadcast_world_keys_page_refresh
+  after_update :update_visibility_on_posts, if: [ :preserve_historical_access?, :saved_change_to_type_id? ]
 
   # == Scopes ==
 
-  scope :order_by_latest_visible_post, -> {
-    reported = Report.not_dismissed
-      .where(reportable_type: "Post")
-      .where("reports.reportable_id = posts.id")
-    latest_post_at = Arel::Nodes::Grouping.new(
-      Post
-        .joins(:type)
-        .where("post_types.world_id = posts.world_id")
-        .where(
-          PostTypeGrant
-            .where("post_type_grants.world_key_id = world_keys.id")
-            .where("post_type_grants.post_type_id = posts.type_id")
-            .arel
-            .exists,
-        )
-        .where.not(reported.arel.exists)
-        .where.not("world_keys.recipient_id = ANY(posts.hidden_from_ids)")
-        .select("MAX(posts.created_at)")
-        .arel,
-    )
-    select("*", latest_post_at.as("latest_post_at"))
-      .order("latest_post_at DESC NULLS LAST")
+  scope :with_visible_post_activity, -> {
+    post_activity = Post.with_recipient_keys.unreported
+      .where(world_keys: { id: reselect(:id).unscope(:order) })
+      .group("world_keys.id")
+      .select(<<~SQL.squish)
+        world_keys.id AS world_key_id,
+        MAX(posts.created_at) AS latest_post_at,
+        COUNT(*) FILTER (
+          WHERE world_keys.world_last_visited_at IS NULL
+             OR posts.created_at > world_keys.world_last_visited_at
+        ) AS unread_count
+      SQL
+
+    joins("LEFT JOIN (#{post_activity.to_sql}) post_activity ON post_activity.world_key_id = world_keys.id")
+      .select("world_keys.*", "post_activity.latest_post_at", "COALESCE(post_activity.unread_count, 0) AS unread_count")
   }
   scope :with_world_and_attached_icon, -> {
     includes(world: { icon_attachment: :blob })
@@ -128,13 +136,13 @@ class WorldKey < ApplicationRecord
   # == Subscribed Post Types ==
 
   sig { returns(T::Array[String]) }
-  def subscribed_post_types_ids
+  def subscribed_post_type_ids
     world_post_type_ids - muted_post_type_ids
   end
 
   sig { params(value: T::Array[String]).void }
   def subscribed_post_type_ids=(value)
-    self.muted_post_type_ids = world_post_ids - value
+    self.muted_post_type_ids = world_post_type_ids - value
   end
 
   # == Grants ==
@@ -144,9 +152,21 @@ class WorldKey < ApplicationRecord
     Rails.application.message_verifier(:world_key_grant)
   end
 
+  sig { params(key_type_id: String).returns(String) }
+  def self.grant_message(key_type_id:)
+    grant_verifier.generate({ key_type_id: })
+  end
+
   sig { params(message: String).returns(VerifiedWorldKeyGrant) }
   def self.verify_grant(message)
-    VerifiedWorldKeyGrant.new(grant_verifier.verify(message))
+    data = grant_verifier.verify(message)
+    if data.is_a?(Hash) &&
+        (key_type_id = data[:key_type_id]) &&
+        (key_type = WorldKeyType.find_by(id: key_type_id))
+      VerifiedWorldKeyGrant.new(key_type:)
+    else
+      raise ActiveSupport::MessageVerifier::InvalidSignature
+    end
   end
 
   # == Methods ==
@@ -166,9 +186,44 @@ class WorldKey < ApplicationRecord
     scope.visible_to(recipient)
   end
 
+  sig do
+    params(new_type_id: String, previous_type_id: T.nilable(String))
+      .returns(Post::PrivateAssociationRelation)
+  end
+  def posts_to_preserve_access_for(new_type_id:, previous_type_id: type_id_in_database)
+    posts_eligible_for_access_preservation(previous_type_id:).where(
+      "? <> ALL(posts.visible_to_key_type_ids)",
+      new_type_id,
+    )
+  end
+
+  sig { returns(T::Hash[String, Integer]) }
+  def affected_posts_by_new_key_type_id
+    posts_eligible_for_access_preservation
+      .joins("CROSS JOIN world_key_types")
+      .where(world_key_types: { world_id: })
+      .where("world_key_types.id <> ALL(posts.visible_to_key_type_ids)")
+      .group("world_key_types.id")
+      .count
+  end
+
   private
 
   # == Helpers ==
+
+  sig { params(previous_type_id: T.nilable(String)).returns(Post::PrivateAssociationRelation) }
+  def posts_eligible_for_access_preservation(previous_type_id: type_id_in_database)
+    world_posts
+      .where(
+        "? = ANY(posts.visible_to_key_type_ids)",
+        previous_type_id,
+      )
+      .where(
+        "? <> ALL(posts.hidden_from_user_ids) AND ? <> ALL(posts.visible_to_user_ids)",
+        recipient_id,
+        recipient_id,
+      )
+  end
 
   sig { returns(T.nilable(WorldInvitation)) }
   def recipient_invitation_pending_acceptance
@@ -203,5 +258,14 @@ class WorldKey < ApplicationRecord
   sig { void }
   def broadcast_world_keys_page_refresh
     broadcast_refresh_to(world!, :keys)
+  end
+
+  sig { void }
+  def update_visibility_on_posts
+    posts_to_preserve_access_for(new_type_id: type_id, previous_type_id: type_id_before_last_save)
+      .update_all([ # rubocop:disable Rails/SkipsModelValidations
+        "visible_to_user_ids = ARRAY_APPEND(posts.visible_to_user_ids, ?::uuid)",
+        recipient_id,
+      ])
   end
 end

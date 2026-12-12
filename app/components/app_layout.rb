@@ -46,7 +46,7 @@ class Components::AppLayout < Components::Base
     @alert_blocks = T.let([], T::Array[T.proc.void])
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.void).void }
   def view_template(&content)
@@ -72,12 +72,11 @@ class Components::AppLayout < Components::Base
         meta(name: "application-name", content: SmallerWorld.application.site_name)
         meta(name: "mobile-web-app-capable", content: "yes")
         meta(name: "view-transition", content: "same-origin")
+        meta(name: "env", content: Rails.env)
 
         csrf_meta_tags
         csp_meta_tag
         action_cable_meta_tag
-
-        meta(name: "env", content: Rails.env)
 
         # == Turbo
         meta(name: "turbo-refresh-scroll", content: "preserve")
@@ -89,6 +88,7 @@ class Components::AppLayout < Components::Base
         link(rel: "shortcut icon", href: "/favicon.ico")
         link(rel: "icon", href: "/favicon-96x96.png", type: "image/png", sizes: "96x96")
         link(rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png")
+        link(rel: "manifest", href: pwa_manifest_path(format: :json))
 
         # == Fonts
         link(rel: "preconnect", href: "https://fonts.googleapis.com")
@@ -138,7 +138,7 @@ class Components::AppLayout < Components::Base
         end
         main do
           @navigation_block&.call
-          section(data: { slot: "alerts" }) do
+          section(class: "app-alerts") do
             Components::AppFlashes()
             @alert_blocks.each(&:call)
           end
@@ -164,15 +164,11 @@ class Components::AppLayout < Components::Base
     @head_block = content
   end
 
-  sig { params(attributes: T.untyped, content: T.proc.void).void }
+  sig do
+    params(attributes: T.untyped, content: T.proc.params(navigation_bar: Components::AppNavigationBar).void).void
+  end
   def with_navigation(**attributes, &content)
-    @navigation_block = ->() {
-      section(
-        hidden: hotwire_native_app?,
-        **mix({ data: { slot: "navigation" } }, attributes),
-        &content
-      )
-    }
+    @navigation_block = -> { Components::AppNavigationBar(**attributes, &content) }
   end
 
   sig { params(content: T.proc.void).void }
@@ -182,14 +178,7 @@ class Components::AppLayout < Components::Base
 
   sig { params(element: Symbol, attributes: T.untyped, content: T.nilable(T.proc.void)).void }
   def page_container(element: :section, **attributes, &content)
-    public_send(
-      element,
-      **mix(
-        { data: { slot: "page-container" } },
-        **attributes,
-      ),
-      &content
-    )
+    public_send(element, **mix({ class: "page-container" }, attributes), &content)
   end
 
   private
@@ -250,7 +239,8 @@ class Components::AppLayout < Components::Base
   sig { void }
   def confetti_canvas
     canvas(
-      id: Rails.configuration.x.confetti_canvas_id,
+      id: SmallerWorld.application.confetti_canvas_id,
+      aria: { hidden: "true" },
       class: "fixed inset-0 pointer-events-none z-50",
       data: {
         turbo_permanent: true,

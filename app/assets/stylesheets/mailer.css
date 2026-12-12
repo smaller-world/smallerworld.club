@@ -9,6 +9,11 @@
 @import "shadcn/tailwind.css";
 @import "./theme.css";
 
+@theme inline {
+  --font-sans: Manrope, Arial, Helvetica, sans-serif;
+  --font-heading: Figtree, Arial, Helvetica, sans-serif;
+}
+
 /* Mailchimp CSS Reset */
 @layer base {
   body {
@@ -54,6 +59,24 @@
 
   html {
     @apply bg-muted;
+  }
+
+  body,
+  td {
+    @apply font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+
+  blockquote {
+    border-left: 2px solid;
   }
 
   a {

@@ -9,14 +9,15 @@ class PostsController < ApplicationController
 
   # == Actions ==
 
-  # GET /world/:world_id/posts[?type_id=...][&favorited=1]
+  # GET /worlds/:world_id/posts[?type_id=...][&favorited=1]
   def index
     current_user = Current.user!
     world = find_world
     authorize!(world, to: :show?)
     favorited = cast_boolean(params[:favorited])
-    post_type = if (type_id = params[:type_id])
-      world.post_types.find(type_id)
+    type_id = params[:type_id]
+    post_type = if type_id.is_a?(String)
+      authorized_scope(world.post_types).find_by(id: type_id)
     end
     posts_scope = begin
       scope = world.posts
@@ -54,6 +55,7 @@ class PostsController < ApplicationController
             current_user:,
             world:,
             post_type:,
+            favorited:,
             posts:,
             pagy:,
             replied_post_ids:,
@@ -73,7 +75,7 @@ class PostsController < ApplicationController
         )
         replace_next_page_control = turbo_stream.replace(
           "next_page_control",
-          renderable: Components::WorldNextPageControl.new(world:, post_type:, pagy:),
+          renderable: Components::WorldNextPageControl.new(world:, post_type:, favorited:, pagy:),
         )
         render turbo_stream: [ append_post_items, replace_next_page_control ]
       end
@@ -90,7 +92,7 @@ class PostsController < ApplicationController
     end
   end
 
-  # GET /world/:world_id/posts/new?type_id=...
+  # GET /worlds/:world_id/posts/new?type_id=...
   def new
     respond_to do |format|
       format.html do
@@ -109,29 +111,18 @@ class PostsController < ApplicationController
     respond_to do |format|
       format.html do
         post = find_post
-        authorize!(post, to: :edit?)
+        authorize!(post)
         render Views::Posts::Edit.new(post:)
       end
     end
   end
 
-  # POST /world/:world_id/posts
+  # POST /worlds/:world_id/posts
   def create
     respond_to do |format|
       format.html do
         world = find_world
         authorize!(world, to: :post?)
-        post_params = params.expect(
-          post: [
-            :type_id,
-            :emoji,
-            :title,
-            :body,
-            :quiet,
-            images: [],
-            recipient_ids: [],
-          ],
-        )
         post = world.posts.build(**post_params)
         if post.save
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
@@ -148,17 +139,6 @@ class PostsController < ApplicationController
       format.html do
         post = find_post
         authorize!(post)
-        post_params = params.expect(
-          post: [
-            :type_id,
-            :emoji,
-            :title,
-            :body,
-            :quiet,
-            images: [],
-            recipient_ids: [],
-          ],
-        )
         if post.update(post_params)
           world = post.world!
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
@@ -243,5 +223,21 @@ class PostsController < ApplicationController
   sig { returns(World) }
   def find_world
     World.friendly.find(params.fetch(:world_id))
+  end
+
+  sig { returns(ActionController::Parameters) }
+  def post_params
+    params.expect(post: [
+      :type_id,
+      :emoji,
+      :title,
+      :body,
+      :notify_by_default,
+      images: [],
+      visible_to_key_type_ids: [],
+      visible_to_user_ids: [],
+      hidden_from_user_ids: [],
+      user_ids_to_notify: [],
+    ])
   end
 end

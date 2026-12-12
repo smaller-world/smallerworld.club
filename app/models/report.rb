@@ -92,8 +92,8 @@ class Report < ApplicationRecord
 
   # == Hooks ==
 
-  after_create :trigger_reportable_callback
   after_create_commit :deliver_created_notification_later
+  after_create_commit :trigger_reportable_callback
 
   # == Scopes ==
 

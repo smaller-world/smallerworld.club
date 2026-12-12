@@ -29,9 +29,9 @@ class Components::Field < Components::Base
     @invalid = invalid
   end
 
-  # == Component ==
+  # == Template ==
 
-  sig { override.params(content: T.proc.void).void }
+  sig { override.params(content: T.nilable(T.proc.void)).void }
   def view_template(&content)
     root_element(
       :div,
@@ -64,7 +64,7 @@ class Components::Field < Components::Base
     )
   end
 
-  sig { params(attributes: T.untyped, content: T.nilable(T.proc.void)).void }
+  sig { params(attributes: T.untyped, content: T.proc.void).void }
   def label(**attributes, &content)
     render Components::FieldLabel.new(**attributes, &content)
   end
@@ -112,31 +112,5 @@ class Components::Field < Components::Base
   end
   def error(messages: nil, **attributes, &content)
     Components::FieldError(messages:, **attributes, &content)
-  end
-
-  sig { params(attributes: T.untyped, content: T.nilable(T.proc.void)).void }
-  def separator(**attributes, &content)
-    div(
-      **mix(
-        {
-          class: "field-separator",
-          data: {
-            slot: "field-separator",
-            content: block_given?,
-          },
-        },
-        attributes,
-      ),
-    ) do
-      Components::Separator(class: "absolute inset-0 top-1/2")
-      if block_given?
-        span(
-          class: "field-separator-content", data: {
-            slot: "field-separator-content",
-          },
-          &content
-        )
-      end
-    end
   end
 end

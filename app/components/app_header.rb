@@ -5,7 +5,7 @@ class Components::AppHeader < Components::Base
   include Phlex::Rails::Helpers::FormWith
   include Phlex::Rails::Helpers::CurrentPage
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
@@ -25,7 +25,7 @@ class Components::AppHeader < Components::Base
             site_name
           end
         end
-        menu.with_content(anchor: :bottom) do |menu_content|
+        menu.with_content(anchor: :bottom, class: "w-fit") do |menu_content|
           menu_content(menu_content)
         end
       end
@@ -58,7 +58,7 @@ class Components::AppHeader < Components::Base
           content.button_item(type: :submit, variant: :destructive, data: {
             action: "dropdown-menu#preventAutoClose",
           }) do
-            Icon("huge/logout-01")
+            Icon("huge/door-01")
             span { "sign out" }
           end
         end
@@ -93,9 +93,9 @@ class Components::AppHeader < Components::Base
     if (current_user = Current.user)
       unless hotwire_native_app?
         items << MenuItem.new do |content|
-          content.link_item_to(home_path) do
-            Icon("huge/home-01")
-            span { "home" }
+          content.link_item_to(worlds_path) do
+            Icon("huge/dashboard-square-01")
+            span { "your worlds" }
           end
         end
       end

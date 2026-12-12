@@ -86,13 +86,13 @@ class AccountsController < ApplicationController
           if current_user.unconfirmed_email_address? &&
               current_user.saved_change_to_unconfirmed_email_address?
             refresh_or_redirect_to(
-              home_path,
+              worlds_path,
               status: :see_other,
               alert: "please check your inbox for a confirmation email! ty <3",
             )
           else
             refresh_or_redirect_to(
-              home_path,
+              worlds_path,
               status: :see_other,
               notice: "your account settings were saved",
             )
@@ -116,7 +116,7 @@ class AccountsController < ApplicationController
             status: :see_other,
           )
         else
-          render turbo_stream: append_toast("no v1 account found :(")
+          render turbo_stream: append_toast("no v1 account found :(", type: :warning)
         end
       end
     end

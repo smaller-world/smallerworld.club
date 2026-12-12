@@ -1,14 +1,15 @@
 # See https://docs.docker.com/engine/reference/builder/#dockerignore-file for more about ignoring files.
-# Ignore agent dirs.
-/agents/
-/.codex/
-/.delta/
 
-# Ignore IDE configs
-/.vscode/
+# Ignore agent dirs.
+/.codex/
+
+# Ignore IDE configs.
 /.zed/
 
-# Kamal deploy
+# Ignore .github/
+/.github/
+
+# Ignore Kamal deploy.
 /.kamal/
 
 # Ignore git directory.

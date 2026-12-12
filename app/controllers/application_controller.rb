@@ -5,7 +5,11 @@ class ApplicationController < ActionController::Base
   extend T::Sig
   extend T::Helpers
 
+  # == Libraries ==
+
   include Pagy::Method
+
+  # == Modules ==
 
   include Authentication
   include BooleanParams

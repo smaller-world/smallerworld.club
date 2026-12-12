@@ -10,7 +10,7 @@ class Components::Form
       override.params(
         attributes: T.untyped,
         content: T.nilable(
-          T.proc.params(field_label: Components::FieldLabel).returns(T.anything),
+          T.proc.params(field_label: Components::FieldLabel).void,
         ),
       ).returns(Label)
     end
@@ -22,7 +22,7 @@ class Components::Form
       params(
         attributes: T.untyped,
         content: T.nilable(
-          T.proc.params(field_error: Components::FieldError).returns(T.anything),
+          T.proc.params(field_error: Components::FieldError).void,
         ),
       ).returns(Error)
     end
@@ -55,9 +55,14 @@ class Components::Form
       Input.new(self, **attributes, &content)
     end
 
-    sig { override.params(attributes: T.untyped).returns(Textarea) }
-    def textarea(**attributes)
-      Textarea.new(self, **attributes)
+    sig do
+      override.params(
+        attributes: T.untyped,
+        content: T.nilable(T.proc.params(textarea: Textarea).void),
+      ).returns(Textarea)
+    end
+    def textarea(**attributes, &content)
+      Textarea.new(self, **attributes, &content)
     end
 
     sig do
@@ -89,13 +94,10 @@ class Components::Form
           ),
           toggleable: T::Boolean,
           attributes: T.untyped,
-          content: T.nilable(T.proc.params(
-            choice: Choices::Choice[T.type_parameter(:U)],
-          ).returns(T.anything)),
-        ).returns(Radios[T.type_parameter(:U)])
+          content: T.nilable(T.proc.params(choice: Choices::Choice[T.type_parameter(:U)]).void),
+        ).returns(Radios[T.all(T.type_parameter(:U), Object)])
     end
     def radios(options, toggleable: false, **attributes, &content)
-      # options = enum_options if options.empty?
       Radios.new(field, options:, toggleable:, **attributes, &content)
     end
 
@@ -117,18 +119,48 @@ class Components::Form
     end
 
     sig do
+      params(
+        attributes: T.untyped,
+        content: T.nilable(T.proc.void),
+      ).returns(Toggle)
+    end
+    def toggle(**attributes, &content)
+      Toggle.new(self, **attributes, &content)
+    end
+
+    sig do
+      type_parameters(:U).params(
+        options: T.any(
+          T::Array[[ String, T.type_parameter(:U) ]],
+          T.all(T::Enumerable[T.type_parameter(:U)], Object),
+        ),
+        multiple: T::Boolean,
+        attributes: T.untyped,
+        content: T.nilable(T.proc.params(option: T.type_parameter(:U)).void),
+      ).returns(Toggles[T.all(T.type_parameter(:U), Object)])
+    end
+    def toggles(options, multiple: false, **attributes, &content)
+      Toggles.new(self, options:, multiple:, **attributes, &content)
+    end
+
+    sig do
       override.type_parameters(:U)
         .params(
           options: T::Enumerable[T.type_parameter(:U)],
           include_hidden: T::Boolean,
           attributes: T.untyped,
-          content: T.nilable(T.proc.params(
-            choice: Choices::Choice[T.type_parameter(:U)],
-          ).returns(T.anything)),
-        ).returns(Checkboxes[T.type_parameter(:U)])
+          content: T.nilable(T.proc.params(choice: Choices::Choice[T.type_parameter(:U)]).void),
+        ).returns(Checkboxes[T.all(T.type_parameter(:U), Object)])
     end
     def checkboxes(options, include_hidden: true, **attributes, &content)
-      # options = enum_options if options.empty?
+      selected_values = value
+      unless selected_values.is_a?(Array)
+        actual_type = selected_values.nil? ? "nil" : selected_values.class.name
+        raise ArgumentError,
+          "checkboxes for #{object.class}##{key} expected an Array of selected values, got " \
+            "#{actual_type}. Check the field name or initialize it to []."
+      end
+
       Checkboxes.new(field, options:, include_hidden:, **attributes, &content)
     end
 
@@ -230,11 +262,6 @@ class Components::Form
         dropzone_class:,
         **attributes,
       )
-    end
-
-    sig { params(post: Post, attributes: T.untyped).returns(PostRecipientsSelect) }
-    def post_recipients_select(post:, **attributes)
-      PostRecipientsSelect.new(self, post:, **attributes)
     end
 
     # # Overide base form helpers for small modifications, like injecting

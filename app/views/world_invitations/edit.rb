@@ -12,13 +12,13 @@ class Views::WorldInvitations::Edit < Views::Base
     @recipient = T.let(invitation.recipient!, User)
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "edit invitation") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
-        button_back_to("your friends", [ @world, :keys ], variant: :secondary)
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+        navigation_bar.button_back_to("your friends", [ @world, :keys ])
       end
 
       app_layout.page_container(class: "max-w-md") do
@@ -35,7 +35,7 @@ class Views::WorldInvitations::Edit < Views::Base
                 data: { world_icon_size: "xs" },
               )
               div(class: "absolute inset-0 flex items-center justify-center") do
-                Icon("huge/key-01", class: "size-6 text-white")
+                Icon("huge/key-02", class: "size-6 text-white")
               end
             end
           end
@@ -45,12 +45,21 @@ class Views::WorldInvitations::Edit < Views::Base
             end
             item_content.description(class: "text-xs") do
               plain("you invited #{@recipient.name} to your world on ")
-              local_time(@world.created_at)
+              local_time(@world.created_at, class: "lowercase")
             end
           end
         end
 
-        Components::WorldInvitationForm(invitation: @invitation)
+        div(class: "flex flex-col gap-1.5") do
+          Components::WorldInvitationForm(invitation: @invitation)
+          Components::ConfirmDeleteButton(
+            url: @invitation,
+            confirm_label: "really cancel",
+            class: "self-center",
+          ) do
+            "cancel invitation"
+          end
+        end
       end
     end
   end

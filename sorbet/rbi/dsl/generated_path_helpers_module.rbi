@@ -13,9 +13,6 @@ module GeneratedPathHelpersModule
   def accept_world_key_grant_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def accept_world_keys_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_app_visits_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -76,6 +73,9 @@ module GeneratedPathHelpersModule
   def edit_world_key_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def edit_world_key_type_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def edit_world_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -83,9 +83,6 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def fly_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def home_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def install_path(*args); end
@@ -133,6 +130,9 @@ module GeneratedPathHelpersModule
   def new_world_key_grant_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def new_world_key_type_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def new_world_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -163,9 +163,6 @@ module GeneratedPathHelpersModule
   def post_reactions_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def post_recipients_select_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def post_reply_initiations_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -173,6 +170,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def post_type_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def pwa_manifest_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def rails_blob_path(*args); end
@@ -292,9 +292,6 @@ module GeneratedPathHelpersModule
   def start_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def start_pwa_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def support_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -344,6 +341,12 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def world_key_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def world_key_type_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def world_key_types_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def world_key_world_visits_path(*args); end

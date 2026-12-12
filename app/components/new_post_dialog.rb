@@ -23,7 +23,7 @@ class Components::NewPostDialog < Components::Base
     @open = open
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.params(content: T.proc.params(dialog: Components::Dialog).void).void }
   def view_template(&content)
@@ -56,27 +56,24 @@ class Components::NewPostDialog < Components::Base
           form_with(
             url: [ :new, @world, :post ],
             method: :get,
-            class: "hidden group-data-[draft-available]/item-group:revert-display-layer mb-2",
+            class: "group-not-data-[draft-available]/item-group:hidden mb-2",
           ) do |form|
             form.hidden_field(:type_id, data: {
               post_draft_info_target: "typeIdInput",
             })
-            form.hidden_field(:restore_draft, value: true)
+            form.hidden_field(:restore_draft, value: 1)
             item_group.item(
               element: :button,
               type: :submit,
               size: :sm,
               class: "bg-primary text-primary-foreground transition-colors hover:bg-primary/80",
-              data: {
-                action: "dialog#close",
-              },
             ) do |item|
               item.content do |item_content|
                 item_content.title do
                   "continue from draft?"
                 end
                 item_content.description(
-                  class: "empty:hidden text-primary-foreground/80 border-l-2 border-border/50 pl-3 italic",
+                  class: "empty:hidden text-primary-foreground/80 border-l-2 border-primary-foreground/60 pl-3 italic",
                   data: {
                     post_draft_info_target: "descriptionLabel",
                   },
@@ -90,29 +87,27 @@ class Components::NewPostDialog < Components::Base
               item_group.item(
                 element: :a,
                 href: url_for([ :new, @world, :post, type_id: post_type.id ]),
-                variant: :outline,
+                variant: :muted,
                 size: :sm,
-                data: {
-                  action: "dialog#close",
-                },
+                class: "flex-1",
               ) do |item|
                 item.media(variant: :icon) do
                   Icon(post_type.icon)
                 end
                 item.content do |item_content|
                   item_content.title do
-                    post_type.label
+                    post_type.name
                   end
                 end
               end
               button_link_to(
-                "edit",
                 [ :edit, post_type ],
-                size: :sm,
+                variant: :ghost,
+                size: :icon_sm,
+                icon: "huge/settings-01",
                 class: "text-muted-foreground",
                 data: {
-                  controller: "redirect-back-to-self",
-                  action: "redirect-back-to-self#visit dialog#close",
+                  controller: "return-to-self",
                 },
               )
             end
@@ -123,11 +118,11 @@ class Components::NewPostDialog < Components::Base
           item_group.item(
             element: :a,
             href: url_for([ :new, @world, :post_type ]),
-            variant: :muted,
+            variant: :outline,
             size: :sm,
+            class: "border-dashed",
             data: {
-              controller: "redirect-back-to-self",
-              action: "redirect-back-to-self#visit dialog#close",
+              controller: "return-to-self",
             },
           ) do |item|
             item.content(class: "gap-0") do |item_content|

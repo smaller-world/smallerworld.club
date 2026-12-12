@@ -22,6 +22,7 @@
 # Indexes
 #
 #  index_users_on_email_addresses_case_insensitive  (lower((email_address)::text)) UNIQUE WHERE (email_address IS NOT NULL)
+#  index_users_on_name                              (name)
 #  index_users_on_phone_number                      (phone_number) UNIQUE
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
@@ -69,6 +70,23 @@ class User < ApplicationRecord
   sig { returns(T::Boolean) }
   def admin?
     SmallerWorld.application.admin_phone_numbers.include?(phone_number)
+  end
+
+  # == Test User ==
+
+  sig { returns(User) }
+  def self.test_user
+    phone_number = Rails.application.credentials.test_user!.phone_number!
+
+    find_or_create_by!(phone_number:) do |user|
+      user.name = "test user"
+      user.email_address = "testuser@smallerworld.club"
+      user.time_zone_name = "America/Toronto"
+      user.owned_worlds.build(
+        name: "tester's world",
+        icon: Rails.root.join("app/assets/images/yumcat.png"),
+      )
+    end
   end
 
   # == Associations ==
@@ -178,12 +196,18 @@ class User < ApplicationRecord
     if: :unconfirmed_email_address?
   before_save :clear_email_address_confirmation_timestamps,
     if: [ :unconfirmed_email_address?, :unconfirmed_email_address_changed? ]
-  before_create :set_has_v1_account, unless: -> { User.v1_checks_disabled? }
+  before_create :set_has_v1_account, unless: -> { SmallerWorld.application.v1_checks_disabled? }
   after_commit :deliver_email_address_confirmation_later,
     if: [
       :unconfirmed_email_address?,
       :saved_change_to_unconfirmed_email_address?,
     ]
+
+  # == Scopes ==
+
+  scope :alphabetical, -> () {
+    order(:name)
+  }
 
   # == Search ==
 
@@ -291,11 +315,6 @@ class User < ApplicationRecord
   end
 
   # == Methods ==
-
-  sig { returns(T::Boolean) }
-  def self.v1_checks_disabled?
-    SmallerWorld.application.config.x.v1_checks_disabled == true
-  end
 
   sig { params(phone_number: String).returns(T.nilable(User)) }
   def self.find_by_phone_number(phone_number)

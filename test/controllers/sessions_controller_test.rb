@@ -17,26 +17,18 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "destroy signs the user out" do
+  test "signing out clears the cookie and ends the session" do
     sign_in_as(@user)
+    session_cookie = cookies[:session_id]
 
     assert_difference -> { @user.sessions.count }, -1 do
       delete session_path
     end
     assert_redirected_to root_path
-
     assert_empty cookies[:session_id]
-  end
-
-  test "a signed out session cookie cannot authenticate again" do
-    sign_in_as(@user)
-    session_cookie = cookies[:session_id]
-
-    delete session_path
-    assert_redirected_to root_path
 
     cookies[:session_id] = session_cookie
-    get home_path
+    get worlds_path
     assert_redirected_to new_session_path
   end
 end

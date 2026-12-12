@@ -22,15 +22,16 @@ class Components::ReflectionItem < Components::Base
     )
   end
 
-  # == Component ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::Item(
       element: :a,
-      href: edit_reflection_path(@reflection.date.iso8601),
+      href: edit_reflection_path(@reflection),
       variant: :outline,
       size: :xs,
+      role: "listitem",
       **mix(
         {
           class: "reflection-item",

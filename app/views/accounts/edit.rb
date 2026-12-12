@@ -12,23 +12,19 @@ class Views::Accounts::Edit < Views::Base
     @current_user = current_user
   end
 
-  # == View ==
+  # == Template ==
 
   sig { override.void }
   def view_template
     Components::AppLayout(title: "your account") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do
-        button_back_to(:home, variant: :secondary)
+      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+        navigation_bar.button_back_to("your worlds", worlds_path)
       end
 
       app_layout.page_container(class: "max-w-md flex-1") do
-        div(class: "flex-1 flex flex-col gap-0.5") do
+        div(class: "flex-1 flex flex-col gap-1.5") do
           Components::AccountForm(user: @current_user)
-          Components::ConfirmDeleteButton(
-            url: account_path,
-            variant: :link,
-            class: "self-center text-muted-foreground",
-          ) do
+          Components::ConfirmDeleteButton(url: account_path, class: "self-center") do
             "delete account"
           end
         end
@@ -87,32 +83,32 @@ class Views::Accounts::Edit < Views::Base
               )
             end
 
-            div(class: "flex flex-col gap-2") do
-              span(class: "text-xs font-mono text-muted-foreground") do
-                "has v1 account?"
-              end
-              div(class: "flex gap-2 justify-between items-start") do
-                div(class: "flex gap-2") do
-                  Components::Switch(
-                    id: "user_has_v1_account",
-                    checked: @current_user.has_v1_account?,
-                    readonly: true,
-                    class: "cursor-not-allowed",
-                  )
-                  Components::Label(for: "user_has_v1_account", class: "text-muted-foreground") do
-                    @current_user.has_v1_account? ? "yep" : "nope"
-                  end
-                end
-                if !@current_user.has_v1_account?
-                  form_with(url: link_v1_account_path) do
-                    Components::Button(type: :submit, size: :xs, variant: :ghost) do |button|
-                      button.inline_start_icon("huge/refresh")
-                      span { "re-check" }
-                    end
-                  end
-                end
-              end
-            end
+            # div(class: "flex flex-col gap-2") do
+            #   span(class: "text-xs font-mono text-muted-foreground") do
+            #     "has v1 account?"
+            #   end
+            #   div(class: "flex gap-2 justify-between items-start") do
+            #     div(class: "flex gap-2") do
+            #       Components::Switch(
+            #         id: "user_has_v1_account",
+            #         checked: @current_user.has_v1_account?,
+            #         readonly: true,
+            #         class: "cursor-not-allowed",
+            #       )
+            #       Components::Label(for: "user_has_v1_account", class: "text-muted-foreground") do
+            #         @current_user.has_v1_account? ? "yep" : "nope"
+            #       end
+            #     end
+            #     if !@current_user.has_v1_account?
+            #       form_with(url: link_v1_account_path) do
+            #         Components::Button(type: :submit, size: :xs, variant: :ghost) do |button|
+            #           button.inline_start_icon("huge/refresh")
+            #           span { "re-check" }
+            #         end
+            #       end
+            #     end
+            #   end
+            # end
 
             if (device = Current.device)
               div(class: "flex flex-col gap-2") do
