@@ -154,6 +154,22 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "publishing waits for the world's key types review" do
+    create_member_key(world: @world, recipient: users(:sue))
+    @world.update!(key_types_review_cutoff: 1.day.ago)
+    post_type = @world.post_types.find_by!(name: "journal entry")
+    sign_in_as(@owner)
+
+    assert_no_difference -> { @world.posts.count } do
+      post world_posts_path(@world), params: {
+        post: { type_id: post_type.id, body: "post awaiting review" },
+      }
+    end
+
+    assert_redirected_to world_path(@world), status: :see_other
+    assert_empty flash.to_hash
+  end
+
   test "publishing with a selected key type shares the post only with its holders" do
     friend = users(:sue)
     other_friend = users(:jane)

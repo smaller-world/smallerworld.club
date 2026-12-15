@@ -42,6 +42,7 @@ class WorldsController < ApplicationController
           favorited:,
           celebrate:,
           new_post_dialog_open:,
+          turbo_frame_request: turbo_frame_request?,
         )
       end
     end

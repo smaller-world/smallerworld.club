@@ -25,6 +25,8 @@ class UiDocsController < PublicController
           render Views::UiDocs::Alert
         when "dropdown-menu"
           render Views::UiDocs::DropdownMenu
+        when "select"
+          render Views::UiDocs::Select
         when "toggle"
           render Views::UiDocs::Toggle
         when "toggle-group"

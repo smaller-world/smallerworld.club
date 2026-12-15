@@ -1,33 +1,62 @@
 @layer base-components {
+  .dialog {
+    /* Customizations */
+    @apply contents;
+
+    & > dialog[open] {
+      /* Customizations */
+      /* Scroll the entire panel at the viewport edge. */
+      @apply fixed inset-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-transparent py-4;
+    }
+  }
+
   .dialog-overlay {
-    @apply fixed inset-0 isolate z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm; /* data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0; */
+    /* Base styles */
+    @apply fixed inset-0 isolate z-50 bg-black/30 duration-100;
+    /* @apply supports-backdrop-filter:backdrop-blur-sm; — Keep the lighter backdrop blur on the dialog overlay. */
+    /* @apply data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0; — Tailwind Plus Elements drives the fade with data-transition and data-closed. */
+
+    /* Customizations */
     @apply supports-backdrop-filter:backdrop-blur-xs;
     @apply transition-[opacity,display] transition-discrete data-transition:duration-150 data-closed:opacity-0;
   }
 
   .dialog-content {
-    @apply fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-4xl bg-popover p-6 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/5 duration-100 outline-none sm:max-w-md dark:ring-foreground/10; /* data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95; */
+    /* Base styles */
+    /* @apply fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2; — Fixed positioning prevents the panel from scrolling with its parent. */
+    @apply z-50 grid w-full max-w-[calc(100%-2rem)] gap-6 rounded-4xl bg-popover p-6 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/5 duration-100 outline-none sm:max-w-md dark:ring-foreground/10;
+    /* @apply data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95; — Tailwind Plus Elements drives the fade and scale with data-transition and data-closed. */
+
+    /* Customizations */
+    /* Auto margins center short panels and collapse when the panel overflows. */
+    @apply relative m-auto flex-none;
     @apply transition-[opacity,scale,display] transition-discrete data-transition:duration-150 data-closed:scale-95 data-closed:opacity-0;
-    /*@apply overflow-hidden;*/
+    /* Keep long dialogs reachable with a 1rem margin above and below. */
+    /*@apply max-h-[calc(100dvh-2rem)] overflow-y-auto;*/
   }
 
   .dialog-close {
+    /* Base styles */
     @apply absolute top-4 right-4 bg-secondary;
   }
 
   .dialog-header {
+    /* Base styles */
     @apply flex flex-col gap-1.5;
   }
 
   .dialog-title {
+    /* Base styles */
     @apply text-base leading-none font-medium;
   }
 
   .dialog-description {
+    /* Base styles */
     @apply text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground;
   }
 
   .dialog-footer {
+    /* Base styles */
     @apply flex flex-col-reverse gap-2 sm:flex-row sm:justify-end;
   }
 }

@@ -63,14 +63,17 @@ the new rules in [post access](post-access.md).
   kinds of individual exception in an advanced panel. Toggling a key type resets
   that type's friends to the new sharing and notification defaults. This clears
   their individual exceptions. Friends with other key types keep their choices.
-- The migration applies on deploy. On the owner's first visit to each affected
-  world after cutover, show a required, one-time walkthrough. Ask the owner to
-  keep past audiences or add every key type the world has when the owner
-  confirms to every historical post. Keep individual inclusions and exclusions.
-  Future holders of the selected types can see those posts subject to the
-  exceptions. Types created later need to be added separately. Gate publishing
-  and audience edits on the server until the owner chooses. Owners can edit
-  individual posts afterward. See the
+- The migration applies on deploy. The review dialog opens when the owner enters
+  an affected world and returns on later visits until they save it. Owners can
+  reclassify friends' keys while preserving their access. Past audiences stay in
+  place by default. Owners can opt to add every key type the world has at
+  confirmation to every historical post. Keep individual exclusions and add
+  exclusions for current key holders outside each post's audience. Clear the
+  individual inclusions. Future holders of the selected types can see those
+  posts subject to the exclusions. Types created later need to be added
+  separately. Owners must save the review before publishing or editing posts,
+  changing friends' key types outside the walkthrough, generating key links, or
+  sending or editing invitations. See the
   [historical access decision](adr/0003-preserve-historical-post-audiences.md).
 - When changing a friend's key type, ask the owner whether the friend should
   keep access to posts shared with their old key type. The option starts
@@ -131,9 +134,9 @@ Kai owns the remaining UI.
 
 Storage, composite foreign keys, and model-level key and invitation type
 validation are in place. `WorldKeyType.default_types` supplies the three new
-world defaults. New worlds have no pending review. The backfill in checkpoint 3
-marks existing worlds pending, and checkpoint 6 adds the publishing and audience
-edit gates. V1 imports were disabled on `main`.
+world defaults. New worlds have no pending review. At cutover, existing worlds
+with at least one key are pending review for the dialog in checkpoint 6. V1
+imports were disabled on `main`.
 
 ### 2. Implement the audience rule and wire up reads
 
@@ -224,15 +227,16 @@ Exercise mutating checks on a copy. Keep writers stopped through the switch.
 Identify any queued legacy jobs incompatible with the new release before
 reopening web and job writes.
 
-Before reopening writes, roll back using the candidate migration code. Revert
-`20261123000004` first to restore `post_type_grants`, then revert
-`20261123000003` to restore the pre-backfill data and constraints. To restart
-the old image, continue down to the recorded old version, including the column
-renames. Compare schema and rows and exercise legacy reads before restarting it.
-After new writes, freeze writes and capture the current database before choosing
-a forward fix or a reconciled restore. A bare downgrade or restoring the old
-backup can lose newly issued keys, redemptions, and audience edits. Some new
-audiences cannot be represented by legacy grants.
+Before reopening writes, roll back to the recorded old version using the
+candidate migration code. Revert the later migrations in reverse order,
+including `20261212000000` to restore the pending flag, before reverting
+`20261123000004` to restore `post_type_grants` and `20261123000003` to restore
+the pre-backfill data and constraints. Continue through the earlier column
+renames. Compare schema and rows and exercise legacy reads before restarting the
+old image. After new writes, freeze writes and capture the current database
+before choosing a forward fix or a reconciled restore. A bare downgrade or
+restoring the old backup can lose newly issued keys, redemptions, and audience
+edits. Some new audiences cannot be represented by legacy grants.
 
 Two disposable local databases exercised PostgreSQL 17.6. The committed scale
 run started with local `main` at `f8a594d4`, schema version `20261122000000`.
@@ -347,8 +351,8 @@ under parallel load as a follow-up.
 
 Give the welcome post the three starter types and remove user IDs from saved
 exceptions on account deletion. Verify that audience edits refresh post items
-safely. Exercise publishing and audience edits with the walkthrough gate in
-place.
+safely. Verify that the review redirects an owner who tries to publish or edit a
+post in a pending world.
 
 Decide whether drafts saved before notification choices existed should inherit
 the notification default. Verify keyboard navigation and announcements in
@@ -362,19 +366,23 @@ After the new-post recipient controls ship:
   `show in advanced settings` opens the dialog at that friend's row.
 - Add a `beta` tag to the secret link control.
 
-### 6. Add the required walkthrough
+### 6. Add the key types review dialog
 
-The backfill sets `key_types_review_pending` for existing worlds. The
-walkthrough and server gate are pending.
+The cutover records `key_types_review_cutoff` while writers are paused. The
+dialog opens for the owner of a pending world on each visit. Saving the review
+applies key reclassifications, optionally adds all current key types to posts
+created before the cutoff, and stamps `key_types_reviewed_at` in one
+transaction. Friends continue to read according to their keys.
 
-Agree with Kai on what the walkthrough needs to explain about who would gain
-access. Kai will build the walkthrough UI. Show it when the owner enters a
-pending world and keep showing it on subsequent visits until the owner chooses.
-For the broaden-audience choice, select the world’s key types at the time of
-confirmation. Apply the choice and clear the world’s pending state in one
-transaction. Verify that direct requests cannot publish or change audiences
-before the choice and that friends can still read according to their keys. Ship
-the walkthrough with the update.
+The server redirects gated owner requests to the pending world's home with no
+flash. Editor and form visits use 302, and submissions use 303. World home, the
+review submission, and key-type management remain reachable. Friends can still
+redeem existing invitations and valid key links.
+
+Request coverage exercises the owner-only submission, reclassification with the
+switch off, the cutoff and exclusions with the switch on, replay, and a stale
+key type selection. Verify the dialog on web and in the iOS shell on the release
+candidate.
 
 ### 7. Rehearse and cut over
 

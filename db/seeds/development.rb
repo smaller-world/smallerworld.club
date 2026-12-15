@@ -98,7 +98,7 @@ module DevelopmentData
     world.owner = owner
     world.name = name
     world.created_at = POST_COUNTS.fetch(label, 1).days.ago
-    world.key_types_review_pending = label == :blair
+    world.key_types_review_cutoff = Time.current if label == :blair
     world.key_types = starter_key_types(label)
     world.post_types = PostType.default_types.map do |type|
       type.id = id("type/#{label}/#{type.name}")

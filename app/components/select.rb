@@ -23,6 +23,7 @@ class Components::Select < Components::Input
     super(invalid:, **attributes)
     @value = value
     @disabled = disabled
+    @placeholder_block = T.let(nil, T.nilable(T.proc.void))
     @trigger_block = T.let(nil, T.nilable(T.proc.void))
     @content_block = T.let(nil, T.nilable(T.proc.void))
     @selected_item_block = T.let(nil, T.nilable(T.proc.void))
@@ -30,6 +31,9 @@ class Components::Select < Components::Input
 
   sig { returns(T.nilable(String)) }
   attr_reader :value
+
+  sig { returns(T.nilable(T.proc.void)) }
+  attr_reader :placeholder_block
 
   sig { params(selected_item_block: T.proc.void).void }
   attr_writer :selected_item_block
@@ -58,10 +62,7 @@ class Components::Select < Components::Input
           data: {
             controller: "select",
             action: "change->select#update",
-            placeholder: (true unless @value),
-          },
-          aria: {
-            invalid: ("true" if @invalid),
+            placeholder: (true if @value.blank?),
           },
         },
         @attributes,
@@ -76,6 +77,7 @@ class Components::Select < Components::Input
 
   sig { params(size: Symbol, attributes: T.untyped, content: T.proc.void).void }
   def with_trigger(size: :default, **attributes, &content)
+    @placeholder_block = content
     @trigger_block = ->() {
       trigger(size:, **attributes, &content)
     }
@@ -122,10 +124,11 @@ class Components::Select < Components::Input
       **mix(
         {
           class: "select-trigger",
+          aria: { invalid: ("true" if @invalid) },
           data: {
             slot: "select-trigger",
             select_target: "trigger",
-            placeholder: (true unless @value),
+            placeholder: (true if @value.blank?),
             size:,
           },
         },

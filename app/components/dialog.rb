@@ -9,12 +9,15 @@ class Components::Dialog < Components::Base
   sig do
     params(
       open: T::Boolean,
+      disable_dismissal: T::Boolean,
       attributes: T.untyped,
     ).void
   end
-  def initialize(open: false, **attributes)
+  def initialize(open: false, disable_dismissal: false, **attributes)
     super(**attributes)
     @open = open
+    @disable_dismissal = disable_dismissal
+
     @trigger_block = T.let(nil, T.nilable(T.proc.void))
     @content_block = T.let(nil, T.nilable(T.proc.void))
   end
@@ -28,10 +31,13 @@ class Components::Dialog < Components::Base
 
     el_dialog(open: @open, **mix(
       {
-        class: "contents",
+        class: "dialog",
         data: {
           controller: "dialog",
-          action: "turbo:click@document->dialog#visitAfterClose",
+          action: token_list(
+            "turbo:click@document->dialog#visitAfterClose",
+            "cancel->dialog#preventCancellation" => @disable_dismissal,
+          ),
         },
       },
       @attributes,
@@ -90,7 +96,7 @@ class Components::Dialog < Components::Base
       content: T.proc.params(content: Components::Dialog::Content).void,
     ).void
   end
-  def with_content(show_close_button: true, **attributes, &content)
+  def with_content(show_close_button: !@disable_dismissal, **attributes, &content)
     @content_block = ->() {
       render Components::Dialog::Content.new(
         show_close_button:,

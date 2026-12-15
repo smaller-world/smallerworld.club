@@ -349,6 +349,9 @@ module GeneratedPathHelpersModule
   def world_key_types_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def world_key_types_review_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def world_key_world_visits_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

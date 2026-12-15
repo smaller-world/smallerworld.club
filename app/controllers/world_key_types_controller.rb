@@ -6,13 +6,13 @@ class WorldKeyTypesController < ApplicationController
 
   # == Actions ==
 
-  # GET /worlds/:world_id/key_types
+  # GET /worlds/:world_id/key_types[?return_to=...]
   def index
     respond_to do |format|
       format.html do
         world = find_world
         authorize!(world, to: :manage?)
-        render Views::WorldKeyTypes::Index.new(world:)
+        render Views::WorldKeyTypes::Index.new(world:, return_url:)
       end
     end
   end

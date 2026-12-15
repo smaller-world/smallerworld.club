@@ -19,6 +19,9 @@ The cutover preserves historical audiences through individual inclusions derived
 from legacy grants. Owners can also share historical posts with the key types
 their world has when they confirm in the walkthrough.
 
+Owners must finish the walkthrough before publishing or editing posts in a
+pending world. Friends can continue to read posts according to their keys.
+
 Post saves filter the three recipient lists to key types and current key holders
 in the world. Revoking a key leaves individual exceptions on existing posts
 until an edit saves the post while the key is absent. If the friend rejoins

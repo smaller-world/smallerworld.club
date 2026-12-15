@@ -24,6 +24,16 @@ module Components
   sig { params(current_user: ::User, attributes: T.untyped).void }
   def AccountAppVisitForm(current_user:, **attributes); end
 
+  # source://app/components/account_email_dialog.rb:4
+  sig do
+    params(
+      current_user: ::User,
+      attributes: T.untyped,
+      content: T.nilable(T.proc.params(dialog: ::Components::Dialog).void)
+    ).void
+  end
+  def AccountEmailDialog(current_user:, **attributes, &content); end
+
   # source://app/components/account_form.rb:4
   sig { params(user: ::User, attributes: T.untyped).void }
   def AccountForm(user:, **attributes); end
@@ -169,11 +179,12 @@ module Components
   sig do
     params(
       open: T::Boolean,
+      disable_dismissal: T::Boolean,
       attributes: T.untyped,
       content: T.proc.params(instance: Components::Dialog).void
     ).void
   end
-  def Dialog(open: T.unsafe(nil), **attributes, &content); end
+  def Dialog(open: T.unsafe(nil), disable_dismissal: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/dropdown_menu.rb:4
   sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::DropdownMenu).void).void }
@@ -591,8 +602,16 @@ module Components
   def WorldKeyGrantForm(grant:, **attributes); end
 
   # source://app/components/world_key_type_form.rb:4
-  sig { params(key_type: ::WorldKeyType, return_url: T.nilable(::String)).void }
-  def WorldKeyTypeForm(key_type:, return_url:); end
+  sig { params(key_type: ::WorldKeyType, return_url: T.nilable(::String), attributes: T.untyped).void }
+  def WorldKeyTypeForm(key_type:, return_url:, **attributes); end
+
+  # source://app/components/world_key_types_review_dialog.rb:4
+  sig { params(review: ::WorldKeyTypesReview, attributes: T.untyped).void }
+  def WorldKeyTypesReviewDialog(review:, **attributes); end
+
+  # source://app/components/world_key_types_review_form.rb:4
+  sig { params(review: ::WorldKeyTypesReview, attributes: T.untyped).void }
+  def WorldKeyTypesReviewForm(review:, **attributes); end
 
   # source://app/components/world_key_world_visit_form.rb:4
   sig { params(world_key: ::WorldKey, attributes: T.untyped).void }
@@ -650,6 +669,16 @@ module Components
     # source://app/components/account_app_visit_form.rb:4
     sig { params(current_user: ::User, attributes: T.untyped).void }
     def AccountAppVisitForm(current_user:, **attributes); end
+
+    # source://app/components/account_email_dialog.rb:4
+    sig do
+      params(
+        current_user: ::User,
+        attributes: T.untyped,
+        content: T.nilable(T.proc.params(dialog: ::Components::Dialog).void)
+      ).void
+    end
+    def AccountEmailDialog(current_user:, **attributes, &content); end
 
     # source://app/components/account_form.rb:4
     sig { params(user: ::User, attributes: T.untyped).void }
@@ -796,11 +825,12 @@ module Components
     sig do
       params(
         open: T::Boolean,
+        disable_dismissal: T::Boolean,
         attributes: T.untyped,
         content: T.proc.params(instance: Components::Dialog).void
       ).void
     end
-    def Dialog(open: T.unsafe(nil), **attributes, &content); end
+    def Dialog(open: T.unsafe(nil), disable_dismissal: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/dropdown_menu.rb:4
     sig { params(attributes: T.untyped, content: T.proc.params(instance: Components::DropdownMenu).void).void }
@@ -1218,8 +1248,16 @@ module Components
     def WorldKeyGrantForm(grant:, **attributes); end
 
     # source://app/components/world_key_type_form.rb:4
-    sig { params(key_type: ::WorldKeyType, return_url: T.nilable(::String)).void }
-    def WorldKeyTypeForm(key_type:, return_url:); end
+    sig { params(key_type: ::WorldKeyType, return_url: T.nilable(::String), attributes: T.untyped).void }
+    def WorldKeyTypeForm(key_type:, return_url:, **attributes); end
+
+    # source://app/components/world_key_types_review_dialog.rb:4
+    sig { params(review: ::WorldKeyTypesReview, attributes: T.untyped).void }
+    def WorldKeyTypesReviewDialog(review:, **attributes); end
+
+    # source://app/components/world_key_types_review_form.rb:4
+    sig { params(review: ::WorldKeyTypesReview, attributes: T.untyped).void }
+    def WorldKeyTypesReviewForm(review:, **attributes); end
 
     # source://app/components/world_key_world_visit_form.rb:4
     sig { params(world_key: ::WorldKey, attributes: T.untyped).void }

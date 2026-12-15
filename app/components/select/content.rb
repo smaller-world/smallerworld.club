@@ -60,47 +60,15 @@ class Components::Select::Content < Components::Base
 
   # == Interface ==
 
-  sig { params(value: String, attributes: T.untyped, content: T.proc.void).void }
-  def item(value:, **attributes, &content)
-    selected = @select.value == value
-    if selected
-      @select.selected_item_block = content
-    end
-    div(**mix(
-      {
-        class: "select-item",
-        data: {
-          controller: "forward-click",
-          slot: "select-item",
-        },
-      },
-      attributes,
-    )) do
-      item_text(value:, selected:, &content)
-      span(class: "select-item-indicator") do
-        Icon("huge/tick-02")
-      end
-    end
+  sig { params(value: String, disabled: T::Boolean, attributes: T.untyped, content: T.proc.void).void }
+  def item(value:, disabled: false, **attributes, &content)
+    @select.selected_item_block = content if @select.value == value
+    option(value:, disabled:, attributes:, &content)
   end
 
-  sig { params(attributes: T.untyped).void }
-  def blank_item(**attributes)
-    selected = @select.value.nil?
-    div(**mix(
-      {
-        class: "select-item",
-        data: {
-          controller: "forward-click",
-          slot: "select-item",
-        },
-      },
-      attributes,
-    )) do
-      item_text(selected:)
-      span(class: "select-item-indicator") do
-        Icon("huge/tick-02")
-      end
-    end
+  sig { params(disabled: T::Boolean, attributes: T.untyped).void }
+  def blank_item(disabled: false, **attributes)
+    option(value: "", disabled:, attributes:, &@select.placeholder_block)
   end
 
   sig { params(attributes: T.untyped, content: T.proc.void).void }
@@ -113,7 +81,7 @@ class Components::Select::Content < Components::Base
     slot("select-label", **attributes, &content)
   end
 
-  sig { params(attributes: T.untyped, content: T.proc.void).void }
+  sig { params(attributes: T.untyped, content: T.nilable(T.proc.void)).void }
   def separator(**attributes, &content)
     slot("select-separator", **attributes, &content)
   end
@@ -131,22 +99,25 @@ class Components::Select::Content < Components::Base
 
   sig do
     params(
-      value: T.nilable(String),
-      selected: T.nilable(T::Boolean),
+      value: String,
+      disabled: T::Boolean,
+      attributes: T.untyped,
       content: T.nilable(T.proc.void),
     ).void
   end
-  def item_text(value: nil, selected: false, &content)
-    el_option(
-      value:,
-      class: "select-item-text",
-      data: {
-        forward_click_target: "clickable",
-      },
-      aria: {
-        selected: (selected.to_s unless selected.nil?),
-      },
-      &content
-    )
+  def option(value:, disabled:, attributes:, &content)
+    # Elements clones every child of el-option into the trigger. Keep the tick outside.
+    slot("select-item", **mix({ data: { disabled: (true if disabled) } }, attributes)) do
+      el_option(
+        value:,
+        disabled:,
+        class: "select-item-text",
+        aria: { selected: (@select.value.to_s == value).to_s },
+        &content
+      )
+      span(class: "select-item-indicator") do
+        Icon("huge/tick-02")
+      end
+    end
   end
 end

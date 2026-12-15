@@ -5,10 +5,10 @@ class Components::WorldKeyTypeForm < Components::Base
   # == Initialization ==
 
   sig do
-    params(key_type: WorldKeyType, return_url: T.nilable(String)).void
+    params(key_type: WorldKeyType, return_url: T.nilable(String), attributes: T.untyped).void
   end
-  def initialize(key_type:, return_url:)
-    super()
+  def initialize(key_type:, return_url:, **attributes)
+    super(**attributes)
     @key_type = key_type
     @return_url = return_url
   end

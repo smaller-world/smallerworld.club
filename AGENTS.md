@@ -5,10 +5,8 @@ iOS shell), Sorbet, Action Policy, Minitest.
 
 ## Explaining things to Kai
 
-Use the [caveman skill](/Users/kai/.agents/skills/caveman/SKILL.md) by default
-when explaining something to Kai. Lead with the answer, keep the technical
-facts, and use concrete examples. When comparing options, use the same scenario
-to show what happens under each option.
+Lead with the answer. Keep explanations concise, preserve technical details, and
+use concrete examples. Compare options using the same scenario.
 
 ## Docs
 
@@ -23,20 +21,11 @@ to show what happens under each option.
   changing post visibility, copied links, or key revocation.
 - **Admin** — for admin or Mission Control changes, read the
   [admin access ADR](docs/adr/0002-separate-admin-policy-namespace.md).
-
-## Agent skills
-
-### Issue tracker
-
-GitHub Issues via `gh`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the five default labels. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
+- **Issues** — use GitHub Issues via `gh` and the five default triage labels.
+  See the [issue tracker](docs/agents/issue-tracker.md) and
+  [triage labels](docs/agents/triage-labels.md) guides.
+- **Domain docs** — this app has one domain context, documented in `CONTEXT.md`
+  and `docs/adr/`. See the [domain guide](docs/agents/domain.md).
 
 ## Commands
 
@@ -64,14 +53,14 @@ In a sandbox, use `sandbox_permissions: "require_escalated"` for commands that
 need local PostgreSQL, including Rails tests. Request it on the first run when
 the dependency is known, or retry once if the sandbox blocks the connection.
 
-For failed Rails commands, use the first actionable error to choose the retry.
 If Podman or PostgreSQL is stopped, ask Kai to start it and wait. Start it
 yourself only when Kai explicitly asks for the current task, using
 `bin/postgres` in a background session for PostgreSQL.
 
 ## Code style
 
-Match the surrounding file. A few things that aren't obvious from reading it:
+Prefer simple, maintainable changes that fit the surrounding code. Avoid
+unrequested features and speculative abstractions.
 
 **Prefer binding a nilable in the condition over `T.must`.** It's a stricter
 check and it narrows the type for Sorbet:
@@ -96,18 +85,3 @@ dropping them. Match null explicitly: `where(col: [nil, "y"])`.
 controllers and components. Keep to the order already in the file.
 
 **UI copy is all lowercase**, always. See [docs/design.md](docs/design.md).
-
-## General best practices
-
-### SESSION.md
-
-While working, if you come across any bugs, missing features, or other oddities
-about the implementation, structure, or workflow, **add a concise description of
-them to SESSION.md** to defer solving such incidental tasks until later. You do
-not need to fix them all straight away unless they block your progress; writing
-them down is often sufficient. **Do not write your accomplishments into this
-file.**
-
-Before committing, make sure that outstanding items in SESSION.md are brought up
-to the user, and addressed either in a fast-follow or by adding them to the
-issue tracker.

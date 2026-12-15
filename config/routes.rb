@@ -68,6 +68,7 @@ Rails.application.routes.draw do
 
   # == Worlds
   resources :worlds do
+    resource :key_types_review, only: :update, controller: :world_key_types_reviews
     resources :posts, only: [ :index, :new, :create ]
     resources :post_types, only: [ :new, :create ]
     resource :post_draft, only: [] do

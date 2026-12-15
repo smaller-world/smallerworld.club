@@ -20,12 +20,20 @@ Pending and accepted invitations carry over with their world’s
 invitation page. Accepted invitations keep their existing keys. Old signed key
 links expire independently.
 
-On the owner’s first visit to each affected world after cutover, a required,
-one-time walkthrough asks them to keep past audiences or share historical posts
-with every key type in that world at the time they confirm. Preserve individual
-inclusions and exclusions. Future holders of those selected types get access
-subject to the exceptions. Key types created later need to be added separately.
-Publishing and audience edits in that world wait for the choice.
+On the owner's first visit to each affected world after cutover, an introductory
+dialog opens and keeps opening on later visits until they save it. Owners can
+reclassify friends' keys there while preserving their access. Past audiences
+stay in place by default. The owner can opt to share posts created before
+cutover with every key type the world has at confirmation. Preserve existing
+individual exclusions and add an exclusion for each current key holder outside
+the post's audience before the review reclassifies keys. Clear individual
+inclusions since the selected types now grant access to those current friends.
+Future holders of the selected types get access subject to the exclusions. Key
+types created later need to be added separately. Owners must save the review for
+a world before publishing or editing posts, reclassifying friends' keys outside
+the walkthrough, generating new key links, or sending or editing invitations.
+During review, friends can still read posts their keys grant and redeem existing
+invitations. Owners can still manage the world's key types from the walkthrough.
 
 When reclassifying a friend's key, the owner can retain access to already
 published posts via person-specific inclusions. A friend must hold a current key
