@@ -16,7 +16,7 @@ class WorldsControllerTest < ActionDispatch::IntegrationTest
 
   test "counts only visible posts newer than the friend's last world visit" do
     friend = users(:sue)
-    world = create_world(owner: users(:bob))
+    world = travel_to(3.hours.ago) { create_world(owner: users(:bob)) }
     key = create_member_key(world:, recipient: friend)
     key.update!(world_last_visited_at: 1.hour.ago)
     key_type_ids = [ key.type_id ]
@@ -119,15 +119,15 @@ class WorldsControllerTest < ActionDispatch::IntegrationTest
   test "a friend's world page opens the unfiltered feed for an unavailable type" do
     friend = users(:sue)
     key = create_member_key(world: @world, recipient: friend)
-    journal = create_post(world: @world, body: "private journal")
+    private_post = create_post(world: @world, type_name: "ask", body: "private ask")
     create_post(world: @world, type_name: "poem", body: "shared poem", visible_to_key_type_ids: [ key.type_id ])
     sign_in_as(friend)
     headers = { "Turbo-Frame" => "posts" }
 
-    [ journal.type_id, SecureRandom.uuid ].each do |filter_id|
+    [ private_post.type_id, SecureRandom.uuid ].each do |filter_id|
       get world_path(@world, post_type_id: filter_id)
       assert_response :success
-      assert_select 'input[name="type_id"][value=?]', journal.type_id, count: 0
+      assert_select 'input[name="type_id"][value=?]', private_post.type_id, count: 0
       assert_select 'input[name="type_id"][checked]', count: 0
       assert_select "turbo-frame[src=?]", world_posts_path(@world), count: 1
     end
@@ -135,7 +135,7 @@ class WorldsControllerTest < ActionDispatch::IntegrationTest
     get(world_posts_path(@world), headers:)
     assert_response :success
     assert_includes response.body, "shared poem"
-    assert_not_includes response.body, "private journal"
+    assert_not_includes response.body, "private ask"
   end
 
   test "owner updates a world" do
