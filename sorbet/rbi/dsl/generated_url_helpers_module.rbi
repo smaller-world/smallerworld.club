@@ -280,6 +280,9 @@ module GeneratedUrlHelpersModule
   def root_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def save_world_key_grant_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def sentry_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

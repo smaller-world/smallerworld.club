@@ -280,6 +280,9 @@ module GeneratedPathHelpersModule
   def root_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def save_world_key_grant_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def sentry_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

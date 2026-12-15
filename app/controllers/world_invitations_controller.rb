@@ -17,8 +17,8 @@ class WorldInvitationsController < ApplicationController
       format.html do
         invitation = WorldInvitation.pending_acceptance.find(params.fetch(:id))
         authorize!(invitation)
-        message = WorldKey.grant_message(key_type_id: invitation.key_type_id)
-        redirect_to(world_key_grant_path(message:))
+        grant_message = WorldKey.grant_message(key_type_id: invitation.key_type_id)
+        redirect_to(world_key_grant_path(grant_message:))
       end
     end
   end
