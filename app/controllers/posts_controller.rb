@@ -6,6 +6,8 @@ class PostsController < ApplicationController
 
   allow_unauthenticated_access only: :show
   skip_verify_authorized only: :show
+  require_world_key_types_review only: [ :new, :create ], world: :authorized_posting_world
+  require_world_key_types_review only: [ :edit, :update ], world: :authorized_post_world
 
   # == Actions ==
 
@@ -86,7 +88,7 @@ class PostsController < ApplicationController
   def show
     respond_to do |format|
       format.html do
-        post = find_post(scope: Post.includes(:reports, world: :owner))
+        post = Post.includes(:reports, world: :owner).find(params.fetch(:id))
         render Views::Posts::Show.new(post:)
       end
     end
@@ -97,7 +99,6 @@ class PostsController < ApplicationController
     respond_to do |format|
       format.html do
         world = find_world
-        authorize!(world, to: :post?)
         post_params = params.permit(:type_id)
         post = world.posts.build(**post_params)
         restore_draft = cast_boolean(params[:restore_draft])
@@ -111,7 +112,6 @@ class PostsController < ApplicationController
     respond_to do |format|
       format.html do
         post = find_post
-        authorize!(post)
         render Views::Posts::Edit.new(post:)
       end
     end
@@ -122,7 +122,6 @@ class PostsController < ApplicationController
     respond_to do |format|
       format.html do
         world = find_world
-        authorize!(world, to: :post?)
         post = world.posts.build(**post_params)
         if post.save
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
@@ -138,7 +137,6 @@ class PostsController < ApplicationController
     respond_to do |format|
       format.html do
         post = find_post
-        authorize!(post)
         if post.update(post_params)
           world = post.world!
           refresh_or_redirect_to([ world, anchor: helpers.dom_id(post, :card) ])
@@ -215,14 +213,28 @@ class PostsController < ApplicationController
 
   # == Helpers ==
 
-  sig { params(scope: ActiveRecord::Relation).returns(Post) }
-  def find_post(scope: Post.all)
-    scope.find(params.fetch(:id))
+  sig { returns(World) }
+  def authorized_posting_world
+    world = find_world
+    authorize!(world, to: :post?)
+    world
+  end
+
+  sig { returns(World) }
+  def authorized_post_world
+    post = find_post
+    authorize!(post)
+    post.world!
+  end
+
+  sig { returns(Post) }
+  def find_post
+    @post ||= T.let(Post.find(params.fetch(:id)), T.nilable(Post))
   end
 
   sig { returns(World) }
   def find_world
-    World.friendly.find(params.fetch(:world_id))
+    @world ||= T.let(World.friendly.find(params.fetch(:world_id)), T.nilable(World))
   end
 
   sig { returns(ActionController::Parameters) }

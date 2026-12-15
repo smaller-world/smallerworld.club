@@ -68,7 +68,7 @@ class DevelopmentDataTest < ActiveSupport::TestCase
     assert_predicate blair, :key_types_review_pending?
     assert_equal [ "existing friends" ], blair.keys.joins(:type).distinct.pluck("world_key_types.name")
     assert_empty blair.posts.flat_map(&:visible_to_key_type_ids)
-    assert_equal [ blair.id ], World.where(key_types_review_pending: true, id: worlds.values).ids
+    assert_equal [ blair.id ], worlds.values.select(&:key_types_review_pending?).map(&:id)
     assert_equal [ blair.id ], WorldKeyType.where(name: "existing friends", world: worlds.values).pluck(:world_id)
     excluded = blair.posts.find(DevelopmentData.id("post/blair/1"))
     assert_not excluded.visible_to?(users.fetch(:drew))
@@ -106,7 +106,7 @@ class DevelopmentDataTest < ActiveSupport::TestCase
 
     alex.update!(name: "my local name")
     blair.update!(name: "my local world")
-    blair.update!(key_types_review_pending: false)
+    blair.update!(key_types_reviewed_at: Time.current)
     blair.post_types.find_by!(name: "journal entry").update!(name: "my local type")
     excluded.update!(title: "my local post")
     missing = blair.posts.find(DevelopmentData.id("post/blair/2"))

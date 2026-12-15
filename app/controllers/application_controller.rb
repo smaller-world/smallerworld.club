@@ -20,6 +20,7 @@ class ApplicationController < ActionController::Base
   include ToastStreaming
   include LogActions
   include FlashActions
+  include WorldKeyTypesReviewGate
 
   # == Configuration ==
 

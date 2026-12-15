@@ -12,6 +12,7 @@ class Views::Worlds::Show < Views::Base
       favorited: T::Boolean,
       celebrate: T::Boolean,
       new_post_dialog_open: T::Boolean,
+      turbo_frame_request: T::Boolean,
     ).void
   end
   def initialize(
@@ -20,7 +21,8 @@ class Views::Worlds::Show < Views::Base
     only_post_type:,
     favorited:,
     celebrate:,
-    new_post_dialog_open:
+    new_post_dialog_open:,
+    turbo_frame_request:
   )
     super()
     @current_user = current_user
@@ -29,6 +31,7 @@ class Views::Worlds::Show < Views::Base
     @favorited = favorited
     @celebrate = celebrate
     @new_post_dialog_open = new_post_dialog_open
+    @turbo_frame_request = turbo_frame_request
 
     @owner = T.let(@world.owner!, User)
     @world_key = T.let(
@@ -41,7 +44,12 @@ class Views::Worlds::Show < Views::Base
 
   sig { override.void }
   def view_template
+    review_pending = allowed_to?(:manage?, @world) && @world.key_types_review_pending?
     Components::AppLayout(page_title: @world.name) do |app_layout|
+      if review_pending && @turbo_frame_request
+        app_layout.with_head { meta(name: "turbo-visit-control", content: "reload") }
+      end
+
       app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
         navigation_buttons(navigation_bar)
       end
@@ -198,6 +206,10 @@ class Views::Worlds::Show < Views::Base
             end
           end
         end
+      end
+
+      if review_pending
+        Components::WorldKeyTypesReviewDialog(review: WorldKeyTypesReview.new(world: @world))
       end
 
       Components::AccountAppVisitForm(current_user: @current_user)

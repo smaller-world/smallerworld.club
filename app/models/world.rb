@@ -8,7 +8,8 @@
 #
 #  id                               :uuid             not null, primary key
 #  blurb                            :text
-#  key_types_review_pending         :boolean          default(FALSE), not null
+#  key_types_review_cutoff          :timestamptz
+#  key_types_reviewed_at            :timestamptz
 #  last_imported_v1_post_created_at :timestamptz
 #  name                             :string           not null
 #  created_at                       :datetime         not null
@@ -41,6 +42,13 @@ class World < ApplicationRecord
   # Icon changes are handled separately via `after_attached :icon`.
   CARD_ATTRIBUTES = [ "name" ].freeze
 
+  # == Attributes ==
+
+  sig { returns(T::Boolean) }
+  def key_types_review_pending?
+    key_types_review_cutoff? && !key_types_reviewed_at?
+  end
+
   # == FriendlyId ==
 
   friendly_id :name, use: FriendlyId::DynamicSlugged
@@ -57,6 +65,8 @@ class World < ApplicationRecord
 
   has_many :invitations, class_name: "WorldInvitation", dependent: :destroy
   has_many :key_types, class_name: "WorldKeyType", dependent: :destroy
+
+  accepts_nested_attributes_for :keys
 
   sig { returns(User) }
   def owner!
@@ -156,6 +166,51 @@ class World < ApplicationRecord
     post_types.find_or_create_by!(name: "journal entry") do |post_type|
       post_type.icon = "huge/book-edit"
     end
+  end
+
+  # == Methods ==
+
+  sig { params(review: WorldKeyTypesReview).returns(T::Boolean) }
+  def complete_key_types_review(review)
+    with_lock("FOR NO KEY UPDATE") do
+      cutoff = key_types_review_cutoff
+      next true unless cutoff && key_types_review_pending?
+      next false unless review.valid?
+
+      # Ignore friends who left and prevent deletion between this lookup and nested assignment.
+      current_key_ids = keys.lock("FOR NO KEY UPDATE").ids.to_set
+      keys_attributes = review.keys_attributes.select do |_, attributes|
+        current_key_ids.include?(attributes["id"])
+      end
+      if review.share_past_posts_with_all_key_types
+        # Preserve the current audience before reclassifying any keys.
+        posts.where(created_at: ...cutoff).update_all(<<~SQL.squish) # rubocop:disable Rails/SkipsModelValidations
+          visible_to_key_type_ids = ARRAY(
+            SELECT id FROM world_key_types WHERE world_id = posts.world_id ORDER BY id
+          ),
+          visible_to_user_ids = '{}',
+          hidden_from_user_ids = ARRAY(
+            SELECT unnest(posts.hidden_from_user_ids)
+            UNION
+            SELECT world_keys.recipient_id
+            FROM world_keys
+            WHERE world_keys.world_id = posts.world_id
+              AND NOT (
+                world_keys.type_id = ANY(posts.visible_to_key_type_ids)
+                OR world_keys.recipient_id = ANY(posts.visible_to_user_ids)
+              )
+          )
+        SQL
+      end
+      update!(keys_attributes:, key_types_reviewed_at: Time.current)
+      true
+    end
+  rescue ActiveRecord::RecordInvalid => invalid
+    invalid.record&.errors&.each do |error|
+      field = error.attribute.to_s.match?(/\Akeys(?:\.|\[|\z)/) ? :keys_attributes : :base
+      review.errors.add(field, error.message)
+    end
+    false
   end
 
   private

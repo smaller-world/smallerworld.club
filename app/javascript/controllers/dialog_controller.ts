@@ -54,4 +54,8 @@ export default class DialogController extends Typed(Controller<HTMLElement>, {
     );
     this.contentTarget.close();
   }
+
+  preventCancellation(event: Event) {
+    event.preventDefault();
+  }
 }

@@ -11,14 +11,14 @@ class KeyTypesCutoverTest < ActionDispatch::IntegrationTest
     skip "requires a disposable cutover rehearsal database" unless @db.current_database.start_with?("smallerworld_cutover_rehearsal_")
 
     @migrations = @db.pool.migration_context
-    @versions = [ 20261123000003, 20261123000004 ]
+    @versions = [ 20261123000003, 20261123000004, 20261212000000 ]
     rollback
 
     @world = worlds(:bobs_world_one)
     @second_world = worlds(:bobs_world_two)
     @sue = users(:sue)
     @jane = users(:jane)
-    @world.update!(key_types_review_pending: true)
+    @db.execute("UPDATE worlds SET key_types_review_pending = TRUE WHERE id = #{@db.quote(@world.id)}")
     @reused = @world.key_types.create!(name: "existing friends", color: "blue")
     @custom = @world.key_types.create!(name: "neighbors", color: "pink")
     @accepted = invite(@sue, @custom)
@@ -43,8 +43,10 @@ class KeyTypesCutoverTest < ActionDispatch::IntegrationTest
     expected = { "chosen family" => "pink", "new friends" => "green", "acquaintances" => "blue", "existing friends" => "orange" }
     World.find_each do |world|
       assert_equal expected, world.key_types.where(name: expected.keys).pluck(:name, :color).to_h
-      assert_predicate world, :key_types_review_pending?
     end
+    assert_predicate @world.reload, :key_types_review_pending?
+    assert_predicate @second_world.reload, :key_types_review_pending?
+    refute_predicate worlds(:sues_world), :key_types_review_pending?
     assert_equal "pink", @custom.reload.color
     assert_equal @reused.id, WorldKey.find(@key).type_id
     assert_equal @accepted.id, WorldKey.find(@key).invitation_id

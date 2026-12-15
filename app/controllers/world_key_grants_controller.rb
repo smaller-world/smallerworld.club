@@ -8,6 +8,7 @@ class WorldKeyGrantsController < ApplicationController
 
   allow_unauthenticated_access only: [ :show, :accept ]
   skip_verify_authorized only: [ :show, :accept ]
+  require_world_key_types_review only: :new, world: :authorized_key_grant_world
 
   # == Filters ==
 
@@ -35,7 +36,6 @@ class WorldKeyGrantsController < ApplicationController
     respond_to do |format|
       format.html do
         world = find_world
-        authorize!(world, to: :manage?)
 
         grant = WorldKeyGrant.new(params.permit(:key_type_id), world:)
         grant.validate
@@ -67,9 +67,16 @@ class WorldKeyGrantsController < ApplicationController
     render Views::Errors::InvalidWorldKeyGrant.new, content_type: "text/html", status: :bad_request
   end
 
-  sig { params(scope: World::PrivateRelation).returns(World) }
-  def find_world(scope: World.all)
-    scope.friendly.find(params.fetch(:world_id))
+  sig { returns(World) }
+  def authorized_key_grant_world
+    world = find_world
+    authorize!(world, to: :manage?)
+    world
+  end
+
+  sig { returns(World) }
+  def find_world
+    @world ||= T.let(World.friendly.find(params.fetch(:world_id)), T.nilable(World))
   end
 
   sig { returns(VerifiedWorldKeyGrant) }

@@ -343,6 +343,9 @@ module GeneratedUrlHelpersModule
   def world_key_type_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def world_key_types_review_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def world_key_types_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

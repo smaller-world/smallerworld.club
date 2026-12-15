@@ -6,10 +6,11 @@ class Views::WorldKeyTypes::Index < Views::Base
 
   # == Initialization ==
 
-  sig { params(world: World).void }
-  def initialize(world:)
+  sig { params(world: World, return_url: T.nilable(String)).void }
+  def initialize(world:, return_url:)
     super()
     @world = world
+    @return_url = return_url
     @key_count_by_type_id = T.let(@world.keys.group(:type_id).count, T::Hash[String, Integer])
   end
 
@@ -19,7 +20,11 @@ class Views::WorldKeyTypes::Index < Views::Base
   def view_template
     Components::AppLayout(page_title: "your key types") do |app_layout|
       app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
-        navigation_bar.button_back_to("your friends", [ @world, :keys ])
+        if @return_url
+          navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
+        else
+          navigation_bar.button_back_to("your friends", [ @world, :keys ])
+        end
       end
 
       app_layout.page_container(class: "max-w-md") do
@@ -42,6 +47,7 @@ class Views::WorldKeyTypes::Index < Views::Base
             variant: :outline,
             size: :sm,
             class: "border-dashed",
+            data: { controller: "return-to-self" },
           ) do |item|
             item.media(variant: :icon) do
               Icon("huge/plus-sign-square")
@@ -71,6 +77,7 @@ class Views::WorldKeyTypes::Index < Views::Base
       size: :sm,
       role: "listitem",
       data: {
+        controller: "return-to-self",
         key_color: key_type.color,
       },
     ) do |item|

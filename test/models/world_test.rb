@@ -8,7 +8,8 @@
 #
 #  id                               :uuid             not null, primary key
 #  blurb                            :text
-#  key_types_review_pending         :boolean          default(FALSE), not null
+#  key_types_review_cutoff          :timestamptz
+#  key_types_reviewed_at            :timestamptz
 #  last_imported_v1_post_created_at :timestamptz
 #  name                             :string           not null
 #  created_at                       :datetime         not null

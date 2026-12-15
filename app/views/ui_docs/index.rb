@@ -4,7 +4,7 @@
 class Views::UiDocs::Index < Views::Base
   # == Configuration ==
 
-  COMPONENTS = [ :accordion, :alert, :"dropdown-menu", :toggle, :"toggle-group" ].freeze
+  COMPONENTS = [ :accordion, :alert, :"dropdown-menu", :select, :toggle, :"toggle-group" ].freeze
 
   # == Template ==
 
