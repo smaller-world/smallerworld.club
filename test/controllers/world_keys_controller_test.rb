@@ -63,6 +63,8 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     @world.post_types.create!(name: "journal entry")
     body = "journal post shared with the member"
     create_post(world: @world, body:, visible_to_key_type_ids: [ @world_key.type_id ])
+    included_post = create_post(world: @world, visible_to_user_ids: [ @member.id ])
+    excluded_post = create_post(world: @world, hidden_from_user_ids: [ @member.id ])
     member = open_session { |client| client.sign_in_as(@member) }
     feed_path = world_posts_path(@world)
     headers = { "Turbo-Frame" => "posts" }
@@ -77,16 +79,24 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to world_keys_path(@world)
 
+    assert_equal [ @member.id ], included_post.reload.visible_to_user_ids
+    assert_equal [ @member.id ], excluded_post.reload.hidden_from_user_ids
+
     member.get(feed_path, headers:)
     member.assert_response(:forbidden)
     assert_not_includes member.response.body, body
   end
 
   test "member deletes their own key and is redirected to the worlds page" do
+    @world.post_types.create!(name: "journal entry")
+    included_post = create_post(world: @world, visible_to_user_ids: [ @member.id ])
+    excluded_post = create_post(world: @world, hidden_from_user_ids: [ @member.id ])
     sign_in_as(@member)
     assert_difference -> { @world.keys.count }, -1 do
       delete world_key_path(@world_key)
     end
     assert_redirected_to worlds_path
+    assert_equal [ @member.id ], included_post.reload.visible_to_user_ids
+    assert_equal [ @member.id ], excluded_post.reload.hidden_from_user_ids
   end
 end

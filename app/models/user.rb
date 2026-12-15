@@ -197,6 +197,7 @@ class User < ApplicationRecord
   before_save :clear_email_address_confirmation_timestamps,
     if: [ :unconfirmed_email_address?, :unconfirmed_email_address_changed? ]
   before_create :set_has_v1_account, unless: -> { SmallerWorld.application.v1_checks_disabled? }
+  after_destroy :remove_post_visibility_exceptions
   after_commit :deliver_email_address_confirmation_later,
     if: [
       :unconfirmed_email_address?,
@@ -372,6 +373,15 @@ class User < ApplicationRecord
   private
 
   # == Callbacks ==
+
+  sig { void }
+  def remove_post_visibility_exceptions
+    Post.where("? = ANY(posts.visible_to_user_ids) OR ? = ANY(posts.hidden_from_user_ids)", id, id)
+      .update_all([ <<~SQL.squish, id, id ]) # rubocop:disable Rails/SkipsModelValidations
+        visible_to_user_ids = array_remove(posts.visible_to_user_ids, ?::uuid),
+        hidden_from_user_ids = array_remove(posts.hidden_from_user_ids, ?::uuid)
+      SQL
+  end
 
   sig { void }
   def set_has_v1_account
