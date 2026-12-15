@@ -1,4 +1,4 @@
-@layer components {
+@layer base-components {
   .phlex-icon {
     @apply size-[1em];
   }
