@@ -238,6 +238,7 @@ class World < ApplicationRecord
   def create_intro_post!
     posts.create!(
       type: journal_entry_post_type!,
+      visible_to_key_type_ids: key_type_ids,
       created_at:,
       emoji: "🌎",
       title: "welcome to my smaller world!",

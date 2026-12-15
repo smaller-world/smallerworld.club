@@ -42,6 +42,9 @@ class WorldTest < ActiveSupport::TestCase
     assert_equal "welcome to my smaller world!", post.title
     assert_equal "🌎", post.emoji
     assert_equal "journal entry", post.type!.name
+
+    starter_type_ids = world.key_types.where(name: [ "chosen family", "new friends", "acquaintances" ]).ids
+    assert_equal starter_type_ids.sort, post.visible_to_key_type_ids.sort
   end
 
   test "persists the three starter key types for a new world" do
