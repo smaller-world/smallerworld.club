@@ -101,9 +101,10 @@ Rails.application.routes.draw do
     only: :create
 
   # == World Key Grants
-  resources :world_key_grants, only: :show, param: :message do
+  resources :world_key_grants, only: :show, param: :grant_message do
     member do
       post :accept
+      post :save
     end
   end
 

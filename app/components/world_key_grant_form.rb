@@ -201,7 +201,7 @@ class Components::WorldKeyGrantForm < Components::Base
 
   sig { params(key_type_id: String).returns(String) }
   def grant_url(key_type_id:)
-    message = WorldKey.grant_message(key_type_id:)
-    shortlinked_url_helpers.world_key_grant_url(message:)
+    grant_message = WorldKey.grant_message(key_type_id:)
+    shortlinked_url_helpers.world_key_grant_url(grant_message:)
   end
 end

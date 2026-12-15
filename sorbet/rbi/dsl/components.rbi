@@ -7,8 +7,8 @@
 
 module Components
   # source://app/components/accept_world_key_grant_form.rb:4
-  sig { params(verified_grant: ::VerifiedWorldKeyGrant, invitation: ::WorldInvitation, attributes: T.untyped).void }
-  def AcceptWorldKeyGrantForm(verified_grant:, invitation:, **attributes); end
+  sig { params(verified_grant: ::VerifiedWorldKeyGrant, world_key: ::WorldKey, attributes: T.untyped).void }
+  def AcceptWorldKeyGrantForm(verified_grant:, world_key:, **attributes); end
 
   # source://app/components/accordion.rb:4
   sig do
@@ -431,6 +431,17 @@ module Components
   sig { params(report: ::Report, attributes: T.untyped).void }
   def ReportForm(report:, **attributes); end
 
+  # source://app/components/save_world_key_grant_form.rb:4
+  sig do
+    params(
+      verified_grant: ::VerifiedWorldKeyGrant,
+      invitation: ::WorldInvitation,
+      saved: T::Boolean,
+      attributes: T.untyped
+    ).void
+  end
+  def SaveWorldKeyGrantForm(verified_grant:, invitation:, saved: T.unsafe(nil), **attributes); end
+
   # source://app/components/select.rb:4
   sig do
     params(
@@ -653,8 +664,8 @@ module Components
 
   class << self
     # source://app/components/accept_world_key_grant_form.rb:4
-    sig { params(verified_grant: ::VerifiedWorldKeyGrant, invitation: ::WorldInvitation, attributes: T.untyped).void }
-    def AcceptWorldKeyGrantForm(verified_grant:, invitation:, **attributes); end
+    sig { params(verified_grant: ::VerifiedWorldKeyGrant, world_key: ::WorldKey, attributes: T.untyped).void }
+    def AcceptWorldKeyGrantForm(verified_grant:, world_key:, **attributes); end
 
     # source://app/components/accordion.rb:4
     sig do
@@ -1076,6 +1087,17 @@ module Components
     # source://app/components/report_form.rb:4
     sig { params(report: ::Report, attributes: T.untyped).void }
     def ReportForm(report:, **attributes); end
+
+    # source://app/components/save_world_key_grant_form.rb:4
+    sig do
+      params(
+        verified_grant: ::VerifiedWorldKeyGrant,
+        invitation: ::WorldInvitation,
+        saved: T::Boolean,
+        attributes: T.untyped
+      ).void
+    end
+    def SaveWorldKeyGrantForm(verified_grant:, invitation:, saved: T.unsafe(nil), **attributes); end
 
     # source://app/components/select.rb:4
     sig do

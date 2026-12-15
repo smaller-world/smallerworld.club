@@ -4,12 +4,16 @@
 class Views::WorldKeyGrants::Show < Views::Base
   # == Initialization ==
 
-  sig { params(verified_grant: VerifiedWorldKeyGrant, invitation: WorldInvitation).void }
-  def initialize(verified_grant:, invitation: verified_grant.build_invitation)
+  sig do
+    params(
+      world: World,
+      form: T.any(Components::AcceptWorldKeyGrantForm, Components::SaveWorldKeyGrantForm),
+    ).void
+  end
+  def initialize(world:, form:)
     super()
-    @verfied_grant = verified_grant
-    @invitation = invitation
-    @world = T.let(verified_grant.world!, World)
+    @world = world
+    @form = form
   end
 
   # == Template ==
@@ -28,10 +32,7 @@ class Views::WorldKeyGrants::Show < Views::Base
           end
         end
 
-        Components::AcceptWorldKeyGrantForm(
-          verified_grant: @verfied_grant,
-          invitation: @invitation,
-        )
+        render @form
       end
     end
   end
