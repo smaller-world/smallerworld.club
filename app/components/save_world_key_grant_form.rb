@@ -30,7 +30,7 @@ class Components::SaveWorldKeyGrantForm < Components::Base
       method: :post,
       **@attributes,
     ) do |form|
-      Components::Card(size: :sm, class: "max-w-sm mx-auto") do |card|
+      Components::Card(size: :sm, class: "max-w-sm mx-auto w-full") do |card|
         card.header do
           card.title do
             "it looks like you're not on the app yet!"

@@ -95,7 +95,7 @@ class Components::AppHeader < Components::Base
         items << MenuItem.new do |content|
           content.link_item_to(worlds_path) do
             Icon("huge/blocks")
-            span { "your worlds" }
+            span { "all worlds" }
           end
         end
       end
