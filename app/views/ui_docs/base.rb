@@ -10,7 +10,7 @@ class Views::UiDocs::Base < Views::Base
 
   sig { params(name: String, description: String, content: T.proc.void).void }
   def component_layout_for(name, description, &content)
-    Components::AppLayout(page_title: [ "ui docs", name ]) do |layout|
+    Components::AppLayout(page_title: [ "ui", name ]) do |layout|
       layout.with_navigation(class: "max-w-2xl") do |navigation_bar|
         navigation_bar.button_link_to(
           "all components",

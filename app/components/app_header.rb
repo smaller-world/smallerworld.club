@@ -94,7 +94,7 @@ class Components::AppHeader < Components::Base
       unless hotwire_native_app?
         items << MenuItem.new do |content|
           content.link_item_to(worlds_path) do
-            Icon("huge/dashboard-square-01")
+            Icon("huge/blocks")
             span { "your worlds" }
           end
         end
@@ -112,6 +112,14 @@ class Components::AppHeader < Components::Base
           content.link_item_to(admin_dashboard_path) do
             Icon("huge/wrench-01")
             span { "admin" }
+          end
+        end
+      end
+      if Rails.env.development?
+        items << MenuItem.new do |content|
+          content.link_item_to(ui_docs_path) do
+            Icon("huge/layers-01")
+            span { "ui components" }
           end
         end
       end

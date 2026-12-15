@@ -122,6 +122,12 @@ class WorldKeyGrantsController < ApplicationController
       world:,
       type: verified_grant.key_type,
     )
+    selection = params.permit(world_key: { subscribed_post_type_ids: [] })
+      .dig(:world_key, :subscribed_post_type_ids)
+    if selection
+      world_key.subscribed_post_type_ids = selection.grep(String).compact_blank
+    end
+
     if world_key.save
       flash[:celebrate] = true
       redirect_to(world, status: :see_other)

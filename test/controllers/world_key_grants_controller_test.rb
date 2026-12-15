@@ -35,7 +35,8 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting a key grant gives the recipient access to posts shared with its key type" do
-    @world.post_types.create!(name: "journal entry")
+    journal_type = @world.post_types.create!(name: "journal entry")
+    photo_type = @world.post_types.create!(name: "photo")
     other_type = @world.key_types.create!(name: "new friends", color: "green")
     create_post(world: @world, body: "shared by invitation", visible_to_key_type_ids: [ @key_type.id ])
     create_post(world: @world, body: "outside the invitation", visible_to_key_type_ids: [ other_type.id ])
@@ -45,11 +46,27 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
       post accept_world_key_grant_path(@grant_message), as: :turbo_stream
     end
     assert_redirected_to world_path(@world)
+    key = @recipient.world_keys.find_by!(world: @world)
+    assert_equal [ journal_type.id, photo_type.id ].sort, key.subscribed_post_type_ids.sort
 
     get world_posts_path(@world), headers: { "Turbo-Frame" => "posts" }
     assert_response :success
     assert_includes response.body, "shared by invitation"
     assert_not_includes response.body, "outside the invitation"
+  end
+
+  test "accepting a key grant with an empty subscription array mutes all current post types" do
+    @world.post_types.create!(name: "journal entry")
+    @world.post_types.create!(name: "photo")
+    sign_in_as(@recipient)
+
+    post accept_world_key_grant_path(@grant_message),
+      params: { world_key: { subscribed_post_type_ids: [] } },
+      headers: { "Accept" => Mime[:turbo_stream].to_s },
+      as: :json
+
+    assert_redirected_to world_path(@world), status: :see_other
+    assert_empty @recipient.world_keys.find_by!(world: @world).subscribed_post_type_ids
   end
 
   test "native sign-in returns to the original grant without accepting it" do
@@ -198,6 +215,8 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a direct invitation gives its recipient the invited type and links to their key" do
+    selected_type = @world.post_types.create!(name: "journal entry")
+    @world.post_types.create!(name: "photo")
     invitation = @world.invitations.create!(recipient: @recipient, key_type: @key_type)
     sign_in_as(@recipient)
 
@@ -205,12 +224,15 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to world_key_grant_path(@grant_message)
     follow_redirect!
     assert_select "button", text: "enter #{@world.name}"
-    post accept_world_key_grant_path(@grant_message), as: :turbo_stream
+    post accept_world_key_grant_path(@grant_message),
+      params: { world_key: { subscribed_post_type_ids: [ "", selected_type.id ] } },
+      as: :turbo_stream
 
     assert_redirected_to world_path(@world), status: :see_other
     key = @recipient.world_keys.find_by!(world: @world)
     assert_equal @key_type, key.type
     assert_equal invitation, key.invitation
+    assert_equal [ selected_type.id ], key.subscribed_post_type_ids
   end
 
   test "opening a grant when the friend already has a key redirects to the world" do

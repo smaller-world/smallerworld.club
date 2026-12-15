@@ -21,7 +21,7 @@ class Views::WorldKeyGrants::Show < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title:) do |app_layout|
-      app_layout.page_container(class: "max-w-sm") do
+      app_layout.page_container do
         span(class: "text-lg font-semibold text-center") do
           "you've been invited to:"
         end

@@ -105,8 +105,8 @@ class Views::Worlds::Show < Views::Base
                   controller: "confetti connection",
                   confetti_emoji_value: "🎉",
                   confetti_canvas_id_value: SmallerWorld.application.confetti_canvas_id,
+                  confetti_launch_once_after_turbo_load_value: ("" if @celebrate),
                   connection_delay_value: 1000,
-                  action: ("turbo:load@document->confetti#launch" if @celebrate),
                 },
               )
               if allowed_to?(:manage?, @world)

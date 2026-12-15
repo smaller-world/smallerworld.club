@@ -1,6 +1,6 @@
 import { type Controller } from "@hotwired/stimulus";
 
-const updateActions = (
+export const updateActions = (
   element: HTMLElement,
   update: (actions: DOMTokenList) => void,
 ): void => {

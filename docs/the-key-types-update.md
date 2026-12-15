@@ -112,11 +112,12 @@ the new rules in [post access](post-access.md).
 2. Verify key management on the release candidate (checkpoint 4). Exercise
    direct invitations, both choices in the key editor, revocation and rejoining,
    and key type settings.
-3. Verify audience reads and notification eligibility on the release candidate
-   (checkpoint 2). Implement explicit
-   [post-type subscriptions](#8-post-type-subscriptions) before the release
-   rehearsal.
-4. Rehearse the complete candidate and cut over (checkpoint 7). The local
+3. Complete [post-type subscriptions](#8-post-type-subscriptions). Split the two
+   grant flows first, then ship the signed-in picker and save behavior. Follow
+   with the native permission request in checkpoint 8c.
+4. Verify audience reads and notification eligibility on the release candidate
+   (checkpoint 2).
+5. Rehearse the complete candidate and cut over (checkpoint 7). The local
    database rehearsal in checkpoint 3 establishes the migration order and
    rollback behavior. The release rehearsal also covers the operational pause
    and the finished user flows.
@@ -156,7 +157,7 @@ approved exceptions. Keep the new reads on the feature branch until cutover.
   and author access. The feed and post card use that rule. Copied links keep
   their separate access path.
 - `Post#recipients` shares the key scope before moderation. `Post#subscribers`
-  adds moderation and reads the legacy mute column. Post reporting, reaction
+  applies moderation and respects post-type mutes. Post reporting, reaction
   reads and creation, and reply initiation already check post visibility.
   Replies use the same eligibility rule as reaction creation.
 - The old recipient picker and route are gone. The composer submits
@@ -186,8 +187,7 @@ Run the request and browser suites on the full candidate. Coverage includes
 filter visibility and fallback, both reaction deletion checks, removal of a
 forbidden card from an open feed, and returning to the filtered world or open
 composer picker after editing post types. Current notification eligibility is
-covered below. The explicit subscription migration and its verification are in
-[checkpoint 8](#8-post-type-subscriptions).
+covered below.
 
 Post notification messages use current audience, moderation, and subscription
 eligibility. The delivery job discards an ineligible pending notification. Job
@@ -386,12 +386,12 @@ candidate.
 
 ### 7. Rehearse and cut over
 
-Rehearse with the full release candidate, including checkpoint 8, and
-production-like data. Verify how to stop the old web and job processes, handle
-queued work, and keep legacy writers stopped through the switch. Verify the
-final backfill before activating the new read and write paths together. Check
-signed-in and phone-based key acceptance, old links, publishing, audience edits,
-and revocation on the candidate release.
+Rehearse with the full release candidate, and production-like data. Verify how
+to stop the old web and job processes, handle queued work, and keep legacy
+writers stopped through the switch. Verify the final backfill before activating
+the new read and write paths together. Check signed-in and phone-based key
+acceptance, old links, publishing, audience edits, and revocation on the
+candidate release.
 
 Plan rollback separately before and after owners can write using the new model.
 Before that point, rehearse restoring the pre-cutover state and verify the old
@@ -404,26 +404,54 @@ is live.
 
 ### 8. Post-type subscriptions
 
-Ship this checkpoint with key types. Complete it before checkpoint 7's full
-release rehearsal.
+Keep `world_keys.muted_post_type_ids`. The picker lets a friend explicitly
+choose subscriptions at acceptance. `WorldKey#subscribed_post_type_ids=` stores
+the world’s current post types minus the selected IDs as mutes. Post types
+created later are subscribed by default. Mutes affect notifications only. No
+subscription migration or backfill is needed.
 
-The current schema stores `muted_post_type_ids`. Subscriber selection uses the
-post's audience and excludes keys that mute its post type. The subscription
-accessors on `WorldKey` still use the mute array. The conversion below remains
-planned work.
+#### 8a. Separate key acceptance from saving an invitation
 
-Add `subscribed_post_type_ids`, backfill it in SQL with each key's current world
-post types minus its muted types, and drop `muted_post_type_ids` in the same
-transaction. Switch subscriber selection to explicit membership and remove the
-old model accessors and associations. Update development seeds and checks. New
-post types require opt-in for existing keys. Choose the initial subscriptions
-for newly issued keys before adding subscription defaults to the existing key
-issuance path.
+Landed locally in `506bc89e`. Signed-in acceptance uses a form bound to a
+`WorldKey`, while signed-out web saving uses a form bound to a
+`WorldInvitation`.
 
-Verify the backfill preserves each existing key's notification preferences for
-current post types. Verify new types require opt-in for existing keys, new keys
-get the agreed defaults, and queued delivery rechecks subscription, audience,
-and moderation eligibility.
+- **Signed in** — accept a verified grant into the current account by creating a
+  `WorldKey`. Direct invitations and saved invitations reach this same flow via
+  `WorldInvitationsController#show`.
+- **Signed out on the web** — save a `WorldInvitation` by phone number for later
+  redemption after installing the app and signing in or creating an account.
+  Preserve the web confirmation and install link. Saving neither creates a key
+  nor asks about notifications.
+- **Signed out in Hotwire Native** — require sign-in when opening the signed
+  grant. Sign-in and account registration return to the original signed grant
+  through the default authentication return URL. Skip saving an invitation.
+
+#### 8b. Choose subscriptions when accepting a key
+
+In the signed-in `Components::AcceptWorldKeyGrantForm`, group the world's post
+types under “notify me when there's a new” using shadcn checkbox cards with
+badge padding and `flex flex-wrap justify-center`. Check every current type by
+default. Hide the group when the world has no post types.
+
+Submit `world_key[subscribed_post_type_ids][]` and apply it through the
+subscription setter when creating the key. Drop blank values. An empty array or
+the form's blank-only submission mutes every current type. An omitted field
+keeps the original default of subscribing to every current type.
+
+Verify a partial selection through a direct invitation, full and empty
+selections through signed links, and a selection when redeeming an invitation
+saved by phone. Check that choosing zero types still lets the friend read posts
+shared with their key type. Recheck queued delivery eligibility for
+subscriptions, audience, and moderation during the release rehearsal.
+
+#### 8c. Request notification permission in Hotwire Native
+
+On submission in Hotwire Native, use the notifications bridge to request system
+push permission only when push notifications are disabled and at least one post
+type is selected. Ignore blank checkbox values. Keep key acceptance independent
+of the permission response. Verify bridge availability, OS permission states,
+and the timing of the request across the Turbo redirect after 8b is in place.
 
 ## Deprecations already on main
 
