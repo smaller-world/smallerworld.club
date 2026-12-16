@@ -13,6 +13,9 @@
   },
   "file_types": {
     "Ruby": ["rbi"],
+    "YAML+ERB": [
+      "smallerworld.club/config/{cache,database,push,queue,storage}.yml",
+    ],
   },
   "languages": {
     "CSS": {
