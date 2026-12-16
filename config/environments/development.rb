@@ -43,11 +43,20 @@ Rails.application.configure do
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = {
-    protocol: "https",
-    host: "kaibook.itskai.me",
-  }
+  # Use the Mac's private HTTPS hostname for links generated outside a request.
+  if (dev_host = ENV["DEV_HOST"].presence)
+    config.hosts << dev_host
+    config.action_mailer.default_url_options = {
+      protocol: "https",
+      host: dev_host,
+    }
+  else
+    config.action_mailer.default_url_options = {
+      protocol: "http",
+      host: "localhost",
+      port: 3000,
+    }
+  end
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
@@ -89,7 +98,7 @@ Rails.application.configure do
   config.file_watcher = ActiveSupport::EventedFileUpdateChecker
 
   # Allowed development hosts
-  config.hosts += [ /.+\.ngrok-free\.app/, "kaibook.itskai.me" ]
+  # config.hosts << /.+\.ngrok-free\.app/
 
   # Use Solid Queue in development
   config.active_job.queue_adapter = :solid_queue
