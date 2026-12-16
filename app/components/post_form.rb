@@ -57,7 +57,7 @@ class Components::PostForm < Components::Base
             post_draft_restoring_value: @restore_draft,
             action: token_list(
               "turbo:submit-end->haptic-bridge#vibrate" => !@restore_draft,
-              "turbo:submit-end->post-draft#clear" => @post.new_record?,
+              "turbo:submit-end->post-draft#maybeClear" => @post.new_record?,
               "turbo:load@document->post-draft#restore:once" => @post.new_record? && @restore_draft,
             ),
           },

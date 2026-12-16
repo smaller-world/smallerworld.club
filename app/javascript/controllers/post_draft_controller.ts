@@ -81,7 +81,7 @@ export default class PostDraftController extends Typed(
   // Clear the draft from local storage IF:
   // - Draft was not restored successfully
   // - Post was submitted successfully
-  clear(event: TurboSubmitEndEvent): void {
+  maybeClear(event: TurboSubmitEndEvent): void {
     const { success } = event.detail;
     if (
       (this.restoringValue && !success) ||
