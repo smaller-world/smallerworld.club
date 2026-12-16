@@ -304,6 +304,9 @@ module GeneratedPathHelpersModule
   def test_device_push_token_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def test_notification_fixture_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def test_sign_in_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

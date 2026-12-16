@@ -1,0 +1,2 @@
+db: bin/postgres
+web: bin/native-test-server web

@@ -88,6 +88,10 @@ run = [{ tasks = ["audit:ruby", "audit:js"] }]
 
 # == Testing ==
 
+[tasks.native-test-server]
+description = "Serve the native notification fixture over private Tailscale HTTPS"
+run = "bin/native-test-server"
+
 [tasks.test]
 description = "Run tests"
 usage = '''
