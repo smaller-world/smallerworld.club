@@ -16,9 +16,8 @@ setup = { usage = 'flag "--reset" help="Rebuild the database and seed data"', ru
 "setup:playwright" = { description = "Install Playwright Chromium headless shell and system dependencies", run = "bunx --bun playwright install chromium --only-shell --with-deps" }
 ci = { description = "Run all CI checks", run = "bin/ci --fail-fast" }
 postgres = { description = "Start a postgres container", run = "bin/postgres", alias = "pg" }
-dev = { description = "Start dev proceses", run = "bin/dev" }
+dev = { description = "Start dev processes", run = "bin/dev" }
 restart = { description = "Restart all processes", run = "bin/overmind restart", alias = "r" }
-tunnel = { description = "Start Cloudflare dev tunnel", run = "cloudflared tunnel run" }
 
 # == Rails shortcuts
 "rails:console" = { run = "bin/rails console", alias = "c" }
@@ -41,6 +40,10 @@ annotate = { run = "bin/annotaterb models" }
 "tapioca:dsl" = { run = "bin/tapioca dsl", alias = "dsl" }
 "tapioca:gem" = { run = "bin/tapioca gem" }
 tapioca = { run = [{ tasks = ["tapioca:dsl", "tapioca:gem"] }] }
+
+[tasks."setup:tailscale"]
+description = "Configure Rails for this Mac’s Tailscale hostname"
+run = "bin/setup-tailscale"
 
 # == Linting ==
 

@@ -1,0 +1,14 @@
+#!/bin/sh
+
+[ -n "$DEV_HOST" ] || exit 0
+
+if command -v tailscale >/dev/null 2>&1; then
+  exec tailscale serve 3000
+fi
+
+if [ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]; then
+  exec /Applications/Tailscale.app/Contents/MacOS/Tailscale serve 3000
+fi
+
+echo "Install Tailscale and make its CLI available on PATH." >&2
+exit 1

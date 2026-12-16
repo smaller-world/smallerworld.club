@@ -35,6 +35,27 @@ mise setup:actual_db_schema
 mise dev
 ```
 
+## optional private HTTPS with Tailscale
+
+By default, `mise dev` skips Tailscale and Rails generates links for
+`http://localhost:3000`.
+
+1. Install the Tailscale CLI or the macOS app in `/Applications`. Connect your
+   Mac to your tailnet and enable MagicDNS and HTTPS certificates. If you
+   already use
+   [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve), check
+   `tailscale serve status` for a conflicting HTTPS root route first.
+2. Run `mise setup:tailscale` to save the Mac’s hostname as `DEV_HOST` in the
+   ignored `mise.local.toml`. Rerun it when the hostname changes.
+3. Run `mise dev` to start Rails and Serve together. Overmind keeps the other
+   processes running if Serve exits. Use `mise tailscale-serve` when running
+   Rails separately. Remove `DEV_HOST` and restart development to disable Serve.
+
+For physical iPhone development, connect the phone to the same tailnet and run
+`mise setup:tailscale` separately in the iOS checkout before building. Only
+tailnet clients with access to the Mac can open these links. Public services
+cannot send webhooks to this hostname.
+
 ## verification
 
 run setup and all ci checks with rails' step-by-step output:
