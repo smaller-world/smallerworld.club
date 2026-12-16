@@ -10,7 +10,7 @@ export default class NotificationPermissionBridgeController extends BridgeCompon
   get(): void {
     this.send<{ permission: NotificationPermission }>("get", {}, ({ data }) => {
       const { permission } = data;
-      this.element.dataset.notificationPermission = permission;
+      document.body.dataset.notificationPermission = permission;
       this.dispatch("retrieved", { detail: { permission } });
       if (permission === "indeterminate") {
         this.dispatch("pending-authorization");

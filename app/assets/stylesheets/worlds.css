@@ -90,6 +90,6 @@
   }
 
   .world-enable-notifications-alert {
-    @apply gap-2;
+    @apply gap-2 not-notifications-disabled:hidden;
   }
 }

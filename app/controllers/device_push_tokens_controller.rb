@@ -34,21 +34,31 @@ class DevicePushTokensController < ApplicationController
   # PUT/PATCH /device/push_token
   def update
     respond_to do |format|
-      format.html do
-        current_device = Current.device!
-        device_params = params.expect(device: [ :push_token ])
-        if current_device.update(device_params)
-          redirect_back_or_to(worlds_path, notice: "push notifications enabled <3")
-        else
-          message = "Failed to update device push token"
-          if (error = current_device.errors.full_messages.first)
-            message = "#{message}: #{error}"
+      current_device = Current.device!
+      device_params = params.expect(device: [ :push_token ])
+      if current_device.update(device_params)
+        format.turbo_stream do
+          actions = T.let([], T::Array[ActiveSupport::SafeBuffer])
+          if current_device.push_token_previously_changed?
+            actions << append_toast(
+              "push notifications enabled <3",
+              type: :success,
+            )
           end
-          Sentry.capture_message(message)
-          redirect_back_or_to(
-            worlds_path,
-            alert: [ "failed to update push token", error ].compact.join(": "),
-          )
+          render turbo_stream: actions
+        end
+        format.json do
+          render json: { device_id: current_device.id }
+        end
+      else
+        error = current_device.errors.full_messages.first
+        Sentry.capture_message([ "Failed to update device push token", error ].compact.join(": "))
+        message = [ "failed to update push token", error ].compact.join(": ")
+        format.turbo_stream do
+          render turbo_stream: append_toast(message, type: :error), status: :unprocessable_content
+        end
+        format.json do
+          render json: { error: message }, status: :unprocessable_content
         end
       end
     end

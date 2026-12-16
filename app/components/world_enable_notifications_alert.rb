@@ -10,30 +10,22 @@ class Components::WorldEnableNotificationsAlert < Components::Base
     params(
       current_device: Device,
       title: String,
+      request_notification_permission: T::Boolean,
       attributes: T.untyped,
     ).void
   end
-  def initialize(current_device:, title:, **attributes)
+  def initialize(current_device:, title:, request_notification_permission: false, **attributes)
     super(**attributes)
     @current_device = current_device
     @title = title
+    @request_notification_permission = request_notification_permission
   end
 
   # == Template ==
 
   sig { override.void }
   def view_template
-    Components::Alert(**mix(
-      {
-        class: "world-enable-notifications-alert",
-        hidden: !@current_device.push_token?,
-        data: {
-          controller: "world-enable-notifications-alert",
-          action: "notifications-status:change@document->world-enable-notifications-alert#update",
-        },
-      },
-      @attributes,
-    )) do |alert|
+    Components::Alert(**mix({ class: "world-enable-notifications-alert" }, @attributes)) do |alert|
       Icon("huge/notification-01")
       alert.title do
         @title
@@ -49,11 +41,28 @@ class Components::WorldEnableNotificationsAlert < Components::Base
             class: "flex flex-col items-end",
             data: {
               controller: "device-push-token-form",
+              action: [
+                "turbo:submit-end->device-push-token-form#resetTokenOnFailure",
+                "turbo:submit-end->notifications-status#markPushTokenSavedOnSuccess",
+              ],
             },
           ) do |form|
             form.Field(:push_token).hidden(data: {
               device_push_token_form_target: "input",
             })
+            if @request_notification_permission
+              div(
+                hidden: true,
+                data: {
+                  turbo_temporary: true,
+                  controller: "notification-token-bridge",
+                  action: [
+                    "notification-permission-bridge:retrieved@document->notification-token-bridge#requestIfNeeded:once",
+                    "notification-token-bridge:retrieved->device-push-token-form#setInputValueAndSubmit",
+                  ],
+                },
+              )
+            end
             form.submit(
               data: {
                 controller: "notification-token-bridge",

@@ -10,6 +10,18 @@
   }
 }
 
+@custom-variant not-notifications-disabled {
+  body:not([data-notifications="disabled"]) & {
+    @slot;
+  }
+}
+
+@custom-variant not-notifications-enabled {
+  body:not([data-notifications="enabled"]) & {
+    @slot;
+  }
+}
+
 @custom-variant notification-permission-denied {
   body[data-notification-permission="denied"] & {
     @slot;

@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
+import type { TurboSubmitEndEvent } from "@hotwired/turbo";
 import { Typed } from "stimulus-typescript";
-
-import { type NotificationPermission } from "#helpers/notification_helpers";
 
 const values = {
   pushTokenSaved: Boolean,
@@ -15,12 +14,23 @@ export default class NotificationsStatusController extends Typed(
 ) {
   // == Actions ==
 
-  update({ detail }: CustomEvent<{ permission: NotificationPermission }>) {
+  update() {
+    const { notificationPermission } = this.element.dataset;
     const status =
-      detail.permission === "authorized" && this.pushTokenSavedValue
+      notificationPermission === "authorized" && this.pushTokenSavedValue
         ? "enabled"
         : "disabled";
-    this.element.dataset.notifications = status;
-    this.dispatch("change", { detail: { status } });
+    document.body.dataset.notifications = status;
+  }
+
+  markPushTokenSavedOnSuccess({ detail }: TurboSubmitEndEvent): void {
+    if (detail.success) {
+      this.markPushTokenSaved();
+    }
+  }
+
+  markPushTokenSaved(): void {
+    this.pushTokenSavedValue = true;
+    this.update();
   }
 }
