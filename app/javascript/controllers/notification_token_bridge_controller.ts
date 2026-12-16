@@ -15,7 +15,7 @@ type RequestReply = {
 };
 
 export default class NotificationTokenBridgeController extends Typed(
-  BridgeComponent,
+  BridgeComponent<HTMLElement>,
   { values },
 ) {
   static component = "notification-token";
@@ -29,6 +29,17 @@ export default class NotificationTokenBridgeController extends Typed(
 
   // == Actions ==
 
+  requestIfNeeded({
+    detail,
+  }: CustomEvent<{ permission: NotificationPermission }>) {
+    if (
+      detail.permission === "indeterminate" ||
+      detail.permission === "provisional"
+    ) {
+      this.request();
+    }
+  }
+
   request(event?: Event) {
     if (event) {
       event.stopImmediatePropagation();
@@ -39,6 +50,7 @@ export default class NotificationTokenBridgeController extends Typed(
       { provisional: this.provisionalValue },
       ({ data }) => {
         const { token, permission, error } = data;
+        document.body.dataset.notificationPermission = permission;
         if (token) {
           this.dispatch("retrieved", { detail: { token, permission } });
           return;

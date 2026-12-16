@@ -11,7 +11,9 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
     super(**attributes)
     @verified_grant = verified_grant
     @world_key = world_key
+
     @world = T.let(world_key.world!, World)
+    @post_types = T.let(@world.post_types.chronological.to_a, T::Array[PostType])
   end
 
   # == Template ==
@@ -25,10 +27,9 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
       method: :post,
       **@attributes,
     ) do |form|
-      Components::Card(size: :sm) do |card|
-        card.content do
-          post_types = @world_key.world!.post_types.chronological.to_a
-          if post_types.any?
+      if @post_types.any?
+        Components::Card(size: :sm) do |card|
+          card.content do
             Components::FieldSet(class: "gap-2") do |field_set|
               field_set.legend(class: "text-center font-heading mb-2") do
                 plain("notify me")
@@ -36,7 +37,7 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
                 span(class: "font-normal") { "when there's a new" }
               end
               form.Field(:subscribed_post_type_ids).checkboxes(
-                post_types,
+                @post_types,
                 class: "flex flex-row flex-wrap justify-center gap-2",
               ) do |choice|
                 choice.label(class: "w-auto max-w-full cursor-pointer") do
@@ -54,14 +55,26 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
               end
             end
           end
-        end
-        card.footer do
-          form.submit(size: :lg, class: "mx-auto") do |button|
-            button.inline_start_icon("huge/door-01")
-            span { "enter #{@world_key.world!.name}" }
+          card.footer do
+            submit_button(form:)
           end
         end
+      else
+        form.Field(:subscribed_post_type_ids).checkboxes([])
+        submit_button(form:)
       end
+    end
+  end
+
+  private
+
+  # == Helpers ==
+
+  sig { params(form: Components::Form[WorldKey]).returns(T.untyped) }
+  def submit_button(form:)
+    form.submit(size: :lg, class: "mx-auto") do |button|
+      button.inline_start_icon("huge/door-01")
+      span { "enter #{@world_key.world!.name}" }
     end
   end
 end

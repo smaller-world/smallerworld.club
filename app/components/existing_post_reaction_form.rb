@@ -45,9 +45,7 @@ class Components::ExistingPostReactionForm < Components::Base
         {
           data: {
             controller: "confetti",
-            action: token_list(
-              "turbo:submit-end->confetti#launchAfterSuccessfulSubmit" => @reaction.new_record?,
-            ),
+            action: token_list("turbo:submit-end->confetti#launchOnSuccess" => @reaction.new_record?),
             confetti_emoji_value: @emoji,
             confetti_canvas_id_value: SmallerWorld.application.confetti_canvas_id,
           },

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import type { TurboSubmitEndEvent } from "@hotwired/turbo";
 import { Typed } from "stimulus-typescript";
 
 const targets = {
@@ -19,6 +20,16 @@ export default class DevicePushTokenFormController extends Typed(
   }
 
   // == Actions ==
+
+  resetTokenOnFailure({ detail }: TurboSubmitEndEvent): void {
+    if (!detail.success) {
+      this.resetToken();
+    }
+  }
+
+  resetToken(): void {
+    this.inputTarget.value = "";
+  }
 
   setInputValueAndSubmit({ detail }: CustomEvent<{ token: string }>): void {
     const { token } = detail;

@@ -589,8 +589,15 @@ module Components
   def UppyGroup(value: T.unsafe(nil), max_number_of_files: T.unsafe(nil), required: T.unsafe(nil), invalid: T.unsafe(nil), preview_fit: T.unsafe(nil), allowed_file_types: T.unsafe(nil), dropzone_class: T.unsafe(nil), **attributes); end
 
   # source://app/components/world_enable_notifications_alert.rb:4
-  sig { params(current_device: ::Device, title: ::String, attributes: T.untyped).void }
-  def WorldEnableNotificationsAlert(current_device:, title:, **attributes); end
+  sig do
+    params(
+      current_device: ::Device,
+      title: ::String,
+      request_notification_permission: T::Boolean,
+      attributes: T.untyped
+    ).void
+  end
+  def WorldEnableNotificationsAlert(current_device:, title:, request_notification_permission: T.unsafe(nil), **attributes); end
 
   # source://app/components/world_form.rb:4
   sig { params(world: ::World, attributes: T.untyped).void }
@@ -1246,8 +1253,15 @@ module Components
     def UppyGroup(value: T.unsafe(nil), max_number_of_files: T.unsafe(nil), required: T.unsafe(nil), invalid: T.unsafe(nil), preview_fit: T.unsafe(nil), allowed_file_types: T.unsafe(nil), dropzone_class: T.unsafe(nil), **attributes); end
 
     # source://app/components/world_enable_notifications_alert.rb:4
-    sig { params(current_device: ::Device, title: ::String, attributes: T.untyped).void }
-    def WorldEnableNotificationsAlert(current_device:, title:, **attributes); end
+    sig do
+      params(
+        current_device: ::Device,
+        title: ::String,
+        request_notification_permission: T::Boolean,
+        attributes: T.untyped
+      ).void
+    end
+    def WorldEnableNotificationsAlert(current_device:, title:, request_notification_permission: T.unsafe(nil), **attributes); end
 
     # source://app/components/world_form.rb:4
     sig { params(world: ::World, attributes: T.untyped).void }

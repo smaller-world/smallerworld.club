@@ -11,6 +11,7 @@ class Views::Worlds::Show < Views::Base
       only_post_type: T.nilable(PostType),
       favorited: T::Boolean,
       celebrate: T::Boolean,
+      request_notification_permission: T::Boolean,
       new_post_dialog_open: T::Boolean,
       turbo_frame_request: T::Boolean,
     ).void
@@ -21,6 +22,7 @@ class Views::Worlds::Show < Views::Base
     only_post_type:,
     favorited:,
     celebrate:,
+    request_notification_permission:,
     new_post_dialog_open:,
     turbo_frame_request:
   )
@@ -30,6 +32,7 @@ class Views::Worlds::Show < Views::Base
     @only_post_type = only_post_type
     @favorited = favorited
     @celebrate = celebrate
+    @request_notification_permission = request_notification_permission
     @new_post_dialog_open = new_post_dialog_open
     @turbo_frame_request = turbo_frame_request
 
@@ -72,6 +75,7 @@ class Views::Worlds::Show < Views::Base
             Components::WorldEnableNotificationsAlert(
               current_device:,
               title: "hear abt new posts from #{@owner.name}!!",
+              request_notification_permission: @request_notification_permission,
             )
           end
         end
@@ -95,20 +99,32 @@ class Views::Worlds::Show < Views::Base
       app_layout.page_container(class: "max-w-lg") do
         div(class: "flex flex-col gap-6") do
           section(class: "flex flex-col items-center gap-2") do
-            div(class: "relative mt-2") do
+            div(
+              class: "relative mt-2",
+              data: {
+                controller: "confetti",
+                confetti_emoji_value: "🎉",
+                confetti_canvas_id_value: SmallerWorld.application.confetti_canvas_id,
+              },
+            ) do
               image_tag(
                 @world.page_icon_variant,
                 id: dom_id(@world, :page_icon),
                 class: "world-icon",
                 data: {
                   turbo_permanent: true,
-                  controller: "confetti connection",
-                  confetti_emoji_value: "🎉",
-                  confetti_canvas_id_value: SmallerWorld.application.confetti_canvas_id,
-                  confetti_launch_once_after_turbo_load_value: ("" if @celebrate),
-                  connection_delay_value: 1000,
+                  confetti_target: "position",
                 },
               )
+              if @celebrate
+                div(
+                  hidden: true,
+                  data: {
+                    turbo_temporary: true,
+                    action: "turbo:load@document->confetti#launch",
+                  },
+                )
+              end
               if allowed_to?(:manage?, @world)
                 Components::NewWorldKeyGrantButton(
                   world: @world,

@@ -34,6 +34,7 @@ class WorldsController < ApplicationController
         end
         favorited = cast_boolean(params[:favorited])
         celebrate = !!flash[:celebrate]
+        request_notification_permission = !!flash[:request_notification_permission]
         new_post_dialog_open = cast_boolean(params[:new_post])
         render Views::Worlds::Show.new(
           current_user:,
@@ -41,6 +42,7 @@ class WorldsController < ApplicationController
           only_post_type:,
           favorited:,
           celebrate:,
+          request_notification_permission:,
           new_post_dialog_open:,
           turbo_frame_request: turbo_frame_request?,
         )

@@ -122,14 +122,12 @@ class WorldKeyGrantsController < ApplicationController
       world:,
       type: verified_grant.key_type,
     )
-    selection = params.permit(world_key: { subscribed_post_type_ids: [] })
-      .dig(:world_key, :subscribed_post_type_ids)
-    if selection
-      world_key.subscribed_post_type_ids = selection.grep(String).compact_blank
-    end
-
-    if world_key.save
+    world_key_params = params.expect(world_key: [ subscribed_post_type_ids: [] ])
+    if world_key.update(world_key_params)
       flash[:celebrate] = true
+      if hotwire_native_ios? && world_key.subscribed_post_type_ids.any?
+        flash[:request_notification_permission] = true
+      end
       redirect_to(world, status: :see_other)
     else
       message = "failed to create world key"

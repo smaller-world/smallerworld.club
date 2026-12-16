@@ -4,7 +4,6 @@ import { confetti } from "@tsparticles/confetti/lazy";
 import { Typed } from "stimulus-typescript";
 
 import { particlePositionFor } from "#helpers/particles_helpers";
-import { addAction, removeAction } from "#helpers/stimulus_helpers";
 
 const targets = {
   position: HTMLElement,
@@ -14,7 +13,6 @@ const targets = {
 const values = {
   emoji: String,
   canvasId: String,
-  launchOnceAfterTurboLoad: Boolean,
 };
 
 export default class ConfettiController extends Typed(Controller<HTMLElement>, {
@@ -25,9 +23,6 @@ export default class ConfettiController extends Typed(Controller<HTMLElement>, {
 
   connect(): void {
     super.connect();
-    if (this.launchOnceAfterTurboLoadValue) {
-      addAction(this, "turbo:load@document", "launchOnceAfterTurboLoad");
-    }
     if (!this.canvasIdValue) {
       throw new Error("Missing canvasId value");
     }
@@ -56,18 +51,10 @@ export default class ConfettiController extends Typed(Controller<HTMLElement>, {
     });
   }
 
-  launchAfterSuccessfulSubmit(event: TurboSubmitEndEvent): void {
-    if (event instanceof CustomEvent && event.type == "turbo:submit-end") {
-      const { detail } = event as CustomEvent<{ success: boolean }>;
-      if (detail.success) {
-        this.launch();
-      }
+  launchOnSuccess(event: TurboSubmitEndEvent): void {
+    const { detail } = event;
+    if (detail.success) {
+      this.launch();
     }
-  }
-
-  launchOnceAfterTurboLoad(): void {
-    this.launchOnceAfterTurboLoadValue = false;
-    removeAction(this, "turbo:load@document", "launchOnceAfterTurboLoad");
-    this.launch();
   }
 }

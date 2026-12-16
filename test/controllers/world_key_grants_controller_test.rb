@@ -5,6 +5,7 @@ require "test_helper"
 
 class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   NATIVE_HEADERS = { "User-Agent" => "Hotwire Native iOS" }.freeze
+  NOTIFICATION_PERMISSION_TRIGGER = "[data-action~='notification-permission-bridge:retrieved@document->notification-token-bridge#requestIfNeeded:once']"
 
   setup do
     @world = worlds(:bobs_world_one)
@@ -43,7 +44,9 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(@recipient)
 
     assert_difference -> { @recipient.world_keys.count }, 1 do
-      post accept_world_key_grant_path(@grant_message), as: :turbo_stream
+      post accept_world_key_grant_path(@grant_message),
+        params: { world_key: { subscribed_post_type_ids: [ "", journal_type.id, photo_type.id ] } },
+        as: :turbo_stream
     end
     assert_redirected_to world_path(@world)
     key = @recipient.world_keys.find_by!(world: @world)
@@ -67,6 +70,76 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to world_path(@world), status: :see_other
     assert_empty @recipient.world_keys.find_by!(world: @world).subscribed_post_type_ids
+  end
+
+  test "accepting with a subscription on iOS requests notification permission on the first world visit" do
+    post_type = @world.post_types.create!(name: "journal entry")
+    sign_in_as(@recipient, device: devices(:sues_phone))
+
+    post accept_world_key_grant_path(@grant_message),
+      params: { world_key: { subscribed_post_type_ids: [ "", post_type.id ] } },
+      headers: NATIVE_HEADERS,
+      as: :turbo_stream
+
+    assert_redirected_to world_path(@world), status: :see_other
+    follow_redirect!(headers: NATIVE_HEADERS.dup)
+    assert_response :success
+    assert_select NOTIFICATION_PERMISSION_TRIGGER, count: 1
+
+    get world_path(@world), headers: NATIVE_HEADERS
+    assert_response :success
+    assert_select NOTIFICATION_PERMISSION_TRIGGER, count: 0
+  end
+
+  test "accepting with only the hidden subscription value on iOS skips the notification prompt" do
+    @world.post_types.create!(name: "journal entry")
+    sign_in_as(@recipient, device: devices(:sues_phone))
+
+    assert_difference -> { @recipient.world_keys.count }, 1 do
+      post accept_world_key_grant_path(@grant_message),
+        params: { world_key: { subscribed_post_type_ids: [ "" ] } },
+        headers: NATIVE_HEADERS,
+        as: :turbo_stream
+    end
+
+    assert_redirected_to world_path(@world), status: :see_other
+    follow_redirect!(headers: NATIVE_HEADERS.dup)
+    assert_response :success
+    assert_select NOTIFICATION_PERMISSION_TRIGGER, count: 0
+  end
+
+  test "accepting with another world's post type on iOS skips the notification prompt" do
+    @world.post_types.create!(name: "journal entry")
+    other_type = worlds(:bobs_world_two).post_types.create!(name: "photo")
+    sign_in_as(@recipient, device: devices(:sues_phone))
+
+    assert_difference -> { @recipient.world_keys.count }, 1 do
+      post accept_world_key_grant_path(@grant_message),
+        params: { world_key: { subscribed_post_type_ids: [ other_type.id ] } },
+        headers: NATIVE_HEADERS,
+        as: :turbo_stream
+    end
+
+    assert_redirected_to world_path(@world), status: :see_other
+    follow_redirect!(headers: NATIVE_HEADERS.dup)
+    assert_response :success
+    assert_select NOTIFICATION_PERMISSION_TRIGGER, count: 0
+  end
+
+  test "accepting with a subscription on the web skips the notification prompt" do
+    post_type = @world.post_types.create!(name: "journal entry")
+    sign_in_as(@recipient, device: devices(:sues_phone))
+
+    assert_difference -> { @recipient.world_keys.count }, 1 do
+      post accept_world_key_grant_path(@grant_message),
+        params: { world_key: { subscribed_post_type_ids: [ post_type.id ] } },
+        as: :turbo_stream
+    end
+
+    assert_redirected_to world_path(@world), status: :see_other
+    follow_redirect!
+    assert_response :success
+    assert_select NOTIFICATION_PERMISSION_TRIGGER, count: 0
   end
 
   test "native sign-in returns to the original grant without accepting it" do
@@ -251,7 +324,9 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
     existing_key = @recipient.world_keys.create!(world: @world, type: @key_type)
 
     assert_no_grant_writes do
-      post accept_world_key_grant_path(@grant_message), as: :turbo_stream
+      post accept_world_key_grant_path(@grant_message),
+        params: { world_key: { subscribed_post_type_ids: [ "" ] } },
+        as: :turbo_stream
     end
 
     assert_response :unprocessable_content
