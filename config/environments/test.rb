@@ -45,6 +45,13 @@ Rails.application.configure do
     host: "smallerworld.club",
   }
 
+  if ENV["NATIVE_TEST_SERVER"] == "1"
+    dev_host = ENV.fetch("DEV_HOST")
+    config.hosts = [ dev_host ]
+    config.active_job.queue_adapter = :test
+    config.action_mailer.default_url_options = { protocol: "https", host: dev_host }
+  end
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 

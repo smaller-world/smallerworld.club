@@ -15,4 +15,11 @@ if [ -e "$OVERMIND_SOCKET" ]; then
   rm "$OVERMIND_SOCKET"
 fi
 
+# Guard against a running native test server
+NATIVE_TEST_SOCKET="tmp/sockets/overmind.native-test.sock"
+if [ -S "$NATIVE_TEST_SOCKET" ] && ./bin/overmind status -s "$NATIVE_TEST_SOCKET" > /dev/null 2>&1; then
+  echo "Stop mise native-test-server before starting mise run dev." >&2
+  exit 1
+fi
+
 exec ./bin/overmind start -f ./Procfile.dev -c tunnel --no-port "$@"

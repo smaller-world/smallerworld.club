@@ -231,3 +231,24 @@ include needed.
 
 Native push notification delivery is intentionally untested for now — it needs
 careful mocking of the push services. Pick this up as a dedicated follow-up.
+
+## Native notification test server
+
+Run `mise run setup:tailscale` in both checkouts to configure the same private
+`DEV_HOST`. Keep Tailscale Funnel off and limit HTTPS access to trusted test
+users and devices. The test environment exposes an authentication bypass.
+
+Stop `mise run dev` before starting `mise native-test-server`. Both use the
+Mac’s private HTTPS port 443 and forward it to Rails on localhost port 3000.
+Start your Podman machine first. The test server starts PostgreSQL, builds the
+web assets, recreates `smallerworld_test` with fresh fixtures, and clears
+uploads in `tmp/storage`. Run the native server and the Rails test suite one at
+a time because they share the test database and upload directory.
+
+Run `mise run test:ui` from the iOS checkout with a physical iPhone connected
+and notification banners enabled. The runner automatically selects a sole
+connected physical iPhone. If multiple iPhones are connected, set `IOS_DEVICE`
+to an exact device name or hardware UDID, either for the command or in the iOS
+checkout’s gitignored `mise.local.toml` under `[env]`. Each run requests a fresh
+fixture over HTTPS. Stop the test server with Ctrl-C before restarting
+`mise run dev`.

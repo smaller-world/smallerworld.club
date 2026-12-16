@@ -182,6 +182,9 @@ Rails.application.routes.draw do
   if Rails.env.test? || defined?(Tapioca::Dsl::Pipeline)
     scope path: "/test", controller: :tests, as: :test do
       get "sign_in/:user_id", action: :sign_in, as: :sign_in
+      if (ENV["NATIVE_TEST_SERVER"] == "1") || defined?(Tapioca::Dsl::Pipeline)
+        match "notification_fixture", action: :notification_fixture, via: [ :get, :post ]
+      end
     end
   end
 end

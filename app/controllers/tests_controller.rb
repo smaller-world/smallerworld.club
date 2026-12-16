@@ -25,6 +25,19 @@ class TestsController < ApplicationController
     end
   end
 
+  # GET, POST /test/notification_fixture
+  sig { void }
+  def notification_fixture
+    return head(:not_found) unless ENV["NATIVE_TEST_SERVER"] == "1"
+
+    response.headers["X-Smaller-World-Test-Server"] = "1"
+    no_store
+    return head(:no_content) if request.get?
+
+    require Rails.root.join("test/notification_fixture").to_s
+    render json: NotificationFixture.create
+  end
+
   private
 
   # == Filters ==
