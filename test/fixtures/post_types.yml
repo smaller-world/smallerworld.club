@@ -1,3 +1,26 @@
+# rubocop:disable Layout/LineLength, Lint/RedundantCopDisableDirective
+# == Schema Information
+#
+# Table name: post_types
+#
+#  id         :uuid             not null, primary key
+#  icon       :string
+#  name       :string           not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  world_id   :uuid             not null
+#
+# Indexes
+#
+#  index_post_types_on_id_and_world_id  (id,world_id) UNIQUE
+#  index_post_types_on_world_id         (world_id)
+#  index_post_types_uniqueness          (world_id,name) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (world_id => worlds.id)
+#
+# rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
 bobs_second_journal_entry:
   world: bobs_world_two
   name: journal entry

@@ -25,6 +25,8 @@
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
 class PostType < ApplicationRecord
+  include NormalizesText
+
   # == Attributes ==
 
   sig { returns(T::Boolean) }
@@ -56,6 +58,10 @@ class PostType < ApplicationRecord
   def world!
     world or raise ActiveRecord::RecordNotFound, "Missing associated world"
   end
+
+  # == Normalizations ==
+
+  strips_text :name
 
   # == Validations ==
 

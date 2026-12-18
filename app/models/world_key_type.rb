@@ -24,6 +24,8 @@
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
 class WorldKeyType < ApplicationRecord
+  include NormalizesText
+
   # == Attributes ==
 
   enumerize :color, in: [ :green, :orange, :pink, :blue ]
@@ -45,6 +47,10 @@ class WorldKeyType < ApplicationRecord
   def world!
     world or raise ActiveRecord::RecordNotFound, "Missing associated world"
   end
+
+  # == Normalizations ==
+
+  strips_text :name
 
   # == Validations ==
 
