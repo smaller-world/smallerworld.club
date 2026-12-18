@@ -8,7 +8,7 @@ module WorldTestHelper
 
   # == Configuration ==
 
-  WORLD_ICON_PATH = T.let(Rails.root.join("test/fixtures/files/drew.png"), Pathname)
+  WORLD_ICON_PATH = T.let(Rails.root.join("db/seeds/images/drew.png"), Pathname)
 
   # == Methods ==
 

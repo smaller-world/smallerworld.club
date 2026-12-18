@@ -108,7 +108,7 @@ class KeyTypesCutoverTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     action = css_select("form#accept_world_key_grant_form").first["action"]
-    post action, as: :turbo_stream
+    post action, params: { world_key: { subscribed_post_type_ids: [ "", @type.id ] } }, as: :turbo_stream
     assert_redirected_to world_path(@world)
     key = @pending.reload.world_key
     assert_equal [ @world.id, @jane.id, @reused.id ], [ key.world_id, key.recipient_id, key.type_id ]
