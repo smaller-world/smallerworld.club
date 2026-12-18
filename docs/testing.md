@@ -100,10 +100,13 @@ destination and the target resource's public URL as expectations.
 - **Model tests** (`test/models/`, `ActiveSupport::TestCase`) — business rules
   exposed by a public model operation, such as which posts a key grants or what
   survives a failed write. These can use the real test database.
-- **Integration tests** (`test/controllers/`, `ActionDispatch::IntegrationTest`)
-  — a real request through routing → controller → policy → rendered Phlex HTML.
-  Because the app is server-rendered, these carry most flow coverage. Default
-  choice for "does this flow work."
+- **Controller tests** (`test/controllers/`, `ActionDispatch::IntegrationTest`)
+  — requests focused on one controller, including routing, policy checks, and
+  rendered Phlex HTML. Use the matching controller's file when another request
+  just verifies the outcome, such as reading the feed after revoking a key.
+- **Integration tests** (`test/integration/`, `ActionDispatch::IntegrationTest`)
+  — workflows or rules that span controllers, such as registration across
+  verification, account creation, and sign-out, or admin access across routes.
 - **System tests** (`test/system/`, `ApplicationSystemTestCase`) — a real
   browser via Capybara + Playwright. Use for critical user goals end to end and
   for browser behavior a request test cannot observe, such as resuming a draft

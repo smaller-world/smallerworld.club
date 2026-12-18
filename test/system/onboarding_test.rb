@@ -3,7 +3,7 @@
 
 require "application_system_test_case"
 
-class UsersTest < ApplicationSystemTestCase
+class OnboardingTest < ApplicationSystemTestCase
   test "a new phone number completes onboarding into a new account" do
     phone = Phonelib.parse("+14165551234")
 
