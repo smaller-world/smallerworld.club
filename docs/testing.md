@@ -143,15 +143,16 @@ These include the account-switching route and controller environment guards.
 `sue` (1 world, 2 devices). Reference them with `users(:bob)` / `users(:sue)`.
 Fixture worlds have real attached icons via Active Storage fixtures
 (`test/fixtures/active_storage/`), backed by the `test_fixtures` storage service
-and the file `test/fixtures/files/world_icon.png`. When adding a fixture world,
-add a matching attachment entry whose `record:` matches the world's fixture key.
+and portraits in `test/fixtures/files/` that link to the development seed
+images. When adding a fixture world, add a matching attachment entry whose
+`record:` matches the world's fixture key.
 
 ## Builder helpers
 
 Defined in `test/test_helpers/world_test_helper.rb`. Dumb and composable —
 combine them to express a scenario; they contain no conditional logic.
 
-- `create_world(owner:, name: nil)` — world with the canonical icon attached.
+- `create_world(owner:, name: nil)` — world with a seed portrait attached.
 - `create_member_key(world:, recipient:)` — gives the recipient a key of the
   world's `new friends` type. Set the post's audience explicitly when the test
   needs the recipient to see it.
