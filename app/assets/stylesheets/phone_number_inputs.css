@@ -23,10 +23,10 @@
     .iti__country-selector {
       /* Mirrors dropdown menu */
       @apply z-50;
-      @apply rounded-3xl bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-foreground/5 duration-100 outline-none;
+      @apply rounded-3xl bg-popover p-1.5 text-popover-foreground shadow-lg! ring-1 ring-foreground/5 duration-100 outline-none;
 
       /* Overrides */
-      @apply border-none;
+      @apply overflow-hidden border-none!;
     }
 
     .iti__search-input {
