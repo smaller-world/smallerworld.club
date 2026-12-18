@@ -242,9 +242,14 @@ users and devices. The test environment exposes an authentication bypass.
 Stop `mise run dev` before starting `mise native-test-server`. Both use the
 Mac’s private HTTPS port 443 and forward it to Rails on localhost port 3000.
 Start your Podman machine first. The test server starts PostgreSQL, builds the
-web assets, recreates `smallerworld_test` with fresh fixtures, and clears
-uploads in `tmp/storage`. Run the native server and the Rails test suite one at
-a time because they share the test database and upload directory.
+web assets, recreates `smallerworld_native_test` with fresh fixtures, and resets
+native uploads and fixture files under `tmp/native_storage`. Overmind manages
+PostgreSQL, Rails, and the Tailscale tunnel. The native database and files are
+available for inspection after shutdown and reset on the next launch.
+
+The Rails suite uses its own database and storage. For concurrent runs, start
+PostgreSQL independently with `bin/postgres` before launching the native server
+so stopping the native server leaves PostgreSQL running for the suite.
 
 Run `mise run test:ui` from the iOS checkout with a physical iPhone connected
 and notification banners enabled. The runner automatically selects a sole
