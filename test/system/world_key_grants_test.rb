@@ -4,21 +4,6 @@
 require "application_system_test_case"
 
 class WorldKeyGrantsTest < ApplicationSystemTestCase
-  setup do
-    @world = worlds(:bobs_world_one)
-    key_type = @world.key_types.create!(name: "close friends", color: "pink")
-    @grant_message = WorldKey.grant_message(key_type_id: key_type.id)
-  end
-
-  # Regression: scanning the QR code / opening the invite link used to bounce
-  # people to `root_url`. It must land on the world key grant show page.
-  test "opening the invite link in the browser shows the phone number field" do
-    visit world_key_grant_path(@grant_message)
-
-    assert_text @world.name
-    assert_field "world_invitation_recipient_phone_number"
-  end
-
   test "accepting the invite while signed in opens the world and shows a granted post" do
     recipient = users(:sue)
     world = create_world(owner: users(:bob))
@@ -88,7 +73,11 @@ class WorldKeyGrantsTest < ApplicationSystemTestCase
     link = find_button("copy invite link")["data-clipboard-copy-value"]
 
     Capybara.using_session(:invite_recipient) do
+      # Invite links used to redirect signed-out visitors to the home page.
       visit link
+      assert_text world.name
+      assert_field "world_invitation_recipient_phone_number"
+
       fill_in "world_invitation_recipient_phone_number", with: Phonelib.parse(recipient.phone_number).national
       click_button "save my invitation to my account!"
       assert_field "world_invitation_recipient_phone_number", disabled: true

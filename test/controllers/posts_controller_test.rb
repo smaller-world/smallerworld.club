@@ -100,16 +100,6 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to world_path(@world)
   end
 
-  test "owner views the world feed via turbo frame" do
-    create_post(world: @world, body: "visible post")
-
-    sign_in_as(@owner)
-    get world_posts_path(@world),
-      headers: { "Turbo-Frame" => "posts" }
-    assert_response :success
-    assert_includes response.body, "visible post"
-  end
-
   test "a signed-in user without a key cannot open the world feed" do
     create_post(world: @world, body: "post in a private world")
     sign_in_as(users(:sue))

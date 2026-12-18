@@ -35,20 +35,8 @@ class WorldTest < ActiveSupport::TestCase
     assert_empty World.search("").to_a
   end
 
-  test "creates an intro post on create" do
+  test "a new world starts with three key types and an intro post shared with all three" do
     world = create_world(owner: users(:sue), name: "Intro World")
-
-    post = world.posts.sole
-    assert_equal "welcome to my smaller world!", post.title
-    assert_equal "🌎", post.emoji
-    assert_equal "journal entry", post.type!.name
-
-    starter_type_ids = world.key_types.where(name: [ "chosen family", "new friends", "acquaintances" ]).ids
-    assert_equal starter_type_ids.sort, post.visible_to_key_type_ids.sort
-  end
-
-  test "persists the three starter key types for a new world" do
-    world = create_world(owner: users(:sue), name: "Starter Key Types World")
 
     expected = {
       "chosen family" => "pink",
@@ -56,6 +44,13 @@ class WorldTest < ActiveSupport::TestCase
       "acquaintances" => "blue",
     }
     assert_equal expected, world.reload.key_types.pluck(:name, :color).to_h
+
+    post = world.posts.sole
+    assert_equal "welcome to my smaller world!", post.title
+    assert_equal "🌎", post.emoji
+    assert_equal "journal entry", post.type!.name
+
+    assert_equal world.key_types.ids.sort, post.visible_to_key_type_ids.sort
   end
 
   test "defaults its name from the owner's first name" do
