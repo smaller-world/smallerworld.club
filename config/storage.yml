@@ -1,10 +1,11 @@
+<% native_test = ENV["NATIVE_TEST_SERVER"] == "1" %>
 test:
   service: Disk
-  root: <%= Rails.root.join("tmp/storage") %>
+  root: <%= Rails.root.join(native_test ? "tmp/native_storage/uploads" : "tmp/storage") %>
 
 test_fixtures:
   service: Disk
-  root: <%= Rails.root.join("tmp/storage_fixtures") %>
+  root: <%= Rails.root.join(native_test ? "tmp/native_storage/fixtures" : "tmp/storage_fixtures") %>
 
 local:
   service: Disk

@@ -2,95 +2,49 @@
 # frozen_string_literal: true
 
 require "fileutils"
-require "json"
-require "open3"
+require "tmpdir"
 
-host = ENV["DEV_HOST"]
-abort "Run mise run setup:tailscale first." unless host&.match?(/\A[a-z0-9-]+\.[a-z0-9-]+\.ts\.net\z/)
+Dir.chdir(File.expand_path("..", __dir__))
 
-tailscale = if File.executable?("/Applications/Tailscale.app/Contents/MacOS/Tailscale")
-  "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-else
-  "tailscale"
-end
-
-def tailscale_json(cli, *args)
-  output, status = Open3.capture2(cli, *args, "--json")
-  abort("Check that Tailscale is connected and its CLI is available.") unless status.success?
-  JSON.parse(output)
-end
-
-status = tailscale_json(tailscale, "status")
-unless status["BackendState"] == "Running" && status.dig("Self", "DNSName")&.delete_suffix(".") == host
-  abort "Connect Tailscale and run mise run setup:tailscale for this Mac."
-end
-
-def check_port
-  if system("lsof", "-nP", "-tiTCP:3000", "-sTCP:LISTEN", out: File::NULL)
-    abort("Port 3000 is in use. Stop mise run dev or the other test server first.")
-  end
-end
-
-def existing_serve?(cli, host)
-  endpoint = "#{host}:443"
-  config = tailscale_json(cli, "serve", "status")
-  configurations = [ config, *config.fetch("Foreground", {}).values ]
-  abort("Turn off Funnel for #{endpoint} before starting the private test server.") if
-    configurations.any? { |entry| entry.dig("AllowFunnel", endpoint) }
-
-  listeners = configurations.select { |entry| entry.dig("TCP", "443") }
-  return false if listeners.empty?
-
-  if listeners.one? && listeners.first.dig("TCP", "443", "HTTPS") &&
-      %w[http://127.0.0.1:3000 http://localhost:3000].include?(listeners.first.dig("Web", endpoint, "Handlers", "/", "Proxy"))
-    return true
-  end
-
-  abort("Tailscale Serve already has a conflicting HTTPS port 443 configuration.")
-end
-
-development_socket = "tmp/sockets/overmind.development.sock"
-if File.socket?(development_socket) &&
-    system("bin/overmind", "status", "-s", development_socket, out: File::NULL, err: File::NULL)
-  abort "Stop mise run dev before starting mise native-test-server."
-end
-
-check_port
-existing_serve?(tailscale, host)
 unless ARGV == [ "web" ]
+  host = ENV["DEV_HOST"]
+  abort "Run mise run setup:tailscale first." unless host&.match?(/\A[a-z0-9-]+\.[a-z0-9-]+\.ts\.net\z/)
+
+  development_socket = "tmp/sockets/overmind.development.sock"
+  if File.socket?(development_socket) &&
+      system("bin/overmind", "status", "-s", development_socket, out: File::NULL, err: File::NULL)
+    abort "Stop mise run dev before starting mise native-test-server."
+  end
+
   exec("bin/overmind", "start", "-f", "Procfile.native-test", "-s", "tmp/sockets/overmind.native-test.sock", "--no-port")
 end
 
+# The local PostgreSQL instance is shared across checkouts. Keep the lock open
+# across exec so another native server cannot reset the database while Rails runs.
+lock_path = File.join(Dir.tmpdir, "smallerworld-native-test-server.lock")
+lock = File.open(lock_path, File::WRONLY | File::CREAT, 0o600)
+abort "Another native test server is running." unless lock.flock(File::LOCK_EX | File::LOCK_NB)
+
 abort "PostgreSQL is unavailable. Check the db process and Podman." unless system("bin/await-postgres")
 
-# Use the local test database even when URL overrides are set.
+# Use the local native test database even when URL overrides are set.
 ENV.delete("DATABASE_URL")
 ENV.delete("PRIMARY_DATABASE_URL")
 ENV.update("RAILS_ENV" => "test", "RACK_ENV" => "test", "NATIVE_TEST_SERVER" => "1")
 abort "Could not build test assets." unless system("bun", "run", "--parallel", "build", "build:css")
-check_port
+
+verify_database = <<~'RAILS'
+  configs = ActiveRecord::Base.configurations.configs_for(env_name: Rails.env)
+  expected = { host: "localhost", port: 5432, database: "smallerworld_native_test" }
+  unless Rails.env.test? && configs.size == 1 && configs.first.name == "primary" &&
+      configs.first.configuration_hash.slice(*expected.keys) == expected
+    abort "Expected only the local smallerworld_native_test database."
+  end
+RAILS
+abort "Could not verify the native test database." unless system("bin/rails", "runner", verify_database)
+
+FileUtils.rm_rf("tmp/native_storage")
 abort "Could not prepare the native test database." unless
   system("bin/rails", "db:drop", "db:create", "db:schema:load", "db:fixtures:load")
 
-FileUtils.rm_rf("tmp/storage")
-
-check_port
-reuse_serve = existing_serve?(tailscale, host)
-children = []
-begin
-  children << Process.spawn("bin/rails", "server", "-b", "127.0.0.1", "-p", "3000", "-P", "tmp/pids/native-test-server.pid")
-  children << Process.spawn(tailscale, "serve", "3000") unless reuse_serve
-  puts "Native test server starting at https://#{host}"
-  pid, status = Process.wait2(-1)
-  children.delete(pid)
-  exit(status.exitstatus || 1)
-rescue Interrupt
-  # Both children belong to this invocation.
-ensure
-  children.each do |pid|
-    Process.kill("TERM", pid)
-  rescue Errno::ESRCH
-    next
-  end
-  children.each { |pid| Process.wait(pid) }
-end
+exec("bin/rails", "server", "-b", "127.0.0.1", "-p", "3000", "-P", "tmp/pids/native-test-server.pid", lock.fileno => lock)

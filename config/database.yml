@@ -70,7 +70,7 @@ development:
 test:
   primary:
     <<: *development_primary
-    database: smallerworld_test
+    database: <%= ENV["NATIVE_TEST_SERVER"] == "1" ? "smallerworld_native_test" : "smallerworld_test" %>
   # The v1 database is used for migration purposes only and is never queried in
   # test. We declare it so `connects_to database: { ... v1 }` resolves, but it
   # is never actually connected to.
