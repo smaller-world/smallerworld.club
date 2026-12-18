@@ -21,26 +21,29 @@ class Components::FieldSet < Components::Base
   end
 
   sig do
-    params(variant: Symbol, attributes: T.untyped, content: T.proc.void).void
+    params(element: Symbol, variant: Symbol, attributes: T.untyped, content: T.proc.void).void
   end
-  def legend(variant: :legend, **attributes, &content)
+  def legend(element: :legend, variant: :legend, **attributes, &content)
     unless variant.in?(LEGEND_VARIANTS)
       raise InvalidParameter.new(parameter: :variant, value: variant)
     end
 
-    super(
-      **mix(
-        {
-          class: "field-legend",
-          data: {
-            slot: "field-legend",
-            variant:,
-          },
+    legend_attributes = mix(
+      {
+        class: "field-legend",
+        data: {
+          slot: "field-legend",
+          variant:,
         },
-        attributes,
-      ),
-      &content
+      },
+      attributes,
     )
+    case element
+    when :legend
+      super(**legend_attributes, &content)
+    else
+      public_send(element, **legend_attributes, &content)
+    end
   end
 
   sig { params(attributes: T.untyped, content: T.nilable(T.proc.void)).void }

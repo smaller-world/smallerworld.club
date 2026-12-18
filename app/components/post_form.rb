@@ -278,7 +278,7 @@ class Components::PostForm < Components::Base
     Components::Card(size: :sm, data: { controller: "checkbox-mirror" }) do |card|
       card.content(class: "flex flex-col gap-4") do
         Components::FieldSet(class: "flex-row items-start") do |field_set|
-          field_set.legend(variant: :label, class: "mb-0 font-heading") do
+          field_set.legend(element: :span, variant: :label, class: "mb-0 font-heading") do
             "shared with..."
           end
           form.Field(:visible_to_key_type_ids).checkboxes(
@@ -318,7 +318,7 @@ class Components::PostForm < Components::Base
         end
 
         Components::FieldSet(class: "flex-row items-start not-has-checked:hidden") do |field_set|
-          field_set.legend(variant: :label, class: "mb-0 font-heading text-sm") do
+          field_set.legend(element: :span, variant: :label, class: "mb-0 font-heading text-sm") do
             "and also..."
           end
           form.Field(:visible_to_user_ids).checkboxes(
@@ -352,7 +352,7 @@ class Components::PostForm < Components::Base
         end
 
         Components::FieldSet(class: "flex-row items-start not-has-checked:hidden") do |field_set|
-          field_set.legend(variant: :label, class: "mb-0 font-heading text-sm") do
+          field_set.legend(element: :span, variant: :label, class: "mb-0 font-heading text-sm") do
             "but not with..."
           end
           form.Field(:hidden_from_user_ids).checkboxes(
@@ -387,8 +387,8 @@ class Components::PostForm < Components::Base
 
         Components::FieldSeparator()
 
-        Components::FieldSet(class: "flex-row flex-wrap items-start gap-0") do |field_set|
-          field_set.legend(variant: :label, class: "mb-0 font-heading") do
+        Components::FieldSet(class: "flex-row flex-wrap gap-0") do |field_set|
+          field_set.legend(element: :span, variant: :label, class: "mb-0.5 font-heading") do
             "notifications"
           end
           previously_notified_user_ids = @post.notifications.pluck(:recipient_id).to_set
@@ -396,10 +396,7 @@ class Components::PostForm < Components::Base
             field.content(class: "flex-initial") do
               form.label_for(
                 :notify_by_default,
-                class: [
-                  "font-normal inline",
-                  "group-not-has-checked/field:text-muted-foreground",
-                ],
+                class: "font-normal inline group-not-has-checked/field:text-muted-foreground",
               ) do
                 span(class: "group-not-has-checked/field:hidden") { "on" }
                 span(class: "group-has-checked/field:hidden") { "off" }
