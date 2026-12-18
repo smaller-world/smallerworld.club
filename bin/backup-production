@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+if [[ $# != 1 || -z "$1" ]]; then
+  echo "Usage: bin/backup-production DIRECTORY" >&2
+  exit 64
+fi
+mkdir -p -- "$1"
+directory=$(cd -- "$1" && pwd -P)
+cd "$(dirname "$0")/.."
+identity="$HOME/.config/age/smallerworld.key"
+mkdir -p "$(dirname "$identity")"
+if [[ ! -e "$identity" ]]; then
+  age-keygen -o "$identity"
+  echo "Store a separate secure copy of $identity for recovery." >&2
+fi
+recipient=$(age-keygen -y "$identity")
+archive="$directory/smallerworld-production-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
+partial=$(mktemp "$directory/.partial.XXXXXXXX")
+trap 'rm -f "$partial"' EXIT
+
+# Read encrypted credentials without booting the production application.
+# Only the pg_dump child receives connection settings. Keep secrets out of argv.
+bundle exec ruby -ractive_support -ractive_support/encrypted_configuration -ruri -e '
+  credentials = ActiveSupport::EncryptedConfiguration.new(
+    config_path: "config/credentials/production.yml.enc",
+    key_path: "config/credentials/production.key",
+    env_key: "RAILS_MASTER_KEY",
+    raise_if_missing_key: true
+  )
+  begin
+    pooler_url = credentials.database.session_pooler_url
+    abort "Missing database.session_pooler_url in production credentials" if pooler_url.to_s.empty?
+    url = URI.parse(pooler_url)
+  rescue URI::InvalidURIError
+    abort "Invalid production database URL"
+  end
+  decode = URI::DEFAULT_PARSER.method(:unescape)
+  env = {
+    "PGHOST" => url.hostname,
+    "PGPORT" => (url.port || 5432).to_s,
+    "PGUSER" => decode.call(url.user),
+    "PGPASSWORD" => decode.call(url.password),
+    "PGDATABASE" => decode.call(url.path.delete_prefix("/")),
+    "PGSSLMODE" => "require",
+    "PGCONNECT_TIMEOUT" => "15"
+  }
+  exec env, "pg_dump", "--no-password", "--format=custom", "--schema=public"
+' | age -r "$recipient" > "$partial"
+
+# Read the entire payload, including the encrypted stream authentication tag.
+age -d -i "$identity" "$partial" | pg_restore --file=/dev/null
+ln "$partial" "$archive"
+cd "$directory"
+shasum -a 256 "$(basename "$archive")" > "$archive.sha256"
+echo "$archive"
