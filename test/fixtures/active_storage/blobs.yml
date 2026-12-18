@@ -1,1 +1,3 @@
-world_icon_blob: <%= ActiveStorage::FixtureSet.blob filename: "world_icon.png", service_name: "test_fixtures" %>
+alex_world_icon_blob: <%= ActiveStorage::FixtureSet.blob filename: "alex.png", service_name: "test_fixtures" %>
+blair_world_icon_blob: <%= ActiveStorage::FixtureSet.blob filename: "blair.png", service_name: "test_fixtures" %>
+casey_world_icon_blob: <%= ActiveStorage::FixtureSet.blob filename: "casey.png", service_name: "test_fixtures" %>

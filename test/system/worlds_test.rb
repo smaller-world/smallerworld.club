@@ -86,7 +86,7 @@ class WorldsTest < ApplicationSystemTestCase
     click_link "create your world"
 
     fill_in "world[name]", with: world_name
-    attach_file "world_icon", file_fixture("world_icon.png"), make_visible: true
+    attach_file "world_icon", file_fixture("ellis.png"), make_visible: true
     click_button "crop and continue"
     find("input[name='world[icon]']", visible: false, wait: 10) { |input| input.value.present? }
     find(:button, text: /\Acreate /).click

@@ -8,11 +8,11 @@ module WorldTestHelper
 
   # == Configuration ==
 
-  WORLD_ICON_PATH = T.let(Rails.root.join("test/fixtures/files/world_icon.png"), Pathname)
+  WORLD_ICON_PATH = T.let(Rails.root.join("test/fixtures/files/drew.png"), Pathname)
 
   # == Methods ==
 
-  # Creates a world owned by `owner` with the canonical icon attached
+  # Creates a world owned by `owner` with the seed portrait attached
   # (icon is a required attachment).
   sig { params(owner: User, name: T.nilable(String)).returns(World) }
   def create_world(owner:, name: nil)
@@ -21,7 +21,7 @@ module WorldTestHelper
     world.post_types = PostType.default_types
     world.icon.attach(
       io: File.open(WORLD_ICON_PATH),
-      filename: "world_icon.png",
+      filename: WORLD_ICON_PATH.basename.to_s,
       content_type: "image/png",
     )
     world.save!

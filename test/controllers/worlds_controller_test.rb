@@ -70,7 +70,7 @@ class WorldsControllerTest < ActionDispatch::IntegrationTest
         world: {
           name: "Fresh World",
           blurb: "a new place",
-          icon: fixture_file_upload("world_icon.png", "image/png"),
+          icon: fixture_file_upload("ellis.png", "image/png"),
         },
       }
     end
