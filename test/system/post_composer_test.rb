@@ -10,9 +10,9 @@ class PostComposerTest < ApplicationSystemTestCase
     owner = users(:bob)
     eligible_friend = users(:sue)
     muted_friend = users(:jane)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     key_type = create_member_key(world:, recipient: eligible_friend).type!
-    post_type = world.post_types.find_by!(name: "journal entry")
+    post_type = post_types(:bobs_second_journal_entry)
     poem = world.post_types.find_by!(name: "poem")
     world.keys.find_by!(recipient: eligible_friend).update!(muted_post_type_ids: [ poem.id ])
     world.keys.create!(recipient: muted_friend, type: key_type, muted_post_type_ids: [ post_type.id ])
@@ -58,10 +58,10 @@ class PostComposerTest < ApplicationSystemTestCase
       phone_number: "+14165550177",
       time_zone_name: "America/Toronto",
     )
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     key_type = create_member_key(world:, recipient: excluded_friend).type!
     create_member_key(world:, recipient: same_type_friend)
-    other_type = world.key_types.find_by!(name: "chosen family")
+    other_type = world_key_types(:bobs_chosen_family)
     world.keys.create!(recipient: other_friend, type: other_type)
 
     sign_in_as(owner)
@@ -103,7 +103,7 @@ class PostComposerTest < ApplicationSystemTestCase
     owner = users(:bob)
     hidden_friend = users(:sue)
     included_friend = users(:jane)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     selected_type = create_member_key(world:, recipient: hidden_friend).type!
     unselected_type = world.key_types.create!(name: "close friends", color: "pink")
     world.keys.create!(recipient: included_friend, type: unselected_type)
@@ -148,7 +148,7 @@ class PostComposerTest < ApplicationSystemTestCase
 
   test "owner resumes a draft and publishes with its sharing and notification choices" do
     owner = users(:bob)
-    world = create_world(owner:, name: "Draft World")
+    world = worlds(:bobs_world_two)
     friend = users(:sue)
     included_friend = users(:jane)
     create_member_key(world:, recipient: friend)
@@ -241,7 +241,7 @@ class PostComposerTest < ApplicationSystemTestCase
   test "resuming a draft preserves an explicitly silent audience with notifications on by default" do
     owner = users(:bob)
     friend = users(:sue)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     key_type = create_member_key(world:, recipient: friend).type!
     body = "a quiet update"
 
@@ -289,7 +289,7 @@ class PostComposerTest < ApplicationSystemTestCase
     owner = users(:bob)
     queued_friend = users(:sue)
     new_friend = users(:jane)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     type = create_member_key(world:, recipient: queued_friend).type!
     create_member_key(world:, recipient: new_friend)
     post = create_post(world:, visible_to_key_type_ids: [ type.id ], user_ids_to_notify: [ queued_friend.id ])
@@ -324,7 +324,7 @@ class PostComposerTest < ApplicationSystemTestCase
   test "editing shows a muted friend as shared and removes the stale notification selection on save" do
     owner = users(:bob)
     friend = users(:sue)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: friend)
     post = create_post(world:, visible_to_key_type_ids: [ key.type_id ], user_ids_to_notify: [ friend.id ])
     notify_button = "button[aria-label='shared with #{friend.name} with a notification']"
@@ -359,7 +359,7 @@ class PostComposerTest < ApplicationSystemTestCase
   test "editing shows a notification already sent to a friend who later muted the post type" do
     owner = users(:bob)
     friend = users(:sue)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: friend)
     post = create_post(world:, visible_to_key_type_ids: [ key.type_id ], user_ids_to_notify: [ friend.id ])
     post.notifications.find_by!(recipient: friend).update!(delivered_at: Time.current)
@@ -377,7 +377,7 @@ class PostComposerTest < ApplicationSystemTestCase
     owner = users(:bob)
     delivered_friend = users(:sue)
     queued_friend = users(:jane)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: delivered_friend)
     create_member_key(world:, recipient: queued_friend)
     post = create_post(

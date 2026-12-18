@@ -43,7 +43,7 @@ class PostTest < ActiveSupport::TestCase
   setup do
     @owner = users(:bob)
     @friend = users(:sue)
-    @world = create_world(owner: @owner, name: "Visibility World")
+    @world = worlds(:bobs_world_two)
     @diary_type = @world.post_types.create!(name: "diary")
   end
 
@@ -57,7 +57,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "a current key alone does not grant access to a post" do
-    create_typed_friend_key
+    create_member_key(world: @world, recipient: @friend)
     post = create_post(world: @world)
 
     assert_not_includes Post.visible_to(@friend), post
@@ -70,21 +70,21 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "the key audience includes a friend with a selected key type" do
-    key = create_typed_friend_key
+    key = create_member_key(world: @world, recipient: @friend)
     post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id ])
 
     assert_includes Post.visible_to(@friend), post
   end
 
   test "the key audience includes a friend selected individually" do
-    create_typed_friend_key
+    create_member_key(world: @world, recipient: @friend)
     post = create_post(world: @world, visible_to_user_ids: [ @friend.id ])
 
     assert_includes Post.visible_to(@friend), post
   end
 
   test "an individual exclusion overrides a selected key type" do
-    key = create_typed_friend_key
+    key = create_member_key(world: @world, recipient: @friend)
     post = create_post(
       world: @world,
       visible_to_key_type_ids: [ key.type_id ],
@@ -95,7 +95,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "an individual exclusion overrides an individual inclusion" do
-    create_typed_friend_key
+    create_member_key(world: @world, recipient: @friend)
     post = create_post(
       world: @world,
       visible_to_user_ids: [ @friend.id ],
@@ -106,7 +106,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "an individual inclusion stops applying when the key is revoked" do
-    key = create_typed_friend_key
+    key = create_member_key(world: @world, recipient: @friend)
     post = create_post(world: @world, visible_to_user_ids: [ @friend.id ])
     assert Post.visible_to(@friend).exists?(post.id)
     key.destroy!
@@ -114,17 +114,16 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "an individual inclusion cannot use a key from another world" do
-    key = create_typed_friend_key
+    key = create_member_key(world: @world, recipient: @friend)
     post = create_post(world: @world, visible_to_user_ids: [ @friend.id ])
     key.destroy!
-    other_world = create_world(owner: @owner, name: "Other World")
-    create_typed_friend_key(world: other_world)
+    worlds(:bobs_world_one).keys.create!(recipient: @friend, type: world_key_types(:bobs_close_friends))
 
     assert_not_includes Post.visible_to(@friend), post
   end
 
   test "individual exceptions only save IDs for current key holders" do
-    create_typed_friend_key
+    create_member_key(world: @world, recipient: @friend)
     ids = [ @friend.id, users(:jane).id, SecureRandom.uuid ]
     post = create_post(world: @world, visible_to_user_ids: ids, hidden_from_user_ids: ids)
 
@@ -133,7 +132,7 @@ class PostTest < ActiveSupport::TestCase
   end
 
   test "editing a post removes individual exceptions for a revoked key" do
-    key = create_typed_friend_key
+    key = create_member_key(world: @world, recipient: @friend)
     ids = [ @friend.id ]
     post = create_post(world: @world, visible_to_user_ids: ids, hidden_from_user_ids: ids)
     key.destroy!
@@ -142,12 +141,5 @@ class PostTest < ActiveSupport::TestCase
 
     assert_empty post.reload.visible_to_user_ids
     assert_empty post.hidden_from_user_ids
-  end
-
-  private
-
-  def create_typed_friend_key(world: @world)
-    type = WorldKeyType.create!(world:, name: "close friends", color: "pink")
-    world.keys.create!(recipient: @friend, type_id: type.id)
   end
 end

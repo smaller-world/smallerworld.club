@@ -41,7 +41,7 @@ class ReportTest < ActiveSupport::TestCase
     @owner = users(:bob)
     @reporter = users(:sue)
     @admin = users(:jane)
-    @world = create_world(owner: @owner)
+    @world = worlds(:bobs_world_two)
     @post = create_post(world: @world)
   end
 

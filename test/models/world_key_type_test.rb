@@ -27,8 +27,8 @@ require "test_helper"
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
 class WorldKeyTypeTest < ActiveSupport::TestCase
   setup do
-    @world = create_world(owner: users(:bob))
-    @type = @world.key_types.find_by!(name: "new friends")
+    @world = worlds(:bobs_world_two)
+    @type = world_key_types(:bobs_new_friends)
   end
 
   test "an active key blocks deletion of its type" do

@@ -6,7 +6,7 @@ require "test_helper"
 class WorldKeyTypesControllerTest < ActionDispatch::IntegrationTest
   test "an owner cannot delete the last key type even when it is unused" do
     world = worlds(:bobs_world_one)
-    key_type = world.key_types.create!(name: "new friends", color: "green")
+    key_type = world_key_types(:bobs_close_friends)
     sign_in_as(world.owner!)
 
     delete world_key_type_path(key_type)

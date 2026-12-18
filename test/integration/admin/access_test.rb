@@ -11,7 +11,7 @@ module Admin
     end
 
     test "admin routes return 403 to signed-in non-admins" do
-      world = create_world(owner: users(:sue))
+      world = worlds(:sues_world)
       key = create_member_key(world:, recipient: @user)
       reported_post = create_post(world:, visible_to_key_type_ids: [ key.type_id ])
       report = reported_post.reports.create!(reporter: @user, category: "spam")

@@ -7,7 +7,7 @@ class ReactionsTest < ApplicationSystemTestCase
   test "adding a reaction updates the post without a full reload" do
     owner = users(:bob)
     friend = users(:sue)
-    world = create_world(owner:, name: "Live React World")
+    world = worlds(:bobs_world_two)
     key_type = WorldKeyType.create!(world:, name: "close friends", color: "pink")
     world.keys.create!(recipient: friend, type_id: key_type.id)
     create_post(world:, body: "react to me", visible_to_key_type_ids: [ key_type.id ])

@@ -6,7 +6,7 @@ require "test_helper"
 class PostTypesControllerTest < ActionDispatch::IntegrationTest
   test "owner returns to the form after submitting a duplicate post type" do
     owner = users(:bob)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     sign_in_as(owner)
 
     assert_no_difference -> { world.post_types.count } do
@@ -19,7 +19,7 @@ class PostTypesControllerTest < ActionDispatch::IntegrationTest
 
   test "an owner cannot delete the last post type or its posts" do
     world = worlds(:bobs_world_one)
-    type = world.post_types.create!(name: "journal entry")
+    type = post_types(:bobs_first_journal_entry)
     post = create_post(world:)
     sign_in_as(world.owner!)
 

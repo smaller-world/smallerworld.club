@@ -2,9 +2,11 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "timeout"
+require "test_helpers/concurrent_request_test_helper"
 
 class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::IntegrationTest
+  include ConcurrentRequestTestHelper
+
   test "signed in users cannot request a verification code" do
     sign_in_as(users(:bob))
     session_cookie = cookies[:session_id]
@@ -122,44 +124,17 @@ class PhoneNumberVerificationRequestsControllerTest < ActionDispatch::Integratio
     user = users(:bob)
     verification_request = PhoneNumberVerificationRequest.create_test_mock_for!(user, verified: false)
     clients = [ open_session, open_session ]
-    ready = Queue.new
-    proceed = Queue.new
-    find = PhoneNumberVerificationRequest.method(:find)
-    threads = T.let([], T::Array[Thread])
-
-    # Both HTTP requests load the pending record before either can consume it.
-    # No sleeps or mocked verification results: the real verification and session
-    # creation run against the database, including any consumption locking.
-    synchronized_find = lambda do |*args|
-      record = find.call(*args)
-      ready << true
-      proceed.pop
-      record
-    end
 
     assert_difference -> { user.sessions.count }, 1 do
-      PhoneNumberVerificationRequest.stub(:find, synchronized_find) do
-        threads = clients.map do |client|
-          Thread.new do
-            client.post verify_phone_number_verification_request_path(verification_request),
-              params: {
-                phone_number_verification_request: {
-                  verification_code: verification_request.verification_code,
-                  phone_number_owner: { time_zone_name: user.time_zone_name },
-                },
-              },
-              as: :turbo_stream
-          end
-        end
-
-        Timeout.timeout(10) do
-          clients.each { ready.pop }
-          clients.each { proceed << true }
-          threads.each(&:value)
-        end
-      ensure
-        threads.each { |thread| thread.kill if thread.alive? }
-        threads.each(&:join)
+      race_requests_after_loading(clients, PhoneNumberVerificationRequest) do |client|
+        client.post verify_phone_number_verification_request_path(verification_request),
+          params: {
+            phone_number_verification_request: {
+              verification_code: verification_request.verification_code,
+              phone_number_owner: { time_zone_name: user.time_zone_name },
+            },
+          },
+          as: :turbo_stream
       end
     end
 

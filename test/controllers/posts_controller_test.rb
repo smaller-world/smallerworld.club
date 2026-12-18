@@ -10,7 +10,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @owner = T.let(users(:bob), User)
-    @world = T.let(create_world(owner: @owner, name: "Posting World"), World)
+    @world = T.let(worlds(:bobs_world_two), World)
   end
 
   # == Tests ==
@@ -147,7 +147,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "opening the new post composer waits for the world's key types review" do
     create_member_key(world: @world, recipient: users(:sue))
     @world.update!(key_types_review_cutoff: 1.day.ago)
-    post_type = @world.post_types.find_by!(name: "journal entry")
+    post_type = post_types(:bobs_second_journal_entry)
     sign_in_as(@owner)
 
     get new_world_post_path(@world, type_id: post_type.id)
@@ -159,7 +159,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "publishing waits for the world's key types review" do
     create_member_key(world: @world, recipient: users(:sue))
     @world.update!(key_types_review_cutoff: 1.day.ago)
-    post_type = @world.post_types.find_by!(name: "journal entry")
+    post_type = post_types(:bobs_second_journal_entry)
     sign_in_as(@owner)
 
     assert_no_difference -> { @world.posts.count } do
@@ -175,7 +175,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "a stale edit cannot change a post or its audience during the world's key types review" do
     key = create_member_key(world: @world, recipient: users(:sue))
     shared_post = create_post(world: @world, body: "original post", visible_to_key_type_ids: [ key.type_id ])
-    other_type = @world.key_types.find_by!(name: "chosen family")
+    other_type = world_key_types(:bobs_chosen_family)
     @world.update!(key_types_review_cutoff: Time.current)
     sign_in_as(@owner)
 
@@ -193,9 +193,9 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     friend = users(:sue)
     other_friend = users(:jane)
     key = create_member_key(world: @world, recipient: friend)
-    other_type = @world.key_types.find_by!(name: "chosen family")
+    other_type = world_key_types(:bobs_chosen_family)
     @world.keys.create!(recipient: other_friend, type: other_type)
-    post_type = @world.post_types.find_by!(name: "journal entry")
+    post_type = post_types(:bobs_second_journal_entry)
     body = "post for new friends"
     create_post(world: @world, body: "post for chosen family", visible_to_key_type_ids: [ other_type.id ])
 
@@ -224,10 +224,9 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "publishing keeps only key types from the post's world" do
-    other_world = create_world(owner: @owner, name: "Other World")
-    foreign_type = WorldKeyType.create!(world: other_world, name: "close friends", color: "pink")
+    foreign_type = world_key_types(:bobs_close_friends)
     local_type = WorldKeyType.create!(world: @world, name: "close friends", color: "pink")
-    post_type = @world.post_types.find_by!(name: "journal entry")
+    post_type = post_types(:bobs_second_journal_entry)
     sign_in_as(@owner)
 
     assert_difference -> { @world.posts.count }, 1 do

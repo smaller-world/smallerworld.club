@@ -6,7 +6,7 @@ require "application_system_test_case"
 class WorldKeyGrantsTest < ApplicationSystemTestCase
   test "accepting the invite while signed in opens the world and shows a granted post" do
     recipient = users(:sue)
-    world = create_world(owner: users(:bob))
+    world = worlds(:bobs_world_two)
     body = "a journal entry for invited friends"
     key_type = world.key_types.create!(name: "close friends", color: "pink")
     create_post(world:, body:, visible_to_key_type_ids: [ key_type.id ])
@@ -31,8 +31,8 @@ class WorldKeyGrantsTest < ApplicationSystemTestCase
 
   test "a signed-in friend can accept a key without subscribing to any visible post types" do
     recipient = users(:sue)
-    world = create_world(owner: users(:bob))
-    key_type = world.key_types.find_by!(name: "new friends")
+    world = worlds(:bobs_world_two)
+    key_type = world_key_types(:bobs_new_friends)
     body = "a journal entry the friend can read without notifications"
     create_post(world:, body:, visible_to_key_type_ids: [ key_type.id ])
     grant_message = WorldKey.grant_message(key_type_id: key_type.id)
@@ -51,16 +51,16 @@ class WorldKeyGrantsTest < ApplicationSystemTestCase
     assert_current_path world_path(world)
     assert_text body
     key = recipient.world_keys.find_by!(world:)
-    assert_equal [ world.post_types.find_by!(name: "journal entry").id ], key.muted_post_type_ids
+    assert_equal [ post_types(:bobs_second_journal_entry).id ], key.muted_post_type_ids
   end
 
   test "a signed-out friend saves and redeems the key type selected by the owner" do
     owner = users(:bob)
     recipient = users(:sue)
     recipient.update!(email_address: "sue@example.com", email_address_confirmed_at: Time.current)
-    world = create_world(owner:, name: "Phone Invitation World")
-    shared_type = world.key_types.find_by!(name: "chosen family")
-    other_type = world.key_types.find_by!(name: "new friends")
+    world = worlds(:bobs_world_two)
+    shared_type = world_key_types(:bobs_chosen_family)
+    other_type = world_key_types(:bobs_new_friends)
     create_post(world:, body: "an invitation-only poem", visible_to_key_type_ids: [ shared_type.id ])
     create_post(world:, body: "a post for other friends", visible_to_key_type_ids: [ other_type.id ])
     create_post(world:, type_name: "poem", visible_to_key_type_ids: [ shared_type.id ])

@@ -7,9 +7,8 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
   test "deleting an account removes its saved post exceptions and preserves other users' exceptions" do
     user = users(:sue)
     other_friend = users(:jane)
-    owner = users(:bob)
-    current_world = create_world(owner:, name: "current world")
-    former_world = create_world(owner:, name: "former world")
+    current_world = worlds(:bobs_world_two)
+    former_world = worlds(:bobs_world_one)
     posts = [ current_world, former_world ].map do |world|
       membership = create_member_key(world:, recipient: user)
       other_membership = create_member_key(world:, recipient: other_friend)

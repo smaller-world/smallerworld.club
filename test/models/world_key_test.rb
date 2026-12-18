@@ -37,7 +37,7 @@ require "test_helper"
 
 class WorldKeyTest < ActiveSupport::TestCase
   setup do
-    @world = create_world(owner: users(:bob), name: "Key Test World")
+    @world = worlds(:bobs_world_two)
     @recipient = users(:sue)
   end
 
@@ -69,8 +69,7 @@ class WorldKeyTest < ActiveSupport::TestCase
   end
 
   test "rejects a key type from another world" do
-    other_world = worlds(:bobs_world_one)
-    type = other_world.key_types.create!(name: "close friends", color: "pink")
+    type = world_key_types(:bobs_close_friends)
     key = @world.keys.build(recipient: @recipient, type_id: type.id)
 
     assert_not_predicate key, :valid?
@@ -86,7 +85,7 @@ class WorldKeyTest < ActiveSupport::TestCase
 
   test "preserves access only to posts the friend would lose when changing key types" do
     key = create_member_key(world: @world, recipient: @recipient)
-    new_type = @world.key_types.find_by!(name: "chosen family")
+    new_type = world_key_types(:bobs_chosen_family)
     old_type_post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id ])
     shared_post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id, new_type.id ])
     excluded_post = create_post(
@@ -106,7 +105,7 @@ class WorldKeyTest < ActiveSupport::TestCase
     older_key = @world.keys.create!(recipient: @recipient, type: @world.key_types.first!)
     create_post(world: @world, visible_to_key_type_ids: [ older_key.type_id ])
 
-    newer_world = create_world(owner: users(:bob), name: "Newer Key Test World")
+    newer_world = worlds(:bobs_world_one)
     newer_key = newer_world.keys.create!(recipient: @recipient, type: newer_world.key_types.first!)
     travel_to 1.minute.from_now do
       create_post(world: newer_world, visible_to_key_type_ids: [ newer_key.type_id ])

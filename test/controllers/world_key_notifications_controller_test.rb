@@ -8,7 +8,7 @@ class WorldKeyNotificationsControllerTest < ActionDispatch::IntegrationTest
   PERMISSION_TRIGGER = "[data-action~='notification-permission-bridge:retrieved@document->notification-token-bridge#requestIfNeeded:once']"
 
   setup do
-    @world = create_world(owner: users(:bob))
+    @world = worlds(:bobs_world_two)
     @recipient = users(:sue)
     @key = create_member_key(world: @world, recipient: @recipient)
     @visible = create_post(world: @world, visible_to_key_type_ids: [ @key.type_id ]).type!

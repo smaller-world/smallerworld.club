@@ -36,8 +36,8 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "world invitations include account and phone matches without duplicates" do
-    world = create_world(owner: users(:sue))
-    key_type = world.key_types.create!(name: "close friends", color: "pink")
+    world = worlds(:sues_world)
+    key_type = world_key_types(:sues_new_friends)
     direct = world.invitations.create!(recipient: @user, key_type:)
     phone_world = create_world(owner: users(:sue), name: "another world")
     phone_key_type = phone_world.key_types.create!(name: "close friends", color: "pink")
@@ -62,8 +62,8 @@ class UserTest < ActiveSupport::TestCase
       email_address: "alex@example.com",
       time_zone_name: "America/Toronto",
     )
-    world = create_world(owner: users(:sue))
-    key_type = world.key_types.create!(name: "close friends", color: "pink")
+    world = worlds(:sues_world)
+    key_type = world_key_types(:sues_new_friends)
     invitation = world.invitations.create!(recipient:, key_type:)
 
     assert_no_difference "WorldInvitation.count" do
@@ -121,7 +121,7 @@ class UserTest < ActiveSupport::TestCase
   test "record_app_visit! saves the visit and enqueues a badge update with pending notifications" do
     freeze_time do
       @user.update!(app_last_visited_at: 1.minute.ago)
-      post = create_post(world: create_world(owner: users(:sue)))
+      post = create_post(world: worlds(:sues_world))
       post.notifications.create!(recipient: @user)
 
       assert_enqueued_with(job: ClearUserBadgeCountsJob, args: [ @user ]) do
@@ -143,7 +143,7 @@ class UserTest < ActiveSupport::TestCase
   test "record_app_visit! skips the badge update for notifications from before the previous visit" do
     freeze_time do
       @user.update!(app_last_visited_at: 1.minute.ago)
-      post = create_post(world: create_world(owner: users(:sue)))
+      post = create_post(world: worlds(:sues_world))
       post.notifications.create!(recipient: @user, created_at: 2.minutes.ago)
 
       assert_no_enqueued_jobs(only: ClearUserBadgeCountsJob) do

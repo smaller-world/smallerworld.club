@@ -1,0 +1,24 @@
+bobs_close_friends:
+  world: bobs_world_one
+  name: close friends
+  color: pink
+
+bobs_chosen_family:
+  world: bobs_world_two
+  name: chosen family
+  color: pink
+
+bobs_new_friends:
+  world: bobs_world_two
+  name: new friends
+  color: green
+
+bobs_acquaintances:
+  world: bobs_world_two
+  name: acquaintances
+  color: blue
+
+sues_new_friends:
+  world: sues_world
+  name: new friends
+  color: green

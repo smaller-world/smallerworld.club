@@ -30,7 +30,7 @@ class KeyTypesCutoverTest < ActionDispatch::IntegrationTest
       type_id: @custom.id,
     }).first.fetch("id")
     @second_key = WorldKey.insert!({ world_id: @second_world.id, recipient_id: @jane.id }).first.fetch("id")
-    @type = @world.post_types.create!(name: "journal entry")
+    @type = post_types(:bobs_first_journal_entry)
     @post = create_post(world: @world, body: "historical journal")
     @db.execute(<<~SQL.squish)
       INSERT INTO post_type_grants (world_id, world_key_id, post_type_id, created_at)
