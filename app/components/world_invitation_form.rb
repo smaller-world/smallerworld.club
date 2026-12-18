@@ -37,8 +37,8 @@ class Components::WorldInvitationForm < Components::Base
         form.Field(:recipient_id).hidden
       end
 
-      Components::FieldSet() do |field_set|
-        field_set.legend(variant: :label) do
+      Components::FieldSet(class: "gap-2") do |field_set|
+        field_set.legend(variant: :label, class: "mb-2") do
           "pick a key to give to #{@recipient.name}"
         end
         form.Field(:key_type_id).radios(world.key_types.alphabetical) do |choice|

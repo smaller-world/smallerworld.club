@@ -35,7 +35,7 @@ class Components::WorldKeyTypeForm < Components::Base
       )
 
       Components::FieldSet(class: "gap-2") do |field_set|
-        field_set.legend(variant: :label, class: "mb-0") do
+        field_set.legend(variant: :label, class: "mb-2") do
           "key color"
         end
         form.Field(:color).radios(WorldKeyType.color.values, class: "flex flex-row") do |choice|

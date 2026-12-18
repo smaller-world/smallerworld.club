@@ -40,8 +40,8 @@ class Components::WorldKeyForm < Components::Base
         @attributes,
       ),
     ) do |form|
-      Components::FieldSet() do |field_set|
-        field_set.legend(variant: :label) do
+      Components::FieldSet(class: "gap-2") do |field_set|
+        field_set.legend(variant: :label, class: "mb-2") do
           "key type"
         end
         form.Field(:type_id).radios(

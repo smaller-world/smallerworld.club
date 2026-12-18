@@ -45,11 +45,12 @@ class Components::WorldKeyGrantForm < Components::Base
         end
         form.Field(:key_type_id).radios(
           @world.key_types.alphabetical,
-          class: if @world.key_types.size.even?
-                   "grid-cols-[min-content_min-content] place-content-center"
-                 else
-                   "flex flex-wrap justify-center"
-                 end,
+          class:
+            if @world.key_types.size.even?
+              "grid-cols-[min-content_min-content] place-content-center"
+            else
+              "flex flex-wrap justify-center"
+            end,
         ) do |choice|
           choice.label(
             class: "size-28 cursor-pointer has-data-checked:border-key-foreground",
@@ -127,10 +128,7 @@ class Components::WorldKeyGrantForm < Components::Base
 
   sig { params(form: Components::Form[WorldKeyGrant]).returns(T.untyped) }
   def qr_code_frame(form:)
-    turbo_frame_tag(
-      "world_key_grant_form_qr_code",
-      class: "world-key-grant-form-qr-code-frame",
-    ) do
+    turbo_frame_tag("world_key_grant_form_qr_code", class: "world-key-grant-form-qr-code-frame") do
       if @grant.valid? && (key_type_id = @grant.key_type_id)
         url = grant_url(key_type_id:)
 

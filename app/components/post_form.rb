@@ -110,8 +110,8 @@ class Components::PostForm < Components::Base
 
   sig { params(form: Components::Form[Post]).void }
   def type_row(form)
-    div(class: "flex gap-4 justify-between") do
-      div(class: "flex gap-0.5") do
+    div(class: "flex flex-col gap-1") do
+      div(class: "flex gap-0") do
         form.wrapped(
           form.field(:type_id).select(
             @post.world_post_types.select(:id, :icon, :name),
@@ -124,7 +124,7 @@ class Components::PostForm < Components::Base
               ),
             },
           ) do |select|
-            select.with_trigger do
+            select.with_trigger(class: "post-form-select-trigger") do
               "post type"
             end
             select.with_content(class: "w-fit") do |select_content|
@@ -142,6 +142,7 @@ class Components::PostForm < Components::Base
           end,
           label: false,
           error: false,
+          class: "w-auto",
         )
         button_link_to(
           "edit",
@@ -154,6 +155,7 @@ class Components::PostForm < Components::Base
           },
         )
       end
+      form.error_for(:type_id, class: "text-xs")
     end
   end
 

@@ -83,12 +83,13 @@
 
   .post-form {
     @apply data-post-draft-restoring-value:loading;
+  }
 
-    [name="post[type_id]"] {
-      [data-slot="select-trigger"] {
-        @apply border border-border bg-background dark:bg-transparent;
-        @apply hover:bg-muted hover:text-foreground dark:hover:bg-input/30;
-      }
+  .post-form-select-trigger {
+    @apply bg-background dark:bg-transparent;
+
+    &:not([aria-invalid="true"]) {
+      @apply border border-border;
     }
   }
 
