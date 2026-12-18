@@ -18,7 +18,7 @@ class UserReportsControllerTest < ActionDispatch::IntegrationTest
   test "reporting an account removes all world keys in both directions" do
     unrelated_key = create_member_key(world: @world, recipient: users(:jane))
     reported_key = @world.keys.find_by!(recipient: @reporter)
-    Deprecated::PostTypeGrant.create!(world_key: reported_key, post_type: @world.post_types.create!(name: "journal entry"))
+    Deprecated::PostTypeGrant.create!(world_key: reported_key, post_type: post_types(:bobs_first_journal_entry))
     assert_difference "Report.count", 1 do
       assert_difference "WorldKey.count", -@keys.size do
         assert_no_difference "World.count" do

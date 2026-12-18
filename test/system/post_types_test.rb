@@ -6,7 +6,7 @@ require "application_system_test_case"
 class PostTypesTest < ApplicationSystemTestCase
   test "post type filter gear returns the owner to the selected feed" do
     owner = users(:bob)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     journal = create_post(world:, body: "a journal post")
     create_post(world:, type_name: "poem", body: "a poem post")
     filtered_path = world_path(world, post_type_id: journal.type_id)
@@ -40,7 +40,7 @@ class PostTypesTest < ApplicationSystemTestCase
 
   test "editing and creating post types return the owner to the open picker" do
     owner = users(:bob)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     journal = create_post(world:)
     poem = world.post_types.find_by!(name: "poem")
     filtered_path = world_path(world, post_type_id: journal.type_id)

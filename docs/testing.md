@@ -142,13 +142,51 @@ These include the account-switching route and controller environment guards.
 
 ## Fixtures
 
-`test/fixtures/users.yml` defines two users: `bob` (2 worlds, 1 device) and
-`sue` (1 world, 2 devices). Reference them with `users(:bob)` / `users(:sue)`.
-Fixture worlds have real attached icons via Active Storage fixtures
-(`test/fixtures/active_storage/`), backed by the `test_fixtures` storage service
-and portraits in `test/fixtures/files/` that link to the development seed
-images. When adding a fixture world, add a matching attachment entry whose
-`record:` matches the world's fixture key.
+Start with the records in `test/fixtures/`. Rails loads them for every test. Use
+fixture labels for relationships and lookups. Keep the state that explains the
+scenario in the test itself.
+
+```mermaid
+flowchart LR
+  bob["bob"] -->|owns| one["bobs_world_one"]
+  bob -->|owns| two["bobs_world_two"]
+  bob -->|uses| bp["bobs_phone"]
+  sue["sue"] -->|owns| sw["sues_world"]
+  sue -->|uses| sp["sues_phone"]
+  sue -->|uses| st["sues_tablet"]
+  jane["jane (no worlds or devices)"]
+```
+
+| World            | Post type labels                                                        | Key type labels                                                |
+| ---------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `bobs_world_one` | `bobs_first_journal_entry`                                              | `bobs_close_friends`                                           |
+| `bobs_world_two` | `bobs_second_journal_entry`, `bobs_poem`, `bobs_invitation`, `bobs_ask` | `bobs_chosen_family`, `bobs_new_friends`, `bobs_acquaintances` |
+| `sues_world`     | `sues_journal_entry`                                                    | `sues_new_friends`                                             |
+
+Use Bob's second world for the standard types, his first for a single type or a
+second world with the same owner, and Sue's for a different owner. Jane can
+create her first world. A key type alone grants no access. Everyone starts
+without keys, invitations, or posts. Create those records where the test needs
+them so the audience and starting access are clear.
+
+```ruby
+world = worlds(:bobs_world_two)
+friend = users(:sue)
+key = create_member_key(world:, recipient: friend)
+post = create_post(world:, visible_to_key_type_ids: [ key.type_id ])
+```
+
+Use `post_types(:bobs_second_journal_entry)` or
+`world_key_types(:bobs_chosen_family)` when you need a specific type. Fixture
+loading skips creation callbacks. Use `create_world` when the intro post,
+creation time, or creation callbacks matter.
+
+Fixture worlds have real icons via `test/fixtures/active_storage/`, backed by
+the `test_fixtures` storage service and portraits in `test/fixtures/files/` that
+link to development seed images. Add a matching attachment with the world's
+fixture label as its `record:` when adding a world. Update this map when the
+shared setup changes. Run `mise run tapioca:dsl` when adding a fixture file so
+Sorbet knows its accessor.
 
 ## Builder helpers
 

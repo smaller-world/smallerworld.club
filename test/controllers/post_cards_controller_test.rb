@@ -6,7 +6,7 @@ require "test_helper"
 class PostCardsControllerTest < ActionDispatch::IntegrationTest
   test "an individually excluded key holder cannot read the post card" do
     friend = users(:sue)
-    world = create_world(owner: users(:bob))
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: friend)
     body = "Private card text"
     post = create_post(world:, body:, visible_to_key_type_ids: [ key.type_id ], hidden_from_user_ids: [ friend.id ])
@@ -20,7 +20,7 @@ class PostCardsControllerTest < ActionDispatch::IntegrationTest
 
   test "the post card is visible to a recipient and forbidden to a user without a key" do
     friend = users(:sue)
-    world = create_world(owner: users(:bob))
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: friend)
     body = "Post shared through its card"
     shared_post = create_post(world:, body:, visible_to_key_type_ids: [ key.type_id ])

@@ -7,7 +7,7 @@ class PostReportsControllerTest < ActionDispatch::IntegrationTest
   test "reporting a post hides it from the reporter but keeps it visible to its author" do
     author = users(:bob)
     reporter = users(:sue)
-    world = create_world(owner: author)
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: reporter)
     body = "Post that will be reported"
     reported_post = create_post(world:, body:, visible_to_key_type_ids: [ key.type_id ])

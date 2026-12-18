@@ -72,7 +72,7 @@ class DeliverNotificationJobTest < ActiveJob::TestCase
   def assert_queued_notification_discarded(other_friend: nil, &change)
     friend = users(:sue)
     devices(:sues_phone).update!(push_token: "test-push-token")
-    world = create_world(owner: users(:bob))
+    world = worlds(:bobs_world_two)
     key = create_member_key(world:, recipient: friend)
     create_member_key(world:, recipient: other_friend) if other_friend
     clear_enqueued_jobs

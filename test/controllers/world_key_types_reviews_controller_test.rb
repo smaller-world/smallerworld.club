@@ -6,7 +6,7 @@ require "test_helper"
 class WorldKeyTypesReviewsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @owner = T.let(users(:bob), User)
-    @world = T.let(create_world(owner: @owner, name: "Review World"), World)
+    @world = T.let(worlds(:bobs_world_two), World)
     @world.update!(key_types_review_cutoff: 1.day.ago)
   end
 
@@ -35,7 +35,7 @@ class WorldKeyTypesReviewsControllerTest < ActionDispatch::IntegrationTest
   test "changing a friend's type preserves access with the switch off" do
     friend = users(:sue)
     key = create_member_key(world: @world, recipient: friend)
-    chosen_family = @world.key_types.find_by!(name: "chosen family")
+    chosen_family = world_key_types(:bobs_chosen_family)
     create_post(world: @world, body: "shared while review was pending", visible_to_key_type_ids: [ key.type_id ])
 
     sign_in_as(@owner)
@@ -126,8 +126,8 @@ class WorldKeyTypesReviewsControllerTest < ActionDispatch::IntegrationTest
     first_key = create_member_key(world: @world, recipient: users(:sue))
     second_key = create_member_key(world: @world, recipient: users(:jane))
     original_type_id = first_key.type_id
-    chosen_family = @world.key_types.find_by!(name: "chosen family")
-    stale_type = @world.key_types.find_by!(name: "acquaintances")
+    chosen_family = world_key_types(:bobs_chosen_family)
+    stale_type = world_key_types(:bobs_acquaintances)
 
     sign_in_as(@owner)
     get world_path(@world)

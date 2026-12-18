@@ -2,9 +2,11 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "timeout"
+require "test_helpers/concurrent_request_test_helper"
 
 class RegistrationSecurityTest < ActionDispatch::IntegrationTest
+  include ConcurrentRequestTestHelper
+
   test "a completed registration cookie cannot recreate an account after deletion" do
     verification_request = begin_registration
     registration_cookie = cookies[session_cookie_key]
@@ -68,37 +70,12 @@ class RegistrationSecurityTest < ActionDispatch::IntegrationTest
     registration_cookie = cookies[session_cookie_key]
     clients = [ open_session, open_session ]
     clients.each { |client| client.cookies[session_cookie_key] = registration_cookie }
-    ready = Queue.new
-    proceed = Queue.new
-    find = Registration.method(:find_by_token_for)
-    threads = T.let([], T::Array[Thread])
-
-    # Both clients resolve valid proof before either completes registration.
-    synchronized_find = lambda do |*args|
-      record = find.call(*args)
-      ready << true
-      proceed.pop
-      record
-    end
 
     assert_difference([ -> { User.count }, -> { Session.count } ], 1) do
-      Registration.stub(:find_by_token_for, synchronized_find) do
-        threads = clients.map do |client|
-          Thread.new do
-            client.post account_path, params: {
-              user: { name: "bobby", unconfirmed_email_address: "bobby@example.com", time_zone_name: "America/Toronto" },
-            }
-          end
-        end
-
-        Timeout.timeout(10) do
-          clients.each { ready.pop }
-          clients.each { proceed << true }
-          threads.each(&:value)
-        end
-      ensure
-        threads.each { |thread| thread.kill if thread.alive? }
-        threads.each(&:join)
+      race_requests_after_loading(clients, Registration) do |client|
+        client.post account_path, params: {
+          user: { name: "bobby", unconfirmed_email_address: "bobby@example.com", time_zone_name: "America/Toronto" },
+        }
       end
     end
 

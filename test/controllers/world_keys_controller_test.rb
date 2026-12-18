@@ -8,16 +8,15 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     @world = worlds(:bobs_world_two)
     @owner = @world.owner!
     @member = users(:sue)
-    @world_key = create_member_key(world: @world, recipient: @member)
   end
 
   test "only the owner can change which key type controls a friend's feed" do
-    @world.post_types.create!(name: "journal entry")
-    new_type = @world.key_types.create!(name: "chosen family", color: "pink")
-    create_post(world: @world, body: "for new friends", visible_to_key_type_ids: [ @world_key.type_id ])
+    key = create_member_key(world: @world, recipient: @member)
+    new_type = world_key_types(:bobs_chosen_family)
+    create_post(world: @world, body: "for new friends", visible_to_key_type_ids: [ key.type_id ])
     create_post(world: @world, body: "for chosen family", visible_to_key_type_ids: [ new_type.id ])
     member = open_session { |client| client.sign_in_as(@member) }
-    key_path = world_key_path(@world_key)
+    key_path = world_key_path(key)
     feed_path = world_posts_path(@world)
     headers = { "Turbo-Frame" => "posts" }
     params = { world_key: { type_id: new_type.id, preserve_historical_access: "0" } }
@@ -40,16 +39,15 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "deleting an old key type removes its accepted invitation and keeps the reclassified key" do
-    world = create_world(owner: @owner)
-    old_type = world.key_types.find_by!(name: "new friends")
-    new_type = world.key_types.find_by!(name: "chosen family")
-    invitation = world.invitations.create!(recipient: @member, key_type: old_type)
-    key = world.keys.create!(recipient: @member, type: old_type, invitation:)
-    post = create_post(world:, visible_to_key_type_ids: [ old_type.id, new_type.id ])
+    old_type = world_key_types(:bobs_new_friends)
+    new_type = world_key_types(:bobs_chosen_family)
+    invitation = @world.invitations.create!(recipient: @member, key_type: old_type)
+    key = @world.keys.create!(recipient: @member, type: old_type, invitation:)
+    post = create_post(world: @world, visible_to_key_type_ids: [ old_type.id, new_type.id ])
     sign_in_as(@owner)
 
     patch world_key_path(key), params: { world_key: { type_id: new_type.id } }
-    assert_redirected_to world_keys_path(world)
+    assert_redirected_to world_keys_path(@world)
 
     old_type.destroy!
 
@@ -60,9 +58,9 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "owner revokes a member's key and ends their feed access" do
-    @world.post_types.create!(name: "journal entry")
+    key = create_member_key(world: @world, recipient: @member)
     body = "journal post shared with the member"
-    create_post(world: @world, body:, visible_to_key_type_ids: [ @world_key.type_id ])
+    create_post(world: @world, body:, visible_to_key_type_ids: [ key.type_id ])
     included_post = create_post(world: @world, visible_to_user_ids: [ @member.id ])
     excluded_post = create_post(world: @world, hidden_from_user_ids: [ @member.id ])
     member = open_session { |client| client.sign_in_as(@member) }
@@ -75,7 +73,7 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
 
     sign_in_as(@owner)
     assert_difference -> { @world.keys.count }, -1 do
-      delete world_key_path(@world_key)
+      delete world_key_path(key)
     end
     assert_redirected_to world_keys_path(@world)
 
@@ -88,8 +86,8 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "rejoining before a post edit restores individual inclusions and exclusions" do
-    @world.post_types.create!(name: "journal entry")
-    type_id = @world_key.type_id
+    key = create_member_key(world: @world, recipient: @member)
+    type_id = key.type_id
     create_post(world: @world, body: "included individually", visible_to_user_ids: [ @member.id ])
     create_post(world: @world, body: "shared by type", visible_to_key_type_ids: [ type_id ])
     create_post(
@@ -109,7 +107,7 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes member.response.body, "excluded individually"
 
     sign_in_as(@owner)
-    delete world_key_path(@world_key)
+    delete world_key_path(key)
     assert_redirected_to world_keys_path(@world)
     member.get(feed_path, headers:)
     member.assert_response(:forbidden)
@@ -128,12 +126,12 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "member deletes their own key and is redirected to the worlds page" do
-    @world.post_types.create!(name: "journal entry")
+    key = create_member_key(world: @world, recipient: @member)
     included_post = create_post(world: @world, visible_to_user_ids: [ @member.id ])
     excluded_post = create_post(world: @world, hidden_from_user_ids: [ @member.id ])
     sign_in_as(@member)
     assert_difference -> { @world.keys.count }, -1 do
-      delete world_key_path(@world_key)
+      delete world_key_path(key)
     end
     assert_redirected_to worlds_path
     assert_equal [ @member.id ], included_post.reload.visible_to_user_ids

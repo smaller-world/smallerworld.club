@@ -6,10 +6,10 @@ require "test_helper"
 class PostDraftsControllerTest < ActionDispatch::IntegrationTest
   test "restoring a draft waits for the world's key types review" do
     owner = users(:bob)
-    world = create_world(owner:)
+    world = worlds(:bobs_world_two)
     create_member_key(world:, recipient: users(:sue))
     world.update!(key_types_review_cutoff: 1.day.ago)
-    post_type = world.post_types.find_by!(name: "journal entry")
+    post_type = post_types(:bobs_second_journal_entry)
     sign_in_as(owner)
 
     post restore_world_post_draft_path(world),

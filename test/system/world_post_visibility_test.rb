@@ -5,7 +5,7 @@ require "application_system_test_case"
 
 class WorldPostVisibilityTest < ApplicationSystemTestCase
   test "an open feed removes a post when the friend loses access" do
-    world = create_world(owner: users(:bob))
+    world = worlds(:bobs_world_two)
     friend = users(:sue)
     key = create_member_key(world:, recipient: friend)
     post = create_post(

@@ -7,7 +7,7 @@ class ReactionsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @owner = T.let(users(:bob), User)
     @friend = T.let(users(:sue), User)
-    @world = T.let(create_world(owner: @owner, name: "Reacting World"), World)
+    @world = T.let(worlds(:bobs_world_two), World)
     @key = T.let(create_member_key(world: @world, recipient: @friend), WorldKey)
     @post = T.let(create_post(world: @world, visible_to_key_type_ids: [ @key.type_id ]), Post)
   end

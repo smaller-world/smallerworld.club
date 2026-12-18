@@ -1,0 +1,29 @@
+bobs_second_journal_entry:
+  world: bobs_world_two
+  name: journal entry
+  icon: huge/book-edit
+
+bobs_poem:
+  world: bobs_world_two
+  name: poem
+  icon: huge/quill-write-01
+
+bobs_invitation:
+  world: bobs_world_two
+  name: invitation
+  icon: huge/mail-open-love
+
+bobs_ask:
+  world: bobs_world_two
+  name: ask
+  icon: huge/waving-hand-02
+
+bobs_first_journal_entry:
+  world: bobs_world_one
+  name: journal entry
+  icon: huge/book-edit
+
+sues_journal_entry:
+  world: sues_world
+  name: journal entry
+  icon: huge/book-edit

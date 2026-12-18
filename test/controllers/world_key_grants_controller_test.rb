@@ -10,7 +10,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @world = worlds(:bobs_world_one)
     @recipient = users(:sue)
-    @key_type = @world.key_types.create!(name: "close friends", color: "pink")
+    @key_type = world_key_types(:bobs_close_friends)
     @grant_message = WorldKey.grant_message(key_type_id: @key_type.id)
   end
 
@@ -36,7 +36,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting a key grant gives the recipient access to posts shared with its key type" do
-    journal_type = @world.post_types.create!(name: "journal entry")
+    journal_type = post_types(:bobs_first_journal_entry)
     photo_type = @world.post_types.create!(name: "photo")
     other_type = @world.key_types.create!(name: "new friends", color: "green")
     create_post(world: @world, body: "shared by invitation", visible_to_key_type_ids: [ @key_type.id ])
@@ -63,7 +63,6 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting a key grant with an empty subscription array mutes only visible post types" do
-    @world.post_types.create!(name: "journal entry")
     photo = @world.post_types.create!(name: "photo")
     create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient)
@@ -78,7 +77,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting with a subscription on iOS requests notification permission on the first world visit" do
-    post_type = @world.post_types.create!(name: "journal entry")
+    post_type = post_types(:bobs_first_journal_entry)
     create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient, device: devices(:sues_phone))
 
@@ -98,7 +97,6 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting with only the hidden subscription value on iOS skips the notification prompt" do
-    @world.post_types.create!(name: "journal entry")
     create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient, device: devices(:sues_phone))
 
@@ -116,7 +114,6 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting with another world's post type on iOS skips the notification prompt" do
-    @world.post_types.create!(name: "journal entry")
     other_type = worlds(:bobs_world_two).post_types.create!(name: "photo")
     sign_in_as(@recipient, device: devices(:sues_phone))
 
@@ -134,7 +131,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "accepting with a subscription on the web skips the notification prompt" do
-    post_type = @world.post_types.create!(name: "journal entry")
+    post_type = post_types(:bobs_first_journal_entry)
     create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient, device: devices(:sues_phone))
 
@@ -296,7 +293,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a direct invitation gives its recipient the invited type and links to their key" do
-    selected_type = @world.post_types.create!(name: "journal entry")
+    selected_type = post_types(:bobs_first_journal_entry)
     @world.post_types.create!(name: "photo")
     create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     create_post(world: @world, type_name: "photo", visible_to_key_type_ids: [ @key_type.id ])

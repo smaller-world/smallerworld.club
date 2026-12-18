@@ -9,7 +9,7 @@ module Admin
       @admin = users(:jane)
       @owner = users(:bob)
       @reporter = users(:sue)
-      @world = create_world(owner: @owner)
+      @world = worlds(:bobs_world_two)
       key = create_member_key(world: @world, recipient: @reporter)
       @post = create_post(world: @world, visible_to_key_type_ids: [ key.type_id ])
       @report = @post.reports.create!(reporter: @reporter, category: "spam")

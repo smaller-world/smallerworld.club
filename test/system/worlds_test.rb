@@ -27,7 +27,7 @@ class WorldsTest < ApplicationSystemTestCase
 
   test "scrolling the feed loads more posts via turbo stream" do
     owner = users(:bob)
-    world = create_world(owner:, name: "Scroll World")
+    world = worlds(:bobs_world_two)
     first_created_at = 1.hour.ago
     7.times do |i|
       create_post(world:, body: "post number #{i}", created_at: first_created_at + i.minutes)
