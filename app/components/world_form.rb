@@ -116,7 +116,7 @@ class Components::WorldForm < Components::Base
 
       form.submit(size: :lg) do |button|
         if @world.new_record?
-          button.inline_start_icon("huge/plus-sign-square")
+          button.inline_start_icon("huge/earth")
           span(data: { create_world_form_target: "submitLabel" }) do
             "create world"
           end

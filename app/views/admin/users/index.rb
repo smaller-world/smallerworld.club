@@ -16,7 +16,11 @@ class Views::Admin::Users::Index < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: [ "admin", "users" ], disable_cache: true, container_size: :"2xl") do |app_layout|
+    Components::AppLayout(
+      page_title: "development users",
+      disable_cache: true,
+      container_size: :"2xl",
+    ) do |app_layout|
       app_layout.with_navigation do |navigation_bar|
         navigation_bar.button_back_to("admin dashboard", [ :admin, :dashboard ])
       end
