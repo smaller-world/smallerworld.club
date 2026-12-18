@@ -2,8 +2,6 @@ import { Controller } from "@hotwired/stimulus";
 import { type TurboClickEvent, visit } from "@hotwired/turbo";
 import { Typed } from "stimulus-typescript";
 
-import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
-
 const targets = {
   content: HTMLDialogElement,
 };
@@ -18,7 +16,6 @@ export default class DialogController extends Typed(Controller<HTMLElement>, {
     if (!this.hasContentTarget) {
       throw new Error("Missing content target");
     }
-    addBeforeCacheAction(this, "closeImmediately");
   }
 
   // == Actions ==

@@ -35,7 +35,8 @@ class Components::Dialog < Components::Base
         data: {
           controller: "dialog",
           action: token_list(
-            "turbo:click->dialog#visitAfterClose",
+            "turbo:click->dialog#visitAfterClose" => !@disable_dismissal,
+            "turbo:before-cache@document->dialog#closeImmediately" => !@disable_dismissal,
             "cancel->dialog#preventCancellation" => @disable_dismissal,
           ),
         },
