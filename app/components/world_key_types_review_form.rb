@@ -19,6 +19,7 @@ class Components::WorldKeyTypesReviewForm < Components::Base
       id: "world_key_types_review_form",
       action: world_key_types_review_path(@review.world),
       method: :put,
+      vibrate_on_submit: true,
     ) do |form|
       form.error_for(:base)
       key_choices(form)

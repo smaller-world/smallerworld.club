@@ -25,26 +25,29 @@ class Components::WorldKeyForm < Components::Base
 
   sig { override.void }
   def view_template
-    Components::Form(@world_key, **mix(
-      {
-        class: "world-key-form",
-        data: {
-          controller: "form-dirty mirror-selected-radio-group-item",
-          action: "change->form-dirty#update reset->form-dirty#reset",
-          mirror_selected_radio_group_item_selector_value: "[data-template=historical-access-description]",
+    Components::Form(
+      @world_key,
+      vibrate_on_submit: true,
+      **mix(
+        {
+          class: "world-key-form",
+          data: {
+            controller: "form-dirty mirror-selected-radio-group-item",
+            action: "change->form-dirty#update reset->form-dirty#reset",
+            mirror_selected_radio_group_item_selector_value: "[data-template=historical-access-description]",
+          },
         },
-      },
-      @attributes,
-    )) do |form|
+        @attributes,
+      ),
+    ) do |form|
       Components::FieldSet() do |field_set|
         field_set.legend(variant: :label) do
           "key type"
         end
-        type_id = form.Field(:type_id)
-        type_id.radios(
+        form.Field(:type_id).radios(
           @world_key.world_key_types.alphabetical,
           data: {
-            track_dirty: type_id.dom.name,
+            track_dirty: form.field(:type_id).dom.name,
             action: "change->mirror-selected-radio-group-item#update",
           },
         ) do |choice|
@@ -56,7 +59,7 @@ class Components::WorldKeyForm < Components::Base
               key_color: choice.item.color,
             },
           ) do
-            Components::Field(orientation: :horizontal, invalid: form.invalid?(:type)) do |field|
+            Components::Field(orientation: :horizontal) do |field|
               Icon("huge/key-02", class: "size-4")
               field.content do
                 field.title(class: "text-xs text-center text-balance") do
