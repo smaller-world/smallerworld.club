@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "37signals-style": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "2210201e48a25def31cd4dc880f10b795c12f074dbfff2b19787c1646f769c18",
+      "skillPath": "skills/37signals-style/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    },
+    "37signals-testing": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "9b20b3d6789bdfafc0f16419cb6f11ab40780d44255875deb3cb068337872574",
+      "skillPath": "skills/37signals-testing/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    },
+    "rails-best-practices-core": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "af61f9562af7a7e9c9d4d8646b70fc353b7bbceb2b093c9debbecafc382b026c",
+      "skillPath": "skills/rails-best-practices-core/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    },
+    "rails-hotwire-realtime": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "d7685eed27ba549a47134c61d56136ecc1cf6c978e49704ae5d8e2fdba41f99a",
+      "skillPath": "skills/rails-hotwire-realtime/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    },
+    "rails-jobs": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "d50ce8b980c74f4fa735fbf0319a0fe381ace19eee6e692b4efdeaabe156f3d4",
+      "skillPath": "skills/rails-jobs/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    },
+    "rails-migrations": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "dfa9a4d693183858e6b8a7104e762bb054167b750bccdb52ac78baaf7742560f",
+      "skillPath": "skills/rails-migrations/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    },
+    "rails-testing": {
+      "commit": "a9013c9e3feea35406a8465ae00a9028295271c5",
+      "computedHash": "78a3868140505aebb2e17db14a1ac23a29e3f449f7bb19b020ea6eae2fa38282",
+      "skillPath": "skills/rails-testing/SKILL.md",
+      "source": "marckohlbrugge/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
