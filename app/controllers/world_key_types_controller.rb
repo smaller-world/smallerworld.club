@@ -48,7 +48,7 @@ class WorldKeyTypesController < ApplicationController
         authorize!(world, to: :manage?)
         key_type = world.key_types.build(key_type_params)
         if key_type.save
-          redirect_to(return_url || [ world, :key_types ], status: :see_other)
+          refresh_or_redirect_to(return_url || [ world, :key_types ], status: :see_other)
         else
           render Views::WorldKeyTypes::New.new(key_type:, return_url:),
             status: :unprocessable_content
@@ -64,7 +64,7 @@ class WorldKeyTypesController < ApplicationController
         key_type = find_key_type
         authorize!(key_type)
         if key_type.update(key_type_params)
-          redirect_to(return_url || [ key_type.world!, :key_types ], status: :see_other)
+          refresh_or_redirect_to(return_url || [ key_type.world!, :key_types ], status: :see_other)
         else
           render Views::WorldKeyTypes::Edit.new(key_type:, return_url:),
             status: :unprocessable_content
@@ -80,7 +80,7 @@ class WorldKeyTypesController < ApplicationController
         key_type = find_key_type
         authorize!(key_type)
         if key_type.destroy
-          redirect_to(return_url || [ key_type.world!, :key_types ], status: :see_other)
+          refresh_or_redirect_to(return_url || [ key_type.world!, :key_types ], status: :see_other)
         else
           flash.now[:alert] = "failed to delete key type: #{key_type.errors.full_messages.to_sentence}"
           render Views::WorldKeyTypes::Edit.new(key_type:, return_url:),
