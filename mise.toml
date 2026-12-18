@@ -27,6 +27,7 @@ restart = { description = "Restart all processes", run = "bin/overmind restart",
 "db:migrate" = { run = "bin/rails db:migrate", alias = "migrate" }
 
 # == Production access
+"db:backup" = { description = "Encrypt a backup of the production public schema and data", usage = 'arg "<directory>" help="Backup destination directory"', run = 'bin/backup-production "$usage_directory"' }
 "fly:ssh" = { run = "fly ssh console", alias = "ssh" }
 
 # NOTE: For agents, please note that this console is protected and audited by console1984.

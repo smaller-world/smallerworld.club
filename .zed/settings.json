@@ -15,6 +15,7 @@
     "Ruby": ["rbi"],
     "YAML+ERB": [
       "smallerworld.club/config/{cache,database,push,queue,storage}.yml",
+      "smallerworld.club/test/fixtures/**/*.yml",
     ],
   },
   "languages": {
