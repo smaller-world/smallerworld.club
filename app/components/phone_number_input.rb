@@ -19,6 +19,7 @@ class Components::PhoneNumberInput < Components::Input
         data: {
           slot: "phone-number-input",
           controller: "phone-number-input",
+          action: "turbo:before-cache@document->phone-number-input#destroy",
         },
       },
       attributes,

@@ -275,7 +275,7 @@ class Components::AppLayout < Components::Base
       div(data: {
         turbo_permanent: true,
         controller: "toaster",
-        action: "toast@document->toaster#toast",
+        action: "toast@document->toaster#toast turbo:before-cache@document->toaster#unmount",
       })
       # if (message = flash[:notice])
       #   Components::StreamedToast(message:, type: :info)

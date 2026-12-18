@@ -31,6 +31,7 @@ class Components::DropdownMenu < Components::Base
       data: {
         slot: "dropdown-menu",
         controller: "dropdown-menu",
+        action: "turbo:before-cache@document->dropdown-menu#closeImmediately",
       },
     ) do
       trigger_block.call

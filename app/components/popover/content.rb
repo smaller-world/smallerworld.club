@@ -44,6 +44,7 @@ class Components::Popover::Content < Components::Base
           data: {
             controller: "popover",
             slot: "popover-content",
+            action: "turbo:before-cache@document->popover#closeImmediately",
           },
         },
         @attributes,

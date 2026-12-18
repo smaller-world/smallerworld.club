@@ -1,8 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Typed } from "stimulus-typescript";
 
-import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
-
 const targets = {
   message: HTMLElement,
 };
@@ -30,7 +28,6 @@ export default class DisabledController extends Typed(Controller<HTMLElement>, {
         this.enable();
       }, this.enableAfterValue);
     }
-    addBeforeCacheAction(this, "restore");
   }
 
   disconnect(): void {

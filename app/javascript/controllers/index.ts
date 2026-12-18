@@ -61,6 +61,7 @@ import NotificationsStatusController from "./notifications_status_controller";
 import PageLoadBridgeController from "./page_load_bridge_controller";
 import PhoneNumberInputController from "./phone_number_input_controller";
 import PhoneNumberVerificationFormController from "./phone_number_verification_form_controller";
+import PopoverController from "./popover_controller";
 import PostDraftController from "./post_draft_controller";
 import PostDraftInfoController from "./post_draft_info_controller";
 import PostFormNotificationsPreviewController from "./post_form_notifications_preview_controller";
@@ -180,6 +181,7 @@ application.register("emoji-mart", EmojiMartController);
 application.register("image-stack", ImageStackController);
 application.register("streamed-log-message", StreamedLogMessageController);
 application.register("streamed-toast", StreamedToastController);
+application.register("popover", PopoverController);
 
 // == Specific components
 application.register("device-push-token-form", DevicePushTokenFormController);

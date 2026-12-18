@@ -1,15 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 
-import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
-
 export default class PopoverController extends Controller<HTMLElement> {
-  // == Lifecycle ==
-
-  connect(): void {
-    super.connect();
-    addBeforeCacheAction(this, "close");
-  }
-
   // == Actions ==
 
   preventAutoClose(event: Event): void {
@@ -18,5 +9,17 @@ export default class PopoverController extends Controller<HTMLElement> {
 
   close(): void {
     this.element.hidePopover();
+  }
+
+  closeImmediately(): void {
+    const { style } = this.element;
+    const prevTransition = style.transition;
+    this.close();
+
+    // Flush styles so the browser processes the instant close before resetting
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    getComputedStyle(this.element).display;
+
+    style.transition = prevTransition;
   }
 }

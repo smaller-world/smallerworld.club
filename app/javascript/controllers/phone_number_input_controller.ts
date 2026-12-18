@@ -2,8 +2,6 @@ import { Controller } from "@hotwired/stimulus";
 import intlTelInput, { type Iso2, type Iti } from "intl-tel-input";
 import { Typed } from "stimulus-typescript";
 
-import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
-
 const targets = {
   input: HTMLInputElement,
   hiddenInput: HTMLInputElement,
@@ -31,7 +29,6 @@ export default class PhoneNumberInputController extends Typed(
       separateDialCode: true,
       initialCountry: this.#initialCountry(),
     });
-    addBeforeCacheAction(this, "destroy");
   }
 
   disconnect(): void {

@@ -1,8 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Typed } from "stimulus-typescript";
 
-import { addBeforeCacheAction } from "#helpers/stimulus_helpers";
-
 const targets = {
   menu: HTMLElement,
 };
@@ -18,7 +16,6 @@ export default class DropdownMenuController extends Typed(
     if (!this.hasMenuTarget) {
       throw new Error("Missing menu target");
     }
-    addBeforeCacheAction(this, "closeImmediately");
   }
 
   // == Actions ==
@@ -34,9 +31,13 @@ export default class DropdownMenuController extends Typed(
   }
 
   closeImmediately(): void {
+    const { style } = this.menuTarget;
+    const prevTransition = style.transition;
     this.close();
-    for (const animation of this.menuTarget.getAnimations()) {
-      animation.finish();
-    }
+
+    // Flush styles so the browser processes the instant close before resetting
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    getComputedStyle(this.menuTarget).display;
+    style.transition = prevTransition;
   }
 }
