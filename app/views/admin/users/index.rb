@@ -57,8 +57,8 @@ class Views::Admin::Users::Index < Views::Base
         section(class: "flex flex-col gap-3") do
           h2(class: "text-xl") { "seed baseline" }
           p(class: "text-sm text-muted-foreground") do
-            "the scenarios below describe the seed baseline. the graph also shows rowan's local " \
-              "post visibility setup. the list above shows the accounts in this database."
+            "these scenarios show how accounts start. local changes can leave them out of date. " \
+              "the graph also shows rowan's local post visibility setup."
           end
           div(class: "overflow-x-auto") do
             image_tag(
@@ -80,8 +80,9 @@ class Views::Admin::Users::Index < Views::Base
             )
             scenario(
               "blair",
-              "owns the migrated world with 60 historical posts and four existing friends. " \
-                "historical audiences are saved by person and the key types review is pending. " \
+              "migrated · review pending. all four friends start with “existing friends” keys. " \
+                "the key types review opens when blair enters his world and repeats until he saves. " \
+                "each of the 60 historical posts keeps its audience by person. " \
                 "a favorited journal entry is hidden from drew and has a reaction from casey.",
             )
             scenario(

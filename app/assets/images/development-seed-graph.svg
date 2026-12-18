@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 90 900 883" role="img" aria-labelledby="title description">
 <title id="title">development users social graph</title>
-<desc id="description">arrows run from a world to its key recipients. dashed arrows are pending invitations for new friends and confer no access. blair’s world is the migrated example. blair and casey, and blair and ellis, share reciprocal keys. in the local post visibility setup, rowan’s chosen family are alex and blair, new friends are casey and drew, and acquaintances are ellis and frankie.</desc>
+<desc id="description">arrows run from a world to its key recipients. dashed arrows are pending invitations for new friends and confer no access. blair’s world has 60 posts and four existing friends keys after migration. the key types review is pending. blair and casey, and blair and ellis, share reciprocal keys. in the local post visibility setup, rowan’s chosen family are alex and blair, new friends are casey and drew, and acquaintances are ellis and frankie.</desc>
 <style>
 :root { color-scheme: light dark; --paper: Canvas; --ink: CanvasText; --muted: GrayText; --line: GrayText; }
 text { fill: var(--ink); font-family: sans-serif; font-size: 17px; }
@@ -14,7 +14,7 @@ text { fill: var(--ink); font-family: sans-serif; font-size: 17px; }
 
 <rect class="node" x="24" y="115" width="215" height="64" rx="12"/><text x="36" y="141">alex&#x27;s world</text><text class="small" x="36" y="163">1 post · no friends</text>
 <text class="small" x="268" y="152">no outgoing keys or invitations</text>
-<rect class="node" x="24" y="227" width="215" height="64" rx="12"/><text x="36" y="253">blair&#x27;s world</text><text class="small" x="36" y="275">60 posts · migrated</text>
+<rect class="node" x="24" y="227" width="215" height="64" rx="12"/><text x="36" y="253">blair&#x27;s world · 60 posts</text><text class="small" x="36" y="275">migrated · review pending</text>
 <path class="edge" d="M 239 259 H 252 V 213 H 343 V 227"/>
 <rect class="node" x="274" y="227" width="139" height="64" rx="12"/><text x="284" y="253">alex</text><text class="small" x="284" y="275">existing friends</text>
 <path class="edge" d="M 239 259 H 252 V 213 H 496 V 227"/>
