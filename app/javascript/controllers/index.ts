@@ -42,6 +42,7 @@ import ExpandController from "./expand_controller";
 import FieldErrorController from "./field_error_controller";
 import FlashTextController from "./flash_text_controller";
 import FontWeightPreviewController from "./font_weight_preview_controller";
+import FormDirtyController from "./form_dirty_controller";
 import ForwardEventController from "./forward_event_controller";
 import FrameReloadController from "./frame_reload_controller";
 import FrameResetController from "./frame_reset_controller";
@@ -68,7 +69,6 @@ import PostFormSharingKeyTypeDefaultsController from "./post_form_sharing_key_ty
 import PostFormSharingNotificationDefaultsController from "./post_form_sharing_notification_defaults_controller";
 import PostFormTypeController from "./post_form_type_controller";
 import PostTimestampController from "./post_timestamp_controller";
-import RadioGroupDirtyController from "./radio_group_dirty_controller";
 import ReportFormController from "./report_form_controller";
 import ReturnToSelfController from "./return_to_self_controller";
 import SelectAllController from "./select_all_controller";
@@ -124,7 +124,6 @@ application.register("lightbox", LightboxController);
 application.register("forward-event", ForwardEventController);
 application.register("checkable-proxy", CheckableProxyController);
 application.register("checkbox-mirror", CheckboxMirrorController);
-application.register("radio-group-dirty", RadioGroupDirtyController);
 application.register(
   "mirror-selected-radio-group-item",
   MirrorSelectedRadioGroupItemController,
@@ -163,6 +162,7 @@ application.register("accordion", AccordionController);
 application.register("toggle", ToggleController);
 application.register("toggle-group", ToggleGroupController);
 application.register("font-weight-preview", FontWeightPreviewController);
+application.register("form-dirty", FormDirtyController);
 application.register("clearable-file-input", ClearableFileInputController);
 application.register("current-time-zone-input", CurrentTimeZoneInputController);
 application.register("emoji-select", EmojiSelectController);

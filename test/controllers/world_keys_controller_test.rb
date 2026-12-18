@@ -20,7 +20,7 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     key_path = world_key_path(@world_key)
     feed_path = world_posts_path(@world)
     headers = { "Turbo-Frame" => "posts" }
-    params = { world_key: { type_id: new_type.id } }
+    params = { world_key: { type_id: new_type.id, preserve_historical_access: "0" } }
 
     member.patch(key_path, params:)
     member.assert_response(:forbidden)
@@ -85,6 +85,46 @@ class WorldKeysControllerTest < ActionDispatch::IntegrationTest
     member.get(feed_path, headers:)
     member.assert_response(:forbidden)
     assert_not_includes member.response.body, body
+  end
+
+  test "rejoining before a post edit restores individual inclusions and exclusions" do
+    @world.post_types.create!(name: "journal entry")
+    type_id = @world_key.type_id
+    create_post(world: @world, body: "included individually", visible_to_user_ids: [ @member.id ])
+    create_post(world: @world, body: "shared by type", visible_to_key_type_ids: [ type_id ])
+    create_post(
+      world: @world,
+      body: "excluded individually",
+      visible_to_key_type_ids: [ type_id ],
+      hidden_from_user_ids: [ @member.id ],
+    )
+    member = open_session { |client| client.sign_in_as(@member) }
+    feed_path = world_posts_path(@world)
+    headers = { "Turbo-Frame" => "posts" }
+
+    member.get(feed_path, headers:)
+    member.assert_response(:success)
+    assert_includes member.response.body, "included individually"
+    assert_includes member.response.body, "shared by type"
+    assert_not_includes member.response.body, "excluded individually"
+
+    sign_in_as(@owner)
+    delete world_key_path(@world_key)
+    assert_redirected_to world_keys_path(@world)
+    member.get(feed_path, headers:)
+    member.assert_response(:forbidden)
+
+    grant = WorldKey.grant_message(key_type_id: type_id)
+    member.post accept_world_key_grant_path(grant),
+      params: { world_key: { subscribed_post_type_ids: [ "" ] } },
+      as: :turbo_stream
+    member.assert_redirected_to(world_path(@world))
+
+    member.get(feed_path, headers:)
+    member.assert_response(:success)
+    assert_includes member.response.body, "included individually"
+    assert_includes member.response.body, "shared by type"
+    assert_not_includes member.response.body, "excluded individually"
   end
 
   test "member deletes their own key and is redirected to the worlds page" do

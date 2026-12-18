@@ -127,7 +127,7 @@ class Components::PostForm < Components::Base
             select.with_trigger do
               "post type"
             end
-            select.with_content do |select_content|
+            select.with_content(class: "w-fit") do |select_content|
               select_content.group do
                 select.options.each do |post_type|
                   select_content.item(value: post_type.id) do
@@ -442,7 +442,11 @@ class Components::PostForm < Components::Base
                 post_form_notifications_preview_target: "preview",
               },
             )
-            input(type: :hidden, name: "post[user_ids_to_notify][]", value: "")
+            # Let drafts without saved notification choices inherit the
+            # server-defined default.
+            unless @restore_draft
+              input(type: :hidden, name: "post[user_ids_to_notify][]", value: "")
+            end
             @world_keys_by_type_id.values.flatten.each do |world_key|
               user = world_key.recipient!
               selection = recipient_sharing_selection(world_key)

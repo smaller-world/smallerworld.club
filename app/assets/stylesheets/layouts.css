@@ -1,3 +1,6 @@
+/* AppLayout resolves these theme variables dynamically from container_size. */
+@source inline("max-w-{md,lg,xl,2xl,3xl}");
+
 @layer base-components {
   .app-layout {
     @apply flex min-h-dvh flex-col;
@@ -12,7 +15,9 @@
   }
 
   .app-alerts {
-    @apply hidden w-full max-w-lg flex-col gap-2.5 self-center;
+    max-width: var(--container-size);
+
+    @apply hidden w-full flex-col gap-2.5 self-center;
 
     &:has([role="alert"]:not([hidden])) {
       @apply flex;
@@ -20,7 +25,9 @@
   }
 
   .app-navigation-bar {
-    @apply flex w-full max-w-lg items-center justify-between gap-4 self-center;
+    max-width: var(--container-size);
+
+    @apply flex w-full items-center justify-between gap-4 self-center;
   }
 
   .app-header {
@@ -28,7 +35,9 @@
   }
 
   .page-container {
-    @apply flex w-full max-w-lg flex-col gap-6 self-center;
+    max-width: var(--container-size);
+
+    @apply flex w-full flex-col gap-6 self-center;
   }
 }
 

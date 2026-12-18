@@ -16,12 +16,12 @@ class Views::Admin::Users::Index < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: [ "admin", "users" ], disable_cache: true) do |app_layout|
-      app_layout.with_navigation(class: "max-w-2xl") do |navigation_bar|
+    Components::AppLayout(page_title: [ "admin", "users" ], disable_cache: true, container_size: :"2xl") do |app_layout|
+      app_layout.with_navigation do |navigation_bar|
         navigation_bar.button_back_to("admin dashboard", [ :admin, :dashboard ])
       end
 
-      app_layout.page_container(class: "max-w-2xl flex flex-col gap-6") do
+      app_layout.page_container(class: "flex flex-col gap-6") do
         div do
           h1(class: "text-2xl") { "development users" }
           p(class: "text-sm text-muted-foreground") { "all local accounts. switching replaces this browser's current session." }

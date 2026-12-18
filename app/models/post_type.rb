@@ -63,6 +63,10 @@ class PostType < ApplicationRecord
     presence: true,
     uniqueness: { scope: :world, message: "already exists" }
 
+  # == Callbacks ==
+
+  before_destroy :ensure_deletable, prepend: true
+
   # == Default Types ==
 
   sig { returns(PostType) }
@@ -88,5 +92,21 @@ class PostType < ApplicationRecord
       default_types.map(&:name).freeze,
       T.nilable(T::Array[String]),
     )
+  end
+
+  private
+
+  # == Callbacks ==
+
+  sig { void }
+  def ensure_deletable
+    return if destroyed_by_association&.name == :post_types
+
+    # Serialize post type deletions within the same world.
+    World.where(id: world_id).lock("FOR NO KEY UPDATE").pick(:id)
+    return if world!.post_types.where.not(id:).exists?
+
+    errors.add(:base, :last_post_type, message: "your world needs at least one post type")
+    throw :abort
   end
 end

@@ -58,6 +58,7 @@ export default class FlashTextController extends Typed(
     if (this.originalText) {
       this.#textContainer.textContent = this.originalText;
       this.originalText = null;
+      this.dispatch("restore");
     }
   }
 

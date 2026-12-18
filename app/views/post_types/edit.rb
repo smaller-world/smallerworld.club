@@ -16,8 +16,8 @@ class Views::PostTypes::Edit < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: "edit post type") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+    Components::AppLayout(page_title: "edit post type", container_size: :md) do |app_layout|
+      app_layout.with_navigation do |navigation_bar|
         if @return_url
           navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
@@ -25,7 +25,7 @@ class Views::PostTypes::Edit < Views::Base
         end
       end
 
-      app_layout.page_container(class: "max-w-md gap-1.5") do
+      app_layout.page_container(class: "gap-1.5") do
         Components::PostTypeForm(post_type: @post_type, return_url: @return_url)
         Components::ConfirmDeleteButton(
           url: @post_type,

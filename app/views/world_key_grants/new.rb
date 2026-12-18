@@ -18,10 +18,11 @@ class Views::WorldKeyGrants::New < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(
+      container_size: :md,
       page_title: "add a friend to your world",
       disable_cache: true,
     ) do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+      app_layout.with_navigation do |navigation_bar|
         if @return_url
           navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
@@ -29,7 +30,7 @@ class Views::WorldKeyGrants::New < Views::Base
         end
       end
 
-      app_layout.page_container(class: "max-w-md") do
+      app_layout.page_container do
         Components::WorldKeyGrantForm(grant: @grant)
       end
     end

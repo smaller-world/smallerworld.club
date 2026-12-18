@@ -26,7 +26,10 @@ class WorldKeysController < ApplicationController
       format.html do
         world_key = find_world_key
         authorize!(world_key)
-        render Views::WorldKeys::Show.new(world_key:)
+        render Views::WorldKeys::Show.new(
+          world_key:,
+          request_notification_permission: !!flash[:request_notification_permission],
+        )
       end
     end
   end
@@ -36,7 +39,7 @@ class WorldKeysController < ApplicationController
     respond_to do |format|
       format.html do
         world_key = find_world_key
-        world_key.preserve_historical_access = true
+        authorize!(world_key)
         render Views::WorldKeys::Edit.new(world_key:)
       end
     end
@@ -47,6 +50,7 @@ class WorldKeysController < ApplicationController
     respond_to do |format|
       format.html do
         world_key = find_world_key
+        authorize!(world_key)
         world_key_params = params.expect(world_key: [ :type_id, :preserve_historical_access ])
         updated = world_key.with_lock { world_key.update(world_key_params) }
         if updated

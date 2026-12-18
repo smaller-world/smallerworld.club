@@ -123,6 +123,7 @@ class Components::NextPageControl < Components::Base
       {
         data: {
           controller: "intersection click",
+          intersection_threshold_value: "0",
           action: "intersection:appear->click#click",
         },
       }

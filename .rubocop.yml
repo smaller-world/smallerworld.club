@@ -109,6 +109,7 @@ Style/MethodCallWithArgsParentheses:
     - require
     - puts
     - throw
+    - head
 Style/MethodCallWithoutArgsParentheses:
   Enabled: true
 Style/MultilineTernaryOperator:

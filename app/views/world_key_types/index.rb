@@ -18,8 +18,8 @@ class Views::WorldKeyTypes::Index < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: "your key types") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+    Components::AppLayout(page_title: "your key types", container_size: :md) do |app_layout|
+      app_layout.with_navigation do |navigation_bar|
         if @return_url
           navigation_bar.button_link_to("back", @return_url, icon: "huge/link-backward")
         else
@@ -27,7 +27,7 @@ class Views::WorldKeyTypes::Index < Views::Base
         end
       end
 
-      app_layout.page_container(class: "max-w-md") do
+      app_layout.page_container do
         Components::ItemGroup() do |item_group|
           @world.key_types.alphabetical.each do |key_type|
             key_type_item(key_type)

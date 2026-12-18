@@ -32,10 +32,18 @@ class TestsController < ApplicationController
 
     response.headers["X-Smaller-World-Test-Server"] = "1"
     no_store
-    return head(:no_content) if request.get?
+    if request.get? && !request.headers["X-Native-Push-Fixture"]
+      return head(:no_content)
+    end
 
     require Rails.root.join("test/notification_fixture").to_s
-    render json: NotificationFixture.create
+    if request.get?
+      render json: NotificationFixture.push_device_status(request.headers)
+    elsif params[:scenario] == "invitation"
+      render json: NotificationFixture.create_invitation
+    else
+      render json: NotificationFixture.create
+    end
   end
 
   private

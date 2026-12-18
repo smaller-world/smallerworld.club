@@ -87,16 +87,46 @@ class Components::PostCard < Components::Base
 
             if allowed_to?(:manage?, @post)
               div(class: "flex items-center gap-0.5") do
-                button_link_to(
-                  "edit",
-                  [ :edit, @post ],
-                  variant: :ghost,
-                  size: :xs,
-                  icon: "huge/pencil-edit-01",
-                  class: "px-1.5",
-                )
                 favorite_button
                 copy_link_button
+                Components::DropdownMenu() do |menu|
+                  menu.with_trigger_button(
+                    variant: :ghost,
+                    size: :icon_sm,
+                    class: "w-auto h-auto py-1 rounded-md",
+                  ) do
+                    Icon("huge/more-vertical")
+                  end
+                  menu.with_content(
+                    anchor: [ :bottom, :end ],
+                    class: "w-fit",
+                  ) do |menu_content|
+                    menu_content.link_item_to([ :edit, @post ]) do
+                      Icon("huge/pencil-edit-01", aria: { hidden: true })
+                      span { "edit post" }
+                    end
+
+                    menu_content.button_item(data: {
+                      controller: "clipboard flash-text",
+                      clipboard_copy_value: post_url(@post),
+                      flash_text_content_value: "secret link copied!",
+                      action: [
+                        "clipboard#copy",
+                        "clipboard:copied->flash-text#flash",
+                        "dropdown-menu#preventAutoClose",
+                        "flash-text:restore->dropdown-menu#close",
+                      ],
+                    }) do
+                      Icon("huge/link-01", aria: { hidden: "true" })
+                      span(data: { flash_text_target: "container" }) do
+                        "copy secret link"
+                      end
+                      Components::Badge(class: "text-primary-foreground") do
+                        "beta"
+                      end
+                    end
+                  end
+                end
               end
             else
               Components::DropdownMenu() do |menu|
@@ -160,7 +190,7 @@ class Components::PostCard < Components::Base
         end
         card.footer do
           if @active_report
-            span(class: "text-xs text-destructive") do
+            span(class: "text-xs text-center text-destructive mx-auto text-balance") do
               if @active_report.resolution == "upheld"
                 plain("this post has been removed by our team (#{@active_report.category})")
               else
@@ -215,19 +245,5 @@ class Components::PostCard < Components::Base
 
   sig { void }
   def copy_link_button
-    Components::Button(
-      variant: :ghost,
-      size: :icon_xs,
-      aria: { label: "copy secret link" },
-      data: {
-        controller: "clipboard tooltip",
-        clipboard_copy_value: post_url(@post),
-        tooltip_content_value: "secret link copied!",
-        tooltip_trigger_value: "manual",
-        action: "clipboard#copy clipboard:copied->tooltip#flash",
-      },
-    ) do
-      Icon("huge/link-01", aria: { hidden: "true" })
-    end
   end
 end

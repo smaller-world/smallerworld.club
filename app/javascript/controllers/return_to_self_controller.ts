@@ -7,8 +7,8 @@ export default class ReturnToSelfController extends Controller<HTMLAnchorElement
   // == Lifecycle ==
 
   initialize(): void {
-    addAction(this, "click", "updateHref");
-    addAction(this, "auxclick", "updateHref");
+    addAction(this, "click", "updateHref:capture");
+    addAction(this, "auxclick", "updateHref:capture");
   }
 
   // == Actions ==

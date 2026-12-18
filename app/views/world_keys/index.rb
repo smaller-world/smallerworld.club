@@ -30,8 +30,8 @@ class Views::WorldKeys::Index < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: "your friends") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+    Components::AppLayout(page_title: "your friends", container_size: :md) do |app_layout|
+      app_layout.with_navigation do |navigation_bar|
         navigation_bar.button_back_to(@world.name, @world)
         navigation_bar.button_link_to(
           "key types",
@@ -47,7 +47,7 @@ class Views::WorldKeys::Index < Views::Base
 
       turbo_stream_from(@world, :keys, hidden: true)
 
-      app_layout.page_container(class: "max-w-md") do
+      app_layout.page_container do
         if @invitable_users.any?
           invitations_callout
         end

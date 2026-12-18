@@ -146,6 +146,53 @@ class PostComposerTest < ApplicationSystemTestCase
     assert_text body
   end
 
+  test "resuming a draft preserves an explicitly silent audience with notifications on by default" do
+    owner = users(:bob)
+    friend = users(:sue)
+    world = create_world(owner:)
+    key_type = create_member_key(world:, recipient: friend).type!
+    body = "a quiet update"
+
+    sign_in_as(owner)
+    visit world_path(world)
+    click_button "new post"
+    click_link "journal entry"
+    clock = page.driver.with_playwright_page(&:clock)
+    time = Time.current
+    clock.set_fixed_time(time.iso8601)
+    editor = find("lexxy-editor [contenteditable='true']")
+    editor.click
+    editor.set(body)
+    saved_text = /draft saved at /
+    previous_save = find("p", text: saved_text).text
+    clock.set_fixed_time((time + 1.minute).iso8601)
+    find("label", exact_text: key_type.name).click
+    type_save = find("p", text: saved_text) { |label| label.text != previous_save }.text
+    click_button "advanced settings"
+    within("dialog[open]") do
+      assert_selector "button[aria-label='shared with #{friend.name} with a notification'][aria-pressed='true']"
+      clock.set_fixed_time((time + 2.minutes).iso8601)
+      find("button[aria-label='shared with #{friend.name} without a notification']").click
+      click_button "close"
+    end
+    assert_selector("p", text: saved_text) { |label| label.text != type_save }
+
+    visit world_path(world)
+    click_button "new post"
+    click_button "continue from draft?"
+    within("form[action='#{world_posts_path(world)}']") do
+      assert_text body
+      assert_no_enqueued_jobs only: DeliverNotificationJob do
+        click_button "submit post"
+        assert_current_path world_path(world), ignore_query: true
+      end
+    end
+
+    sign_in_as(friend)
+    visit world_path(world)
+    assert_text body
+  end
+
   test "editing previews and queues only the newly selected notification" do
     owner = users(:bob)
     queued_friend = users(:sue)

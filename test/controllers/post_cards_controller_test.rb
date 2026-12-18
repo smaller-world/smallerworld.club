@@ -4,6 +4,20 @@
 require "test_helper"
 
 class PostCardsControllerTest < ActionDispatch::IntegrationTest
+  test "an individually excluded key holder cannot read the post card" do
+    friend = users(:sue)
+    world = create_world(owner: users(:bob))
+    key = create_member_key(world:, recipient: friend)
+    body = "Private card text"
+    post = create_post(world:, body:, visible_to_key_type_ids: [ key.type_id ], hidden_from_user_ids: [ friend.id ])
+
+    sign_in_as(friend)
+    get post_card_path(post), headers: { "Turbo-Frame" => ActionView::RecordIdentifier.dom_id(post, :card) }
+
+    assert_response :forbidden
+    assert_not_includes response.body, body
+  end
+
   test "the post card is visible to a recipient and forbidden to a user without a key" do
     friend = users(:sue)
     world = create_world(owner: users(:bob))

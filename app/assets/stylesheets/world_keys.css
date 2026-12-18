@@ -1,11 +1,6 @@
 @layer components {
   .world-key-form {
-    &:not(
-      :has(
-        .world-key-form-type-radio-group[data-dirty]
-          input[type="radio"][data-has-affected-posts]:checked
-      )
-    ) {
+    &:not([data-dirty]:has(input[data-has-affected-posts]:checked)) {
       .world-key-form-preserve-historical-access-field {
         @apply hidden;
       }

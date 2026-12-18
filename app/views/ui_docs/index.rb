@@ -10,8 +10,8 @@ class Views::UiDocs::Index < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: "ui") do |app_layout|
-      app_layout.page_container(class: "max-w-xl gap-8") do
+    Components::AppLayout(page_title: "ui", container_size: :xl) do |app_layout|
+      app_layout.page_container(class: "gap-8") do
         # Header
         div(class: "space-y-2") do
           h1(class: "text-3xl font-bold tracking-tight") do

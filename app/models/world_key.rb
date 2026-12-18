@@ -38,7 +38,7 @@ class WorldKey < ApplicationRecord
 
   # == Attributes ==
 
-  attribute :preserve_historical_access, :boolean, default: false
+  attribute :preserve_historical_access, :boolean, default: true
 
   # == Associations ==
 
@@ -143,6 +143,11 @@ class WorldKey < ApplicationRecord
   sig { params(value: T::Array[String]).void }
   def subscribed_post_type_ids=(value)
     self.muted_post_type_ids = world_post_type_ids - value
+  end
+
+  sig { params(visible_ids: T::Array[String], selected_ids: T::Array[String]).void }
+  def assign_post_type_subscriptions(visible_ids:, selected_ids:)
+    self.muted_post_type_ids = (muted_post_type_ids - visible_ids) | (visible_ids - selected_ids)
   end
 
   # == Grants ==

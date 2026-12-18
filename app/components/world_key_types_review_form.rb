@@ -78,7 +78,6 @@ class Components::WorldKeyTypesReviewForm < Components::Base
           selected_type_id = @review.selected_type_id_for(world_key)
           item_group.item(variant: :muted, size: :sm, class: "flex-nowrap gap-2") do |item|
             row.Field(:id).hidden
-            row.Field(:preserve_historical_access).hidden(value: "1")
             item.content(class: "min-w-0") do |item_content|
               item_content.title do
                 recipient.name

@@ -46,12 +46,3 @@ export const removeAction = (
     actions.remove(`${event}->${controller.identifier}#${action}`);
   });
 };
-
-export const waitForTransitionAnimations = async (
-  ...elements: HTMLElement[]
-): Promise<void> => {
-  const transitions = elements
-    .flatMap((el) => el.getAnimations())
-    .filter((animation) => animation instanceof CSSTransition);
-  await Promise.allSettled(transitions.map(({ finished }) => finished));
-};

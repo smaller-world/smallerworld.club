@@ -20,11 +20,11 @@ class Views::Posts::Show < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: @world.name) do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+      app_layout.with_navigation do |navigation_bar|
         navigation_bar.button_back_to(@world.name, @world)
       end
 
-      app_layout.page_container(class: "max-w-lg") do
+      app_layout.page_container do
         div(class: "flex flex-col gap-6") do
           section(class: "flex flex-col items-center gap-2") do
             image_tag(

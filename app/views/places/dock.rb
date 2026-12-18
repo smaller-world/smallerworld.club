@@ -18,11 +18,11 @@ class Views::Places::Dock < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(page_title: "the dock") do |app_layout|
-      app_layout.with_navigation(class: "max-w-lg") do |navigation_bar|
+      app_layout.with_navigation do |navigation_bar|
         navigation_bar.button_back_to("worlds path", worlds_path)
       end
 
-      app_layout.page_container(class: "max-w-lg flex flex-col gap-6") do
+      app_layout.page_container(class: "flex flex-col gap-6") do
         div(class: "flex flex-col gap-3") do
           video(
             id: "dock_bg",

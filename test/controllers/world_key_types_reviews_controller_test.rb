@@ -42,10 +42,8 @@ class WorldKeyTypesReviewsControllerTest < ActionDispatch::IntegrationTest
     get world_path(@world)
     assert_select 'el-select[name="world_key_types_review[keys_attributes][0][type_id]"] el-option[value=?]', chosen_family.id
     assert_select 'input[type="checkbox"][name="world_key_types_review[share_past_posts_with_all_key_types]"][checked]', count: 0
-    preservation_input = css_select('input[name="world_key_types_review[keys_attributes][0][preserve_historical_access]"]').first
-    assert preservation_input
     submit_review(share: "0", keys: {
-      "0" => { id: key.id, type_id: chosen_family.id, preserve_historical_access: preservation_input["value"] },
+      "0" => { id: key.id, type_id: chosen_family.id },
     })
     assert_redirected_to world_path(@world)
     follow_redirect!
@@ -135,8 +133,8 @@ class WorldKeyTypesReviewsControllerTest < ActionDispatch::IntegrationTest
     get world_path(@world)
     stale_type.destroy!
     submit_review(share: "0", keys: {
-      "0" => { id: first_key.id, type_id: chosen_family.id, preserve_historical_access: "1" },
-      "1" => { id: second_key.id, type_id: stale_type.id, preserve_historical_access: "1" },
+      "0" => { id: first_key.id, type_id: chosen_family.id },
+      "1" => { id: second_key.id, type_id: stale_type.id },
     })
 
     assert_response :unprocessable_content
@@ -148,8 +146,8 @@ class WorldKeyTypesReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_equal original_type_id, second_key.reload.type_id
 
     submit_review(share: "0", keys: {
-      "0" => { id: first_key.id, type_id: chosen_family.id, preserve_historical_access: "1" },
-      "1" => { id: second_key.id, type_id: original_type_id, preserve_historical_access: "1" },
+      "0" => { id: first_key.id, type_id: chosen_family.id },
+      "1" => { id: second_key.id, type_id: original_type_id },
     })
     assert_redirected_to world_path(@world)
     assert_not_predicate @world.reload, :key_types_review_pending?
