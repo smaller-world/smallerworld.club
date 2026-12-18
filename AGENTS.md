@@ -12,20 +12,22 @@ use concrete examples. Compare options using the same scenario.
 
 - **Formatting** — after creating or editing Markdown, run
   `bunx prettier --write` on each changed `.md` file.
-- **Naming** — read the [domain glossary](CONTEXT.md) before naming anything.
-- **UI** — read the [design guide](docs/design.md) before writing UI.
+- **Domain** — before exploring domain behavior, read the
+  [domain guide](docs/agents/domain.md). Read the [glossary](CONTEXT.md) before
+  naming domain concepts.
+- **UI** — read the [design guide](docs/design.md) before writing UI. All UI
+  copy is lowercase.
 - **Testing** — read [docs/testing.md](docs/testing.md) before proposing,
   writing, or reviewing tests. Get Kai's approval for each proposed test before
   writing it.
 - **Post access** — read [docs/post-access.md](docs/post-access.md) when
-  changing post visibility, copied links, or key revocation.
+  changing post visibility, copied links, direct invitations, reusable key
+  links, or key revocation.
 - **Admin** — for admin or Mission Control changes, read the
   [admin access ADR](docs/adr/0002-separate-admin-policy-namespace.md).
 - **Issues** — use GitHub Issues via `gh` and the five default triage labels.
   See the [issue tracker](docs/agents/issue-tracker.md) and
   [triage labels](docs/agents/triage-labels.md) guides.
-- **Domain docs** — this app has one domain context, documented in `CONTEXT.md`
-  and `docs/adr/`. See the [domain guide](docs/agents/domain.md).
 
 ## Commands
 
@@ -59,21 +61,12 @@ yourself only when Kai explicitly asks for the current task, using
 
 ## Code style
 
-Prefer simple, maintainable changes that fit the surrounding code. Avoid
-unrequested features and speculative abstractions.
-
 **Prefer binding a nilable in the condition over `T.must`.** It's a stricter
 check and it narrows the type for Sorbet:
 
 ```ruby
-# good
 if @report.resolved? && (resolution = @report.resolution)
   resolution.text
-end
-
-# avoid
-if @report.resolved?
-  T.must(@report.resolution).text
 end
 ```
 
@@ -83,5 +76,3 @@ dropping them. Match null explicitly: `where(col: [nil, "y"])`.
 
 **Section headers** (`# == Associations ==`, `# == Helpers ==`) organize models,
 controllers and components. Keep to the order already in the file.
-
-**UI copy is all lowercase**, always. See [docs/design.md](docs/design.md).
