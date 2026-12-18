@@ -6,7 +6,9 @@
     & > dialog[open] {
       /* Customizations */
       /* Scroll the entire panel at the viewport edge. */
-      @apply fixed inset-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-transparent py-4;
+      @apply fixed inset-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-transparent;
+      padding-top: calc(env(safe-area-inset-top) + 1rem);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
     }
   }
 
