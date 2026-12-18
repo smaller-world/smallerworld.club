@@ -41,6 +41,17 @@ class WorldKeyTest < ActiveSupport::TestCase
     @recipient = users(:sue)
   end
 
+  test "muting all current post types leaves new post types subscribed by default" do
+    key = create_member_key(world: @world, recipient: @recipient)
+    key.assign_post_type_subscriptions(visible_ids: @world.post_type_ids, selected_ids: [])
+    key.save!
+    assert_empty key.reload.subscribed_post_type_ids
+
+    new_type = @world.post_types.create!(name: "recipe")
+
+    assert_equal [ new_type.id ], key.reload.subscribed_post_type_ids
+  end
+
   test "a recipient may hold only one key per world" do
     type = @world.key_types.first!
     @world.keys.create!(recipient: @recipient, type:)

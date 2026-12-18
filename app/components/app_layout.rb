@@ -18,6 +18,7 @@ class Components::AppLayout < Components::Base
       title: T.nilable(String),
       force_header: T.nilable(TrueClass),
       disable_cache: T::Boolean,
+      container_size: T.any(Symbol, String),
       attributes: T.untyped,
     ).void
   end
@@ -26,6 +27,7 @@ class Components::AppLayout < Components::Base
     title: nil,
     force_header: nil,
     disable_cache: false,
+    container_size: :lg,
     **attributes
   )
     super(**attributes)
@@ -40,6 +42,7 @@ class Components::AppLayout < Components::Base
     @title = title
     @force_header = force_header
     @disable_cache = disable_cache
+    @container_size = container_size
 
     @head_block = T.let(nil, T.nilable(T.proc.void))
     @navigation_block = T.let(nil, T.nilable(T.proc.void))
@@ -117,6 +120,9 @@ class Components::AppLayout < Components::Base
       body(**mix(
         {
           class: "app-layout",
+          style: {
+            "--container-size": container_size_value,
+          },
           data: {
             controller: [
               "page-load-bridge",
@@ -188,6 +194,16 @@ class Components::AppLayout < Components::Base
   sig { returns(T.nilable(String)) }
   def root_domain
     url_options[:host]
+  end
+
+  sig { returns(String) }
+  def container_size_value
+    case @container_size
+    when Symbol
+      "var(--container-#{@container_size})"
+    when String
+      @container_size
+    end
   end
 
   sig { returns(T.nilable(String)) }

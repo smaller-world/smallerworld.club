@@ -117,6 +117,12 @@ class Components::AppHeader < Components::Base
       end
       if Rails.env.development?
         items << MenuItem.new do |content|
+          content.link_item_to(admin_users_path) do
+            Icon("huge/user-switch")
+            span { "switch user" }
+          end
+        end
+        items << MenuItem.new do |content|
           content.link_item_to(ui_docs_path) do
             Icon("huge/layers-01")
             span { "ui components" }

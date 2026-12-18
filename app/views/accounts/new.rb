@@ -14,8 +14,8 @@ class Views::Accounts::New < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(title: "create account", class: "bg-muted") do |app_layout|
-      app_layout.page_container(class: "flex-1 w-full max-w-90 justify-center") do
+    Components::AppLayout(title: "create account", class: "bg-muted", container_size: "calc(var(--spacing) * 90)") do |app_layout|
+      app_layout.page_container(class: "flex-1 w-full justify-center") do
         Components::Card(class: "gap-4") do |card|
           card.header(class: "flex flex-col items-center gap-2") do
             image_tag("logo.png", class: "size-10")

@@ -31,7 +31,7 @@ class ApplicationController < ActionController::Base
 
   # == Filters ==
 
-  rescue_from ActionPolicy::Unauthorized, with: :render_forbidden
+  rescue_from ActionPolicy::Unauthorized, with: :handle_unauthorized
 
   # == Action Policy ==
 
@@ -57,11 +57,15 @@ class ApplicationController < ActionController::Base
   # == Callbacks ==
 
   sig { params(error: ActionPolicy::Unauthorized).void }
-  def render_forbidden(error)
-    respond_to do |format|
-      format.html do
-        render Views::Errors::Forbidden.new, layout: false, status: :forbidden
-      end
+  def handle_unauthorized(error)
+    case formats.first
+    when :turbo_stream
+      message = "sorry! you don't have the permission to do that :("
+      render turbo_stream: append_toast(message, type: :error), status: :forbidden
+    when :html
+      render Views::Errors::Forbidden.new, layout: false, status: :forbidden
+    else
+      head :forbidden
     end
   end
 end

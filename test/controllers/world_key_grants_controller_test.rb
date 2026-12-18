@@ -40,12 +40,16 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
     photo_type = @world.post_types.create!(name: "photo")
     other_type = @world.key_types.create!(name: "new friends", color: "green")
     create_post(world: @world, body: "shared by invitation", visible_to_key_type_ids: [ @key_type.id ])
-    create_post(world: @world, body: "outside the invitation", visible_to_key_type_ids: [ other_type.id ])
+    create_post(world: @world, type_name: "photo", body: "outside the invitation", visible_to_key_type_ids: [ other_type.id ])
     sign_in_as(@recipient)
+
+    get world_key_grant_path(@grant_message)
+    assert_select "fieldset label", text: /journal entry/
+    assert_select "fieldset label", text: /photo/, count: 0
 
     assert_difference -> { @recipient.world_keys.count }, 1 do
       post accept_world_key_grant_path(@grant_message),
-        params: { world_key: { subscribed_post_type_ids: [ "", journal_type.id, photo_type.id ] } },
+        params: { world_key: { subscribed_post_type_ids: [ "", journal_type.id ] } },
         as: :turbo_stream
     end
     assert_redirected_to world_path(@world)
@@ -58,9 +62,10 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "outside the invitation"
   end
 
-  test "accepting a key grant with an empty subscription array mutes all current post types" do
+  test "accepting a key grant with an empty subscription array mutes only visible post types" do
     @world.post_types.create!(name: "journal entry")
-    @world.post_types.create!(name: "photo")
+    photo = @world.post_types.create!(name: "photo")
+    create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient)
 
     post accept_world_key_grant_path(@grant_message),
@@ -69,11 +74,12 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
       as: :json
 
     assert_redirected_to world_path(@world), status: :see_other
-    assert_empty @recipient.world_keys.find_by!(world: @world).subscribed_post_type_ids
+    assert_equal [ photo.id ], @recipient.world_keys.find_by!(world: @world).subscribed_post_type_ids
   end
 
   test "accepting with a subscription on iOS requests notification permission on the first world visit" do
     post_type = @world.post_types.create!(name: "journal entry")
+    create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient, device: devices(:sues_phone))
 
     post accept_world_key_grant_path(@grant_message),
@@ -93,6 +99,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
 
   test "accepting with only the hidden subscription value on iOS skips the notification prompt" do
     @world.post_types.create!(name: "journal entry")
+    create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient, device: devices(:sues_phone))
 
     assert_difference -> { @recipient.world_keys.count }, 1 do
@@ -128,6 +135,7 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
 
   test "accepting with a subscription on the web skips the notification prompt" do
     post_type = @world.post_types.create!(name: "journal entry")
+    create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
     sign_in_as(@recipient, device: devices(:sues_phone))
 
     assert_difference -> { @recipient.world_keys.count }, 1 do
@@ -290,6 +298,8 @@ class WorldKeyGrantsControllerTest < ActionDispatch::IntegrationTest
   test "a direct invitation gives its recipient the invited type and links to their key" do
     selected_type = @world.post_types.create!(name: "journal entry")
     @world.post_types.create!(name: "photo")
+    create_post(world: @world, visible_to_key_type_ids: [ @key_type.id ])
+    create_post(world: @world, type_name: "photo", visible_to_key_type_ids: [ @key_type.id ])
     invitation = @world.invitations.create!(recipient: @recipient, key_type: @key_type)
     sign_in_as(@recipient)
 

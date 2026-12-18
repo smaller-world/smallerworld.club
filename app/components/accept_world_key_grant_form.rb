@@ -13,7 +13,6 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
     @world_key = world_key
 
     @world = T.let(world_key.world!, World)
-    @post_types = T.let(@world.post_types.chronological.to_a, T::Array[PostType])
   end
 
   # == Template ==
@@ -27,7 +26,7 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
       method: :post,
       **@attributes,
     ) do |form|
-      if @post_types.any?
+      if visible_post_types.any?
         Components::Card(size: :sm) do |card|
           card.content do
             Components::FieldSet(class: "gap-2") do |field_set|
@@ -37,7 +36,7 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
                 span(class: "font-normal") { "when there's a new" }
               end
               form.Field(:subscribed_post_type_ids).checkboxes(
-                @post_types,
+                visible_post_types,
                 class: "flex flex-row flex-wrap justify-center gap-2",
               ) do |choice|
                 choice.label(class: "w-auto max-w-full cursor-pointer") do
@@ -69,6 +68,14 @@ class Components::AcceptWorldKeyGrantForm < Components::Base
   private
 
   # == Helpers ==
+
+  sig { returns(T::Array[PostType]) }
+  def visible_post_types
+    @visible_post_types ||= T.let(
+      @verified_grant.visible_post_types_for(@world_key.recipient!).chronological.to_a,
+      T.nilable(T::Array[PostType]),
+    )
+  end
 
   sig { params(form: Components::Form[WorldKey]).returns(T.untyped) }
   def submit_button(form:)

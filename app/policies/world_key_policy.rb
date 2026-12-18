@@ -25,6 +25,8 @@ class WorldKeyPolicy < ApplicationPolicy
     user.in?([ world_key.world_owner!, world_key.recipient! ])
   end
 
+  alias_rule :manage_notifications?, to: :show?
+
   # Key recipients can track visits to the key's associated world
   alias_rule :record_world_visit?, to: :show?
 

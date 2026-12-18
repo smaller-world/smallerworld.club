@@ -346,6 +346,9 @@ module GeneratedPathHelpersModule
   def world_key_grant_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def world_key_notifications_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def world_key_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

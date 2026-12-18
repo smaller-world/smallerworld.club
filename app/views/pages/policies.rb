@@ -6,8 +6,8 @@ class Views::Pages::Policies < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: "policies") do |app_layout|
-      app_layout.page_container(class: "flex flex-col gap-6 max-w-3xl") do
+    Components::AppLayout(page_title: "policies", container_size: :"3xl") do |app_layout|
+      app_layout.page_container(class: "flex flex-col gap-6") do
         header
         column_headers
         sections.each do |section|

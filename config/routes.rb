@@ -96,6 +96,9 @@ Rails.application.routes.draw do
 
   # == World Keys
   resources :world_keys, only: [ :show, :edit, :update, :destroy ]
+  resource :world_key_notifications,
+    path: "/world_keys/:world_key_id/notifications",
+    only: :update
   resources :world_key_world_visits,
     path: "/world_keys/:world_key_id/world_visits",
     only: :create

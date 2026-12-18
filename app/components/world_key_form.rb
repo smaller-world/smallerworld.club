@@ -29,7 +29,8 @@ class Components::WorldKeyForm < Components::Base
       {
         class: "world-key-form",
         data: {
-          controller: "mirror-selected-radio-group-item",
+          controller: "form-dirty mirror-selected-radio-group-item",
+          action: "change->form-dirty#update reset->form-dirty#reset",
           mirror_selected_radio_group_item_selector_value: "[data-template=historical-access-description]",
         },
       },
@@ -39,11 +40,11 @@ class Components::WorldKeyForm < Components::Base
         field_set.legend(variant: :label) do
           "key type"
         end
-        form.Field(:type_id).radios(
+        type_id = form.Field(:type_id)
+        type_id.radios(
           @world_key.world_key_types.alphabetical,
-          class: "world-key-form-type-radio-group",
           data: {
-            controller: "radio-group-dirty",
+            track_dirty: type_id.dom.name,
             action: "change->mirror-selected-radio-group-item#update",
           },
         ) do |choice|

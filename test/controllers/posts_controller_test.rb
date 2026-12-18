@@ -154,6 +154,18 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "opening the new post composer waits for the world's key types review" do
+    create_member_key(world: @world, recipient: users(:sue))
+    @world.update!(key_types_review_cutoff: 1.day.ago)
+    post_type = @world.post_types.find_by!(name: "journal entry")
+    sign_in_as(@owner)
+
+    get new_world_post_path(@world, type_id: post_type.id)
+
+    assert_redirected_to world_path(@world), status: :found
+    assert_empty flash.to_hash
+  end
+
   test "publishing waits for the world's key types review" do
     create_member_key(world: @world, recipient: users(:sue))
     @world.update!(key_types_review_cutoff: 1.day.ago)
@@ -168,6 +180,23 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to world_path(@world), status: :see_other
     assert_empty flash.to_hash
+  end
+
+  test "a stale edit cannot change a post or its audience during the world's key types review" do
+    key = create_member_key(world: @world, recipient: users(:sue))
+    shared_post = create_post(world: @world, body: "original post", visible_to_key_type_ids: [ key.type_id ])
+    other_type = @world.key_types.find_by!(name: "chosen family")
+    @world.update!(key_types_review_cutoff: Time.current)
+    sign_in_as(@owner)
+
+    patch post_path(shared_post), params: {
+      post: { body: "edited post", visible_to_key_type_ids: [ other_type.id ] },
+    }
+
+    assert_redirected_to world_path(@world), status: :see_other
+    assert_empty flash.to_hash
+    assert_equal "original post", shared_post.reload.plain_body
+    assert_equal [ key.type_id ], shared_post.visible_to_key_type_ids
   end
 
   test "publishing with a selected key type shares the post only with its holders" do

@@ -36,7 +36,7 @@ class Components::WorldPostFiltersForm < Components::Base
       },
     ) do |form|
       form.Field(:type_id).radios(
-        post_types,
+        authorized_post_types,
         class: "flex justify-center gap-0.5 flex-wrap",
       ) do |choice|
         choice.label(class: "world-post-type-choice-label") do
@@ -98,8 +98,11 @@ class Components::WorldPostFiltersForm < Components::Base
 
   # == Helpers ==
 
-  sig { returns(PostType::PrivateAssociationRelation) }
-  def post_types
-    authorized_scope(@world.post_types).chronological
+  sig { returns(T::Array[PostType]) }
+  def authorized_post_types
+    @authorized_post_types ||= T.let(
+      authorized_scope(@world.post_types).chronological.to_a,
+      T.nilable(T::Array[PostType]),
+    )
   end
 end

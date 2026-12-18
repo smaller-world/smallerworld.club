@@ -12,7 +12,7 @@ class WorldKeyTypesReviewsController < ApplicationController
       format.turbo_stream do
         review_params = params.expect(world_key_types_review: [
           :share_past_posts_with_all_key_types,
-          keys_attributes: [ [ :id, :type_id, :preserve_historical_access ] ],
+          keys_attributes: [ [ :id, :type_id ] ],
         ]).to_h
         review = WorldKeyTypesReview.new(review_params, world:)
         if world.complete_key_types_review(review)

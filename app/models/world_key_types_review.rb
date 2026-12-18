@@ -55,7 +55,7 @@ class WorldKeyTypesReview
   sig { params(row: T.untyped).returns(T::Boolean) }
   def valid_key_attributes?(row)
     return false unless row.is_a?(Hash)
-    return false unless (row.keys - %w[id type_id preserve_historical_access]).empty?
+    return false unless (row.keys - %w[id type_id]).empty?
 
     %w[id type_id].all? do |field|
       value = row[field]

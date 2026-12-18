@@ -71,11 +71,12 @@ module Components
       title: T.nilable(::String),
       force_header: T.nilable(::TrueClass),
       disable_cache: T::Boolean,
+      container_size: T.any(::String, ::Symbol),
       attributes: T.untyped,
       content: T.proc.params(instance: Components::AppLayout).void
     ).void
   end
-  def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), **attributes, &content); end
+  def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), container_size: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/app_navigation_bar.rb:4
   sig do
@@ -735,11 +736,12 @@ module Components
         title: T.nilable(::String),
         force_header: T.nilable(::TrueClass),
         disable_cache: T::Boolean,
+        container_size: T.any(::String, ::Symbol),
         attributes: T.untyped,
         content: T.proc.params(instance: Components::AppLayout).void
       ).void
     end
-    def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), **attributes, &content); end
+    def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), container_size: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/app_navigation_bar.rb:4
     sig do

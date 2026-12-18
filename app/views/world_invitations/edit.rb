@@ -16,12 +16,12 @@ class Views::WorldInvitations::Edit < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(page_title: "edit invitation") do |app_layout|
-      app_layout.with_navigation(class: "max-w-md") do |navigation_bar|
+    Components::AppLayout(page_title: "edit invitation", container_size: :md) do |app_layout|
+      app_layout.with_navigation do |navigation_bar|
         navigation_bar.button_back_to("your friends", [ @world, :keys ])
       end
 
-      app_layout.page_container(class: "max-w-md") do
+      app_layout.page_container do
         Components::Item(
           variant: :muted,
           size: :xs,

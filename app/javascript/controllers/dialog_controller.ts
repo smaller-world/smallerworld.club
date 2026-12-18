@@ -52,7 +52,7 @@ export default class DialogController extends Typed(Controller<HTMLElement>, {
       },
       { once: true },
     );
-    this.contentTarget.close();
+    this.close();
   }
 
   preventCancellation(event: Event) {

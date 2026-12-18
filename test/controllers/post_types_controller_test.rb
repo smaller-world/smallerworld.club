@@ -16,4 +16,18 @@ class PostTypesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_select "form[action=?]", world_post_types_url(world)
   end
+
+  test "an owner cannot delete the last post type or its posts" do
+    world = worlds(:bobs_world_one)
+    type = world.post_types.create!(name: "journal entry")
+    post = create_post(world:)
+    sign_in_as(world.owner!)
+
+    delete post_type_path(type)
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "your world needs at least one post type"
+    assert PostType.exists?(type.id)
+    assert Post.exists?(post.id)
+  end
 end

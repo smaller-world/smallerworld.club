@@ -122,10 +122,12 @@ class WorldKeyGrantsController < ApplicationController
       world:,
       type: verified_grant.key_type,
     )
-    world_key_params = params.expect(world_key: [ subscribed_post_type_ids: [] ])
-    if world_key.update(world_key_params)
+    selected_ids = params.expect(world_key: [ subscribed_post_type_ids: [] ]).fetch(:subscribed_post_type_ids)
+    visible_ids = verified_grant.visible_post_types_for(current_user).ids
+    world_key.assign_post_type_subscriptions(visible_ids:, selected_ids:)
+    if world_key.save
       flash[:celebrate] = true
-      if hotwire_native_ios? && world_key.subscribed_post_type_ids.any?
+      if hotwire_native_ios? && selected_ids.intersect?(visible_ids)
         flash[:request_notification_permission] = true
       end
       redirect_to(world, status: :see_other)

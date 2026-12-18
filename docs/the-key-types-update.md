@@ -3,14 +3,10 @@
 **Status** — The `codex/key-types-update` branch has key type storage, core
 audience reads, the historical backfill, and legacy grant retirement. Owners can
 manage key types, share a signed key link, send or edit a direct invitation, and
-change a friend's key type with the option to keep past access. The current
-composer slice adds individual audience controls, notification choices, and
-draft restore for those choices. The remaining audience work, walkthrough, and
-final cutover are tracked below.
-
-Giving a friend a key lets them into a world. The owner chooses which key types
-can see each post, so they can welcome someone new and keep a journal entry for
-close friends. Post types continue to describe the kind of update being shared.
+change a friend's key type with the option to keep past access. The branch also
+includes individual audience controls, draft restore, the owner review dialog,
+and subscription choices at key acceptance. Release verification and cutover are
+still pending.
 
 ## Target model
 
@@ -105,16 +101,15 @@ the new rules in [post access](post-access.md).
   author access and the
   [report suppression rule](adr/0001-pending-reports-suppress-their-reportable.md).
 
-## Remaining implementation order
+## Remaining release work
 
-1. Finish the remaining audience work and walkthrough (checkpoints 5 and 6).
-   Verify publishing and editing through both walkthrough choices.
+1. Resolve the composer follow-ups and verify the walkthrough (checkpoints 5 and
+   6). Verify publishing and editing through both walkthrough choices.
 2. Verify key management on the release candidate (checkpoint 4). Exercise
    direct invitations, both choices in the key editor, revocation and rejoining,
    and key type settings.
-3. Complete [post-type subscriptions](#8-post-type-subscriptions). Split the two
-   grant flows first, then ship the signed-in picker and save behavior. Follow
-   with the native permission request in checkpoint 8c.
+3. Recheck [post-type subscriptions](#8-post-type-subscriptions) in world
+   settings and verify denied, provisional and existing iOS permissions.
 4. Verify audience reads and notification eligibility on the release candidate
    (checkpoint 2).
 5. Rehearse the complete candidate and cut over (checkpoint 7). The local
@@ -191,8 +186,10 @@ covered below.
 
 Post notification messages use current audience, moderation, and subscription
 eligibility. The delivery job discards an ineligible pending notification. Job
-tests cover muting while delivery is pending and verify that revoking a key
-blocks delivery while an eligible friend still receives the snippet.
+tests cover revocation, muting, individual exclusion, a pending report by
+another friend, and withdrawal of a notification while the post remains shared.
+Request tests verify that excluded key holders cannot read the post card or
+initiate an SMS reply. Denied Turbo Stream requests return a 403 error toast.
 
 Request tests cover publishing to a selected key type, filtering out types from
 another world, and preserving or clearing a selection on update. Browser
@@ -318,6 +315,10 @@ The last key type can be removed when deleting the world. Removing that type on
 its own is blocked. The model test verifies that an active key and a pending
 invitation both report errors even when they use the world's last key type.
 
+Request tests cover deleting the last unused key type and retaining the last
+post type and its posts. See
+[the minimums for each world](adr/0004-retain-at-least-one-post-type-and-key-type.md).
+
 On the release candidate, verify direct invitation create and edit, both key
 editor choices with a nonzero preservation count, revocation and rejoining, and
 key type settings. The browser suite covers signed key links and their
@@ -347,24 +348,20 @@ TypeScript, Sorbet, and DSL RBI verification also passed. A parallel run timed
 out in the first-world and key invitation browser flows. Recheck their waits
 under parallel load as a follow-up.
 
+New worlds share the welcome post with all three starter key types. Account
+deletion removes the user's ID from saved exceptions. The copy secret link
+control carries a beta badge.
+
+Drafts saved before notification choices existed inherit the notification
+default for their restored audience. An explicitly empty notification list stays
+empty.
+
 #### Remaining before release
 
-Give the welcome post the three starter types and remove user IDs from saved
-exceptions on account deletion. Verify that audience edits refresh post items
-safely. Verify that the review redirects an owner who tries to publish or edit a
-post in a pending world.
+Verify that audience edits refresh post items safely. Verify that the review
+redirects an owner who tries to publish or edit a post in a pending world.
 
-Decide whether drafts saved before notification choices existed should inherit
-the notification default. Verify keyboard navigation and announcements in
-advanced settings. Align the design guide with the navigation bar back-button
-variant if the ghost variant is retained.
-
-After the new-post recipient controls ship:
-
-- Make each read-only friend exception badge open a menu. `remove` clears that
-  friend's exception and returns them to their key's setting.
-  `show in advanced settings` opens the dialog at that friend's row.
-- Add a `beta` tag to the secret link control.
+Verify keyboard navigation and announcements in advanced settings.
 
 ### 6. Add the key types review dialog
 
@@ -404,11 +401,10 @@ is live.
 
 ### 8. Post-type subscriptions
 
-Keep `world_keys.muted_post_type_ids`. The picker lets a friend explicitly
-choose subscriptions at acceptance. `WorldKey#subscribed_post_type_ids=` stores
-the world’s current post types minus the selected IDs as mutes. Post types
-created later are subscribed by default. Mutes affect notifications only. No
-subscription migration or backfill is needed.
+Friends choose subscriptions at acceptance and can change them in world
+settings. Both forms update `world_keys.muted_post_type_ids` for visible post
+types and preserve preferences for hidden types. New types are subscribed by
+default. Muting affects notifications only. No backfill is needed.
 
 #### 8a. Separate key acceptance from saving an invitation
 
@@ -429,29 +425,30 @@ Landed locally in `506bc89e`. Signed-in acceptance uses a form bound to a
 
 #### 8b. Choose subscriptions when accepting a key
 
-In the signed-in `Components::AcceptWorldKeyGrantForm`, group the world's post
-types under “notify me when there's a new” using shadcn checkbox cards with
-badge padding and `flex flex-wrap justify-center`. Check every current type by
-default. Hide the group when the world has no post types.
+The picker shows only types with an unsuppressed post the friend can read with
+the offered key. All visible types start checked. If none are visible, the form
+hides the picker and still submits the hidden field.
 
-Submit `world_key[subscribed_post_type_ids][]` and apply it through the
-subscription setter when creating the key. Drop blank values. An empty array or
-the form's blank-only submission mutes every current type. An omitted field
-keeps the original default of subscribing to every current type.
+Key acceptance requires `world_key[subscribed_post_type_ids][]`. Missing input
+is rejected. An empty array or blank-only submission mutes every visible type.
 
-Verify a partial selection through a direct invitation, full and empty
-selections through signed links, and a selection when redeeming an invitation
-saved by phone. Check that choosing zero types still lets the friend read posts
-shared with their key type. Recheck queued delivery eligibility for
-subscriptions, audience, and moderation during the release rehearsal.
+Request and browser tests cover partial selection through a direct invitation,
+full and empty selections through signed links, and redemption after saving by
+phone. Choosing zero types still lets the friend read shared posts.
 
 #### 8c. Request notification permission in Hotwire Native
 
-On submission in Hotwire Native, use the notifications bridge to request system
-push permission only when push notifications are disabled and at least one post
-type is selected. Ignore blank checkbox values. Keep key acceptance independent
-of the permission response. Verify bridge availability, OS permission states,
-and the timing of the request across the Turbo redirect after 8b is in place.
+On iOS, selecting at least one visible type at acceptance triggers the
+permission check after the redirect. Saving world settings also triggers it when
+a friend goes from zero visible subscriptions to at least one.
+
+Kai verified both acceptance paths on a physical iPhone with
+`mise run test:push` in the iOS checkout (commit `c7c2182`). Clearing the
+selection opened the world without prompting or saving a token. Accepting a
+second invitation with a subscription and tapping Allow opened the world and
+saved the APNs token on the correct Rails device. The test compares token
+digests. It does not send a push. See `docs/notification-ui-test.md` in the iOS
+checkout for repeat runs.
 
 ## Deprecations already on main
 

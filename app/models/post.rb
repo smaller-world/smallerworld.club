@@ -165,14 +165,18 @@ class Post < ApplicationRecord
   # == Scopes ==
 
   scope :with_v1_attributes, -> { where.not(v1_attributes: nil) }
-  scope :with_recipient_keys, -> {
-    joins(:world_keys).where(<<~SQL.squish)
+  scope :shared_with, ->(key_type_id:, recipient_id:) {
+    where(Arel.sql(<<~SQL.squish, key_type_id:, recipient_id:))
       (
-        world_keys.type_id = ANY(posts.visible_to_key_type_ids)
-        OR world_keys.recipient_id = ANY(posts.visible_to_user_ids)
+        :key_type_id = ANY(posts.visible_to_key_type_ids)
+        OR :recipient_id = ANY(posts.visible_to_user_ids)
       )
-      AND NOT (world_keys.recipient_id = ANY(posts.hidden_from_user_ids))
+      AND NOT (:recipient_id = ANY(posts.hidden_from_user_ids))
     SQL
+  }
+  scope :with_recipient_keys, -> {
+    keys = WorldKey.arel_table
+    joins(:world_keys).shared_with(key_type_id: keys[:type_id], recipient_id: keys[:recipient_id])
   }
 
   scope :unreported, -> {

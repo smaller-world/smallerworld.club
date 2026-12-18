@@ -17,6 +17,7 @@ class Views::Sessions::New < Views::Base
   sig { override.void }
   def view_template
     Components::AppLayout(
+      container_size: "calc(var(--spacing) * 90)",
       title: ("sign in to smaller world" unless hotwire_native_app?),
       class: "bg-muted [&_.flash]:bg-background",
       disable_cache: true,
@@ -31,7 +32,7 @@ class Views::Sessions::New < Views::Base
         )
       end
 
-      app_layout.page_container(class: "flex-1 w-full max-w-90 justify-center") do
+      app_layout.page_container(class: "flex-1 w-full justify-center") do
         Components::Card(class: "overflow-visible") do |card|
           card.header(class: "flex flex-col items-center gap-y-3") do
             image_tag("logo.png", class: "size-10")

@@ -8,6 +8,17 @@ defines when a report suppresses content on the linked page.
 Revoking a key ends access granted by that key on subsequent requests.
 Previously loaded posts can remain visible in a page already open.
 
+## Direct invitations and reusable key links
+
+Opening a direct invitation checks the recipient and redirects them to a
+reusable signed key link. The link identifies only the key type. Anyone with the
+link who is eligible to accept a key can use it while that type exists.
+
+This is an accepted design trade-off. Editing or deleting the invitation leaves
+an already issued link valid for the original type. Revoking a key ends the
+friend's current access, but they can use a saved link to rejoin without a new
+invitation.
+
 ## World feeds
 
 A friend needs a current key to the post's world and either a selected key type

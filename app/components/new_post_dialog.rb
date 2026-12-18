@@ -29,9 +29,12 @@ class Components::NewPostDialog < Components::Base
   def view_template(&content)
     Components::Dialog(
       open: @open,
+      class: "group/new-post-dialog",
       data: {
-        controller: "world-new-post-dialog",
+        controller: "world-new-post-dialog post-draft-info",
+        post_draft_info_world_id_value: @world.id,
         action: [
+          "dialog:opened->post-draft-info#update:self",
           "open->world-new-post-dialog#updateSearchParams",
           "close->world-new-post-dialog#updateSearchParams",
           "cancel->world-new-post-dialog#updateSearchParams",
@@ -46,17 +49,11 @@ class Components::NewPostDialog < Components::Base
           end
         end
 
-        Components::ItemGroup(
-          data: {
-            controller: "post-draft-info intersection",
-            post_draft_info_world_id_value: @world.id,
-            action: "intersection:appear->post-draft-info#update",
-          },
-        ) do |item_group|
+        Components::ItemGroup() do |item_group|
           form_with(
             url: [ :new, @world, :post ],
             method: :get,
-            class: "group-not-data-[draft-available]/item-group:hidden mb-2",
+            class: "group-not-data-[draft-available]/new-post-dialog:hidden mb-2",
           ) do |form|
             form.hidden_field(:type_id, data: {
               post_draft_info_target: "typeIdInput",
