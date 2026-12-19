@@ -90,7 +90,7 @@ class Views::WorldKeys::Show < Views::Base
                 end
               end
             end
-            card.footer(class: "border-t without-notification-token-bridge:hidden") do
+            card.footer(class: "justify-center border-t without-notification-token-bridge:hidden") do
               form_with(
                 url: test_device_push_token_path,
                 class: "flex flex-col",
