@@ -67,6 +67,10 @@ Rails.application.routes.draw do
   resources :user_reports, path: "/users/:user_id/reports", only: [ :new, :create ]
 
   # == Worlds
+  # Older iOS builds use /home as the navigation root.
+  # TODO (2027-01-30): Remove once the /worlds build is on the App Store.
+  get "/home" => redirect("/worlds", status: 302)
+
   resources :worlds do
     resource :key_types_review, only: :update, controller: :world_key_types_reviews
     resources :posts, only: [ :index, :new, :create ]
