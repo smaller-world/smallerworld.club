@@ -28,7 +28,7 @@ class WorldKeyType < ApplicationRecord
 
   # == Attributes ==
 
-  enumerize :color, in: [ :green, :orange, :pink, :blue, :default ]
+  enumerize :color, in: [ :green, :orange, :pink, :blue, :gray ]
 
   # == Associations ==
 
