@@ -159,6 +159,11 @@
     --key: var(--key-blue);
     --key-foreground: var(--key-blue-foreground);
   }
+
+  [data-key-color="default"] {
+    --key: var(--muted);
+    --key-foreground: var(--primary);
+  }
 }
 
 @theme inline {
