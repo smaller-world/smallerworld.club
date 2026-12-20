@@ -127,6 +127,8 @@
     --key-pink-foreground: var(--color-pink-700);
     --key-blue: var(--color-indigo-100);
     --key-blue-foreground: var(--color-indigo-700);
+    --key-gray: var(--color-olive-100);
+    --key-gray-foreground: var(--color-olive-600);
 
     @media (prefers-color-scheme: dark) {
       --key-green: var(--color-lime-900);
@@ -137,6 +139,8 @@
       --key-pink-foreground: var(--color-pink-300);
       --key-blue: var(--color-indigo-900);
       --key-blue-foreground: var(--color-indigo-300);
+      --key-gray: var(--color-olive-900);
+      --key-gray-foreground: var(--color-olive-400);
     }
   }
 
@@ -159,6 +163,11 @@
     --key: var(--key-blue);
     --key-foreground: var(--key-blue-foreground);
   }
+
+  [data-key-color="gray"] {
+    --key: var(--key-gray);
+    --key-foreground: var(--key-gray-foreground);
+  }
 }
 
 @theme inline {
@@ -174,6 +183,8 @@
   --color-key-blue-foreground: var(--key-blue-foreground);
   --color-key-pink: var(--key-pink);
   --color-key-pink-foreground: var(--key-pink-foreground);
+  --color-key-gray: var(--key-gray);
+  --color-key-gray-foreground: var(--key-gray-foreground);
   --color-key: var(--key);
   --color-key-foreground: var(--key-foreground);
 

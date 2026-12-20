@@ -223,14 +223,14 @@ class Signet::OAuth2::Client
   #
   # @see Signet::OAuth2::Client#update!
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:98
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:114
   def initialize(options = T.unsafe(nil)); end
 
   # Returns the access token associated with this client.
   #
   # @return [String] The access token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:716
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:732
   def access_token; end
 
   # Sets the access token associated with this client.
@@ -238,14 +238,14 @@ class Signet::OAuth2::Client
   # @param [String] new_access_token
   #   The access token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:725
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:741
   def access_token=(new_access_token); end
 
   # Returns the current access type parameter for #authorization_uri.
   #
   # @return [String, Symbol] The current access type.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:343
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:359
   def access_type; end
 
   # Sets the current access type parameter for #authorization_uri.
@@ -253,14 +253,14 @@ class Signet::OAuth2::Client
   # @param [String, Symbol] new_access_type
   #   The current access type.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:352
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:368
   def access_type=(new_access_type); end
 
   # Returns the set of additional (non standard) parameters to be used by the client.
   #
   # @return [Hash] The pass through parameters.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:677
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:693
   def additional_parameters; end
 
   # Sets additional (non standard) parameters to be used by the client.
@@ -268,7 +268,7 @@ class Signet::OAuth2::Client
   # @param [Hash] new_additional_parameters
   #   The parameters.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:686
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:702
   def additional_parameters=(new_additional_parameters); end
 
   # Returns the target audience ID when issuing assertions.
@@ -276,7 +276,7 @@ class Signet::OAuth2::Client
   #
   # @return [String] Target audience ID.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:562
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:578
   def audience; end
 
   # Sets the target audience ID when issuing assertions.
@@ -285,7 +285,7 @@ class Signet::OAuth2::Client
   # @param [String] new_audience
   #   Target audience ID
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:572
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:588
   def audience=(new_audience); end
 
   # Returns the authorization URI that the user should be redirected to.
@@ -294,7 +294,7 @@ class Signet::OAuth2::Client
   #
   # @see Signet::OAuth2.generate_authorization_uri
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:272
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:288
   def authorization_uri(options = T.unsafe(nil)); end
 
   # Sets the authorization URI for this client.
@@ -302,19 +302,19 @@ class Signet::OAuth2::Client
   # @param [Addressable::URI, Hash, String, #to_str] new_authorization_uri
   #   The authorization URI.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:308
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:324
   def authorization_uri=(new_authorization_uri); end
 
   # Removes all credentials from the client.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:884
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:932
   def clear_credentials!; end
 
   # Returns the client identifier for this client.
   #
   # @return [String] The client identifier.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:360
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:376
   def client_id; end
 
   # Sets the client identifier for this client.
@@ -322,14 +322,14 @@ class Signet::OAuth2::Client
   # @param [String] new_client_id
   #   The client identifier.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:369
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:385
   def client_id=(new_client_id); end
 
   # Returns the client secret for this client.
   #
   # @return [String] The client secret.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:377
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:393
   def client_secret; end
 
   # Sets the client secret for this client.
@@ -337,7 +337,7 @@ class Signet::OAuth2::Client
   # @param [String] new_client_secret
   #   The client secret.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:386
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:402
   def client_secret=(new_client_secret); end
 
   # Returns the authorization code issued to this client.
@@ -345,7 +345,7 @@ class Signet::OAuth2::Client
   #
   # @return [String] The authorization code.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:463
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:479
   def code; end
 
   # Sets the authorization code issued to this client.
@@ -354,24 +354,55 @@ class Signet::OAuth2::Client
   # @param [String] new_code
   #   The authorization code.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:473
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:489
   def code=(new_code); end
 
   # Addressable expects URIs formatted as hashes to come in with symbols as keys.
   # Returns nil implicitly for the nil case.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:331
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:347
   def coerce_uri(incoming_uri); end
 
   # Returns the decoded ID token associated with this client.
   #
+  # The signature, the expiration, and the other claims that the jwt gem
+  # checks are verified whenever a verification key source is given: the
+  # `public_key` argument, a keyfinder block, or the `:jwks` or `:x5c`
+  # option. If a key source is given but it provides no usable key (for
+  # example `jwks: nil` after a failed key download), an error is raised
+  # instead of returning unverified claims.
+  #
+  # If no key source is given, the ID token is decoded WITHOUT verifying
+  # its signature or any of its claims (other than `aud`, below). Use that
+  # form only for an ID token that this client received directly from the
+  # token endpoint over TLS; note that TLS only authenticates the response
+  # in transit (like signature verification) and does not validate claims
+  # such as expiration. Never trust the unverified claims of an ID token
+  # from any other source.
+  #
+  # In all cases, the `aud` claim must include the client ID.
+  #
   # @param [OpenSSL::PKey::RSA, Object] public_key
   #   The public key to use to verify the ID token. Skips verification if
-  #   omitted.
+  #   omitted, unless a keyfinder block or the `:jwks` or `:x5c` option is
+  #   given.
+  # @param [Hash] options
+  #   The options to pass to `JWT.decode`, for example `:jwks`, `:x5c`,
+  #   `:algorithm`, `:algorithms`, or `:verify_expiration`. This Hash is
+  #   not modified. If it sets no algorithm, the allowed algorithm
+  #   defaults to {#signing_algorithm}.
+  # @yield [header, payload]
+  #   An optional keyfinder block that returns the verification key. It is
+  #   passed to `JWT.decode`.
   #
-  # @return [String] The decoded ID token.
+  # @return [Hash] The decoded ID token payload.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:754
+  # @raise [JWT::DecodeError]
+  #   If verification is requested and the ID token does not pass it.
+  # @raise [Signet::UnsafeOperationError]
+  #   If the audience is missing or does not include the client ID.
+  #
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:801
   def decoded_id_token(public_key = T.unsafe(nil), options = T.unsafe(nil), &_arg2); end
 
   # Returns true if the access token has expired.
@@ -380,7 +411,7 @@ class Signet::OAuth2::Client
   # @return [TrueClass, FalseClass]
   #   The expiration state of the access token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:865
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:913
   def expired?; end
 
   # Returns the timestamp the access token will expire at.
@@ -388,7 +419,7 @@ class Signet::OAuth2::Client
   #
   # @return [Time, nil] The access token lifetime.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:818
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:866
   def expires_at; end
 
   # Limits the lifetime of the access token as number of seconds since
@@ -397,7 +428,7 @@ class Signet::OAuth2::Client
   # @param [String,Integer,Time, nil] new_expires_at
   #    The access token expiration time.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:828
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:876
   def expires_at=(new_expires_at); end
 
   # Returns the lifetime of the access token in seconds.
@@ -405,7 +436,7 @@ class Signet::OAuth2::Client
   #
   # @return [Integer, nil] The access token lifetime.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:771
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:819
   def expires_in; end
 
   # Sets the lifetime of the access token in seconds.  Resets the issued_at
@@ -415,7 +446,7 @@ class Signet::OAuth2::Client
   # @param [String, Integer, nil] new_expires_in
   #   The access token lifetime.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:786
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:834
   def expires_in=(new_expires_in); end
 
   # Returns true if the access token has expired or expires within
@@ -427,7 +458,7 @@ class Signet::OAuth2::Client
   # @return [TrueClass, FalseClass]
   #   The expiration state of the access token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:878
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:926
   def expires_within?(sec); end
 
   # Returns the number of seconds assertions are valid for
@@ -435,7 +466,7 @@ class Signet::OAuth2::Client
   #
   # @return [Integer] Assertion expiry, in seconds
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:609
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:625
   def expiry; end
 
   # Sets the number of seconds assertions are valid for
@@ -444,7 +475,7 @@ class Signet::OAuth2::Client
   # @param [Integer, String] new_expiry
   #   Assertion expiry, in seconds
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:619
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:635
   def expiry=(new_expiry); end
 
   # Returns the set of extension parameters used by the client.
@@ -452,7 +483,7 @@ class Signet::OAuth2::Client
   #
   # @return [Hash] The extension parameters.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:654
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:670
   def extension_parameters; end
 
   # Sets extension parameters used by the client.
@@ -461,13 +492,13 @@ class Signet::OAuth2::Client
   # @param [Hash] new_extension_parameters
   #   The parameters.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:664
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:680
   def extension_parameters=(new_extension_parameters); end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1023
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1071
   def fetch_access_token(options = T.unsafe(nil)); end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1076
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1122
   def fetch_access_token!(options = T.unsafe(nil)); end
 
   # Transmits a request for a protected resource.
@@ -500,7 +531,7 @@ class Signet::OAuth2::Client
   #
   # @return [Array] The response object.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1191
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1237
   def fetch_protected_resource(options = T.unsafe(nil)); end
 
   # Generates a request for token credentials.
@@ -513,7 +544,7 @@ class Signet::OAuth2::Client
   # @private
   # @return [Array] The request object.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:988
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1036
   def generate_access_token_request(options = T.unsafe(nil)); end
 
   # Generates an authenticated request for protected resources.
@@ -536,7 +567,7 @@ class Signet::OAuth2::Client
   #     The Authorization realm.  See RFC 2617.
   # @return [Faraday::Request] The request object.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1115
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1161
   def generate_authenticated_request(options = T.unsafe(nil)); end
 
   # Returns the inferred grant type, based on the current state of the
@@ -546,17 +577,17 @@ class Signet::OAuth2::Client
   # @return [String]
   #   The inferred grant type.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:903
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:951
   def grant_type; end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:917
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:965
   def grant_type=(new_grant_type); end
 
   # Returns the scopes granted by the authorization server.
   #
   # @return [Array, nil] The scope of access returned by the authorization server.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:836
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:884
   def granted_scopes; end
 
   # Sets the scopes returned by authorization server for this client.
@@ -565,14 +596,14 @@ class Signet::OAuth2::Client
   #   The scope of access returned by authorization server. This will
   #   ideally be expressed as space-delimited String.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:846
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:894
   def granted_scopes=(new_granted_scopes); end
 
   # Returns the ID token associated with this client.
   #
   # @return [String] The ID token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:733
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:749
   def id_token; end
 
   # Sets the ID token associated with this client.
@@ -580,14 +611,14 @@ class Signet::OAuth2::Client
   # @param [String] new_id_token
   #   The ID token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:742
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:758
   def id_token=(new_id_token); end
 
   # Returns the timestamp the access token was issued at.
   #
   # @return [Time, nil] The access token issuance time.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:800
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:848
   def issued_at; end
 
   # Sets the timestamp the access token was issued at.
@@ -595,7 +626,7 @@ class Signet::OAuth2::Client
   # @param [String,Integer,Time] new_issued_at
   #    The access token issuance time.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:809
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:857
   def issued_at=(new_issued_at); end
 
   # Returns the issuer ID associated with this client.
@@ -603,7 +634,7 @@ class Signet::OAuth2::Client
   #
   # @return [String] Issuer id.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:543
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:559
   def issuer; end
 
   # Sets the issuer ID associated with this client.
@@ -612,7 +643,7 @@ class Signet::OAuth2::Client
   # @param [String] new_issuer
   #   Issuer ID (typical in email adddress form).
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:553
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:569
   def issuer=(new_issuer); end
 
   # Returns the password associated with this client.
@@ -620,7 +651,7 @@ class Signet::OAuth2::Client
   #
   # @return [String] The password.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:524
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:540
   def password; end
 
   # Sets the password associated with this client.
@@ -629,13 +660,13 @@ class Signet::OAuth2::Client
   # @param [String] new_password
   #   The password.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:534
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:550
   def password=(new_password); end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:595
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:611
   def person; end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:596
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:612
   def person=(new_person); end
 
   # Returns the target resource owner for impersonation.
@@ -643,7 +674,7 @@ class Signet::OAuth2::Client
   #
   # @return [String] Target user for impersonation.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:581
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:597
   def principal; end
 
   # Sets the target resource owner for impersonation.
@@ -652,14 +683,14 @@ class Signet::OAuth2::Client
   # @param [String] new_person
   #   Target user for impersonation
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:591
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:607
   def principal=(new_person); end
 
   # Returns the redirect URI for this client.
   #
   # @return [String] The redirect URI.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:481
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:497
   def redirect_uri; end
 
   # Sets the redirect URI for this client.
@@ -667,19 +698,19 @@ class Signet::OAuth2::Client
   # @param [String] new_redirect_uri
   #   The redirect URI.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:490
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:506
   def redirect_uri=(new_redirect_uri); end
 
   # Refresh the access token, if possible
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1091
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1137
   def refresh!(options = T.unsafe(nil)); end
 
   # Returns the refresh token associated with this client.
   #
   # @return [String] The refresh token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:699
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:715
   def refresh_token; end
 
   # Sets the refresh token associated with this client.
@@ -687,7 +718,7 @@ class Signet::OAuth2::Client
   # @param [String] new_refresh_token
   #   The refresh token.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:708
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:724
   def refresh_token=(new_refresh_token); end
 
   # Returns the scope for this client.  Scope is a list of access ranges
@@ -695,7 +726,7 @@ class Signet::OAuth2::Client
   #
   # @return [Array] The scope of access the client is requesting.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:395
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:411
   def scope; end
 
   # Sets the scope for this client.
@@ -705,13 +736,13 @@ class Signet::OAuth2::Client
   #   expressed as either an Array of String objects or as a
   #   space-delimited String.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:406
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:422
   def scope=(new_scope); end
 
   # Algorithm used for signing JWTs
   # @return [String] Signing algorithm
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:645
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:661
   def signing_algorithm; end
 
   # Returns the signing key associated with this client.
@@ -719,7 +750,7 @@ class Signet::OAuth2::Client
   #
   # @return [String,OpenSSL::PKey] Signing key
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:628
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:644
   def signing_key; end
 
   # Sets the signing key when issuing assertions.
@@ -728,14 +759,14 @@ class Signet::OAuth2::Client
   # @param [String, OpenSSL::Pkey] new_key
   #   Signing key. Either private key for RSA or string for HMAC algorithm
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:638
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:654
   def signing_key=(new_key); end
 
   # Returns the client's current state value.
   #
   # @return [String] The state value.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:445
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:461
   def state; end
 
   # Sets the client's current state value.
@@ -743,33 +774,33 @@ class Signet::OAuth2::Client
   # @param [String] new_state
   #   The state value.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:454
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:470
   def state=(new_state); end
 
   # The target "sub" when issuing assertions.
   # Used in some Admin SDK APIs.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:602
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:618
   def sub; end
 
   # The target "sub" when issuing assertions.
   # Used in some Admin SDK APIs.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:602
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:618
   def sub=(_arg0); end
 
   # Returns the final target audience for ID tokens fetched by this client.
   #
   # @return [String] The target audience.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:429
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:445
   def target_audience; end
 
   # Sets the final target audience for ID tokens fetched by this client.
   #
   # @param [String] new_target_audience The new target audience.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:437
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:453
   def target_audience=(new_target_audience); end
 
   # Serialize the client object to JSON.
@@ -778,17 +809,17 @@ class Signet::OAuth2::Client
   #
   # @return [String] A serialized JSON representation of the client.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:951
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:999
   def to_json(*_args); end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:927
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:975
   def to_jwt(options = T.unsafe(nil)); end
 
   # Returns the token credential URI for this client.
   #
   # @return [Addressable::URI] The token credential URI.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:316
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:332
   def token_credential_uri; end
 
   # Sets the token credential URI for this client.
@@ -796,7 +827,7 @@ class Signet::OAuth2::Client
   # @param [Addressable::URI, Hash, String, #to_str] new_token_credential_uri
   #   The token credential URI.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:325
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:341
   def token_credential_uri=(new_token_credential_uri); end
 
   # Updates an OAuth 2.0 client.
@@ -866,7 +897,7 @@ class Signet::OAuth2::Client
   # @see Signet::OAuth2::Client#initialize
   # @see Signet::OAuth2::Client#update_token!
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:186
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:202
   def update!(options = T.unsafe(nil)); end
 
   # Updates an OAuth 2.0 client.
@@ -897,7 +928,7 @@ class Signet::OAuth2::Client
   # @see Signet::OAuth2::Client#initialize
   # @see Signet::OAuth2::Client#update!
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:242
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:258
   def update_token!(options = T.unsafe(nil)); end
 
   # Returns the username associated with this client.
@@ -905,7 +936,7 @@ class Signet::OAuth2::Client
   #
   # @return [String] The username.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:505
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:521
   def username; end
 
   # Sets the username associated with this client.
@@ -914,37 +945,53 @@ class Signet::OAuth2::Client
   # @param [String] new_username
   #   The username.
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:515
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:531
   def username=(new_username); end
 
   private
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1234
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1280
   def deep_hash_normalize(old_hash); end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1240
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1286
   def normalize_timestamp(time); end
 
   # Convert all keys in this hash (nested) to symbols for uniform retrieval
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1226
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1272
   def recursive_hash_normalize_keys(val); end
 
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1257
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1303
   def set_relative_expires_at(issued_at, expires_in); end
 
   # Check if the URI is a out-of-band
   # @private
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1221
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1267
   def uri_is_oob?(uri); end
 
   # Check if URI is Google's postmessage flow (not a valid redirect_uri by spec, but allowed)
   # @private
   #
-  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1214
+  # pkg:gem/signet#lib/signet/oauth_2/client.rb:1260
   def uri_is_postmessage?(uri); end
 end
+
+# The `JWT.decode` options that select the allowed signature algorithms.
+# The jwt gem reads both the String and the Symbol forms.
+# @private
+#
+# pkg:gem/signet#lib/signet/oauth_2/client.rb:35
+Signet::OAuth2::Client::JWT_ALGORITHM_OPTIONS = T.let(T.unsafe(nil), Array)
+
+# The `JWT.decode` options that supply verification keys. The jwt gem
+# reads only the Symbol forms. The String forms are listed so that a
+# caller who passes them gets a verification error from the jwt gem
+# instead of unverified claims.
+# @private
+#
+# pkg:gem/signet#lib/signet/oauth_2/client.rb:43
+Signet::OAuth2::Client::JWT_KEY_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # pkg:gem/signet#lib/signet/oauth_2/client.rb:29
 Signet::OAuth2::Client::OOB_MODES = T.let(T.unsafe(nil), Array)

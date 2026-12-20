@@ -79,6 +79,7 @@ class Premailer
   # @option options [Boolean] :io_exceptions Throws exceptions on I/O errors. Default is false.
   # @option options [Boolean] :rule_set_exceptions Throws exceptions on invalid values in CSS Parser rule sets. Default is true.
   # @option options [Boolean] :allow_local_network Allow css_parser to fetch remote CSS from local/private network hosts (disables its SSRF protection). Default is false.
+  # @option options [Boolean] :allow_local_files Allow <tt>link rel=stylesheet</tt> to read local files (inside the html file's directory, or the current directory when the html is not a file). Default is true when html is a local file path, false otherwise.
   # @option options [Boolean] :include_link_tags Whether to include css from <tt>link rel=stylesheet</tt> tags.  Default is true.
   # @option options [Boolean] :include_style_tags Whether to include css from <tt>style</tt> tags.  Default is true.
   # @option options [String] :input_encoding Manually specify the source documents encoding. This is a good idea. Default is ASCII-8BIT.
@@ -90,10 +91,10 @@ class Premailer
   # @option options [Boolean] :html_fragment Handle HTML fragment without any HTML content wrappers. Default is false.
   # @option options [Boolean] :drop_unmergeable_css_rules Do not include unmergeable css rules in a <tt><style><tt> tag. Default is false.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:185
+  # pkg:gem/premailer#lib/premailer/premailer.rb:186
   def initialize(html, options = T.unsafe(nil)); end
 
-  # pkg:gem/premailer#lib/premailer/premailer.rb:410
+  # pkg:gem/premailer#lib/premailer/premailer.rb:439
   def append_query_string(doc, queries); end
 
   # base directory used to resolve links for local files
@@ -109,7 +110,7 @@ class Premailer
 
   # Check <tt>CLIENT_SUPPORT_FILE</tt> for any CSS warnings
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:560
+  # pkg:gem/premailer#lib/premailer/premailer.rb:591
   def check_client_support; end
 
   # Free native Nokogiri/libxml2 memory held by this instance.
@@ -123,7 +124,7 @@ class Premailer
   #
   # After calling this method the instance is no longer usable.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:382
+  # pkg:gem/premailer#lib/premailer/premailer.rb:411
   def cleanup!; end
 
   # Convert relative links to absolute links.
@@ -135,7 +136,7 @@ class Premailer
   #
   # Returns a document.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:476
+  # pkg:gem/premailer#lib/premailer/premailer.rb:505
   def convert_inline_links(doc, base_uri); end
 
   # source HTML document (Nokogiri/Nokogumbo)
@@ -151,12 +152,12 @@ class Premailer
   # @private
   # @deprecated
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:396
+  # pkg:gem/premailer#lib/premailer/premailer.rb:425
   def local_uri?(uri); end
 
   # @private
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:404
+  # pkg:gem/premailer#lib/premailer/premailer.rb:433
   def media_type_ok?(media_types); end
 
   # processed HTML document (Nokogiri/Nokogumbo)
@@ -172,64 +173,69 @@ class Premailer
   # CSS warnings.
   # @return [Array(Hash)] Array of warnings.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:266
+  # pkg:gem/premailer#lib/premailer/premailer.rb:272
   def warnings; end
 
   # Check for an XHTML doctype
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:461
+  # pkg:gem/premailer#lib/premailer/premailer.rb:490
   def xhtml?; end
 
   protected
 
   # Only left/right floats have an equivalent legacy image alignment.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:291
+  # pkg:gem/premailer#lib/premailer/premailer.rb:297
   def css_float_without_alignment?(css_attr, merged); end
 
   # Keep e.g. background-image: image-set(linear-gradient(red, blue), url(a.png))
   # in CSS: a URL-only HTML background attribute cannot represent its gradient.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:276
+  # pkg:gem/premailer#lib/premailer/premailer.rb:282
   def css_gradient?(css_attr, merged); end
 
   # Load CSS included in <tt>style</tt> and <tt>link</tt> tags from an HTML document.
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:331
+  # pkg:gem/premailer#lib/premailer/premailer.rb:360
   def load_css_from_html!; end
 
-  # pkg:gem/premailer#lib/premailer/premailer.rb:297
+  # Loads css named by an untrusted <link href>: confined to a root directory, regular files only, bounded size.
+  #
+  # pkg:gem/premailer#lib/premailer/premailer.rb:322
+  def load_css_from_linked_file!(path); end
+
+  # pkg:gem/premailer#lib/premailer/premailer.rb:303
   def load_css_from_local_file!(path); end
 
   # @private
   #
-  # pkg:gem/premailer#lib/premailer/premailer.rb:318
+  # pkg:gem/premailer#lib/premailer/premailer.rb:347
   def load_css_from_options!; end
 
-  # pkg:gem/premailer#lib/premailer/premailer.rb:313
+  # pkg:gem/premailer#lib/premailer/premailer.rb:342
   def load_css_from_string(css_string); end
 
   class << self
     # from http://www.ruby-forum.com/topic/140101
     #
-    # pkg:gem/premailer#lib/premailer/premailer.rb:553
+    # pkg:gem/premailer#lib/premailer/premailer.rb:584
     def canonicalize(uri); end
 
     # Test the passed variable to see if we are in local or remote mode.
     #
     # IO objects return true, as do strings that look like URLs.
     #
-    # pkg:gem/premailer#lib/premailer/premailer.rb:547
+    # pkg:gem/premailer#lib/premailer/premailer.rb:578
     def local_data?(data); end
 
     # @private
     #
-    # pkg:gem/premailer#lib/premailer/premailer.rb:521
+    # pkg:gem/premailer#lib/premailer/premailer.rb:552
     def media_query?(media_types); end
 
     # @private
     #
-    # pkg:gem/premailer#lib/premailer/premailer.rb:526
+    # pkg:gem/premailer#lib/premailer/premailer.rb:557
     def resolve_link(path, base_path); end
   end
 end
@@ -279,7 +285,7 @@ module Premailer::Adapter::Nokogiri
   # Build an expanded rule set for folding. Returns nil (and optionally
   # swallows the error, mirroring the old fold-time rescue) on bad CSS.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:233
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:251
   def build_rule_set(block, specificity); end
 
   # Merge a list of rule sets into a final style string plus the HTML
@@ -287,18 +293,20 @@ module Premailer::Adapter::Nokogiri
   # elements. Element-independent: the per-element "attribute already
   # set" guard stays with the caller.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:172
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:177
   def fold_declarations(declarations, related_el_name); end
 
   # Load the HTML file and convert it into an Nokogiri document.
   #
   # @return [::Nokogiri::XML] a document.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:295
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:313
   def load_html(input); end
 
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:226
-  def selector_requires_absent_class?(selector, classes_in_doc); end
+  # Whether `selector` can match something, false means its document-wide search can be skipped.
+  #
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:232
+  def selector_can_match?(selector, tokens_in_doc); end
 
   # Merge CSS into the HTML document.
   #
@@ -313,13 +321,13 @@ module Premailer::Adapter::Nokogiri
   #
   # @return [String] a plain text.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:271
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:289
   def to_plain_text; end
 
   # Gets the original HTML as a string.
   # @return [String] HTML.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:284
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:302
   def to_s; end
 
   # Create a <tt>style</tt> element with un-mergable rules (e.g. <tt>:hover</tt>)
@@ -329,19 +337,21 @@ module Premailer::Adapter::Nokogiri
   #
   # @return [::Nokogiri::XML] a document.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:248
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:266
   def write_unmergable_css_rules(doc, unmergable_rules); end
 end
 
-# pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:13
+# pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:11
+Premailer::Adapter::Nokogiri::ATTR_IN_SELECTOR = T.let(T.unsafe(nil), Regexp)
+
+# pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:9
 Premailer::Adapter::Nokogiri::CLASS_IN_SELECTOR = T.let(T.unsafe(nil), Regexp)
 
-# Selectors made only of element names, classes, ids, combinators and
-# pseudo-classes without arguments: no attribute, string, function or escape
-# can hide a "." that is not a class.
-#
+# pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:10
+Premailer::Adapter::Nokogiri::ID_IN_SELECTOR = T.let(T.unsafe(nil), Regexp)
+
 # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:12
-Premailer::Adapter::Nokogiri::PLAIN_SELECTOR = T.let(T.unsafe(nil), Regexp)
+Premailer::Adapter::Nokogiri::TYPE_IN_SELECTOR = T.let(T.unsafe(nil), Regexp)
 
 # pkg:gem/premailer#lib/premailer/adapter/nokogiri.rb:8
 Premailer::Adapter::Nokogiri::WIDTH_AND_HIGHT = T.let(T.unsafe(nil), Array)
@@ -356,14 +366,14 @@ module Premailer::Adapter::NokogiriFast
   #
   # @return [::Nokogiri::XML] a document.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:223
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:224
   def load_html(input); end
 
   # Merge CSS into the HTML document.
   #
   # @return [String] an HTML.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:14
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:15
   def to_inline_css; end
 
   # Converts the HTML document to a format suitable for plain-text e-mail.
@@ -372,13 +382,13 @@ module Premailer::Adapter::NokogiriFast
   #
   # @return [String] a plain text.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:199
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:200
   def to_plain_text; end
 
   # Gets the original HTML as a string.
   # @return [String] HTML.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:212
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:213
   def to_s; end
 
   # Create a <tt>style</tt> element with un-mergable rules (e.g. <tt>:hover</tt>)
@@ -388,7 +398,7 @@ module Premailer::Adapter::NokogiriFast
   #
   # @return [::Nokogiri::XML] a document.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:176
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:177
   def write_unmergable_css_rules(doc, unmergable_rules); end
 
   private
@@ -399,7 +409,7 @@ module Premailer::Adapter::NokogiriFast
   # @param descendants The running hash map of node -> set of nodes that maps descendants of a node.
   # @return The descendants argument after updating it.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:328
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:329
   def index_ancestry(doc, elem, parent, descendants); end
 
   # For very large documents, it is useful to trade off some memory for performance.
@@ -410,7 +420,7 @@ module Premailer::Adapter::NokogiriFast
   # @return [index, set_of_all_nodes, descendants] The index is a hash from key to set of nodes.
   #         The "descendants" is a hash mapping a node to the set of its descendant nodes.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:279
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:280
   def make_index(page); end
 
   # @param index An index returned by make_index
@@ -423,7 +433,7 @@ module Premailer::Adapter::NokogiriFast
   # It will return nil when such a selector is passed, so you can take
   # action on the falsity of the return value.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:359
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:360
   def match_selector(index, all_nodes, descendants, selector); end
 
   # @param index An index hash returned by make_index
@@ -432,7 +442,7 @@ module Premailer::Adapter::NokogiriFast
   #             "hello.world" or "#blue.diamond". This should not contain spaces.
   # @return Set of nodes matching the given spec that are present in the base set.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:343
+  # pkg:gem/premailer#lib/premailer/adapter/nokogiri_fast.rb:344
   def narrow_down_nodes(index, base, intersection_selector); end
 end
 
@@ -449,14 +459,14 @@ module Premailer::Adapter::Nokogumbo
   #
   # @return [::Nokogiri::XML] a document.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:218
+  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:219
   def load_html(input); end
 
   # Merge CSS into the HTML document.
   #
   # @return [String] an HTML.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:12
+  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:13
   def to_inline_css; end
 
   # Converts the HTML document to a format suitable for plain-text e-mail.
@@ -465,13 +475,13 @@ module Premailer::Adapter::Nokogumbo
   #
   # @return [String] a plain text.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:194
+  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:195
   def to_plain_text; end
 
   # Gets the original HTML as a string.
   # @return [String] HTML.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:207
+  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:208
   def to_s; end
 
   # Create a <tt>style</tt> element with un-mergable rules (e.g. <tt>:hover</tt>)
@@ -481,7 +491,7 @@ module Premailer::Adapter::Nokogumbo
   #
   # @return [::Nokogiri::XML] a document.
   #
-  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:171
+  # pkg:gem/premailer#lib/premailer/adapter/nokogumbo.rb:172
   def write_unmergable_css_rules(doc, unmergable_rules); end
 end
 
@@ -511,6 +521,9 @@ end
 #
 # pkg:gem/premailer#lib/premailer/premailer.rb:48
 Premailer::HTML_ENTITIES = T.let(T.unsafe(nil), Hash)
+
+# pkg:gem/premailer#lib/premailer/premailer.rb:319
+Premailer::MAX_LINKED_CSS_BYTES = T.let(T.unsafe(nil), Integer)
 
 # list of CSS attributes that can be rendered as HTML attributes
 #

@@ -45,7 +45,7 @@ class Components::WorldKeyTypeForm < Components::Base
           ) do
             Components::Field(orientation: :horizontal, class: "p-3") do |field|
               Icon("huge/key-02", class: "size-6 text-key-foreground")
-              choice.input(class: "visually-hidden")
+              choice.input(class: "visually-hidden", aria: { label: choice.item.to_s })
             end
           end
         end

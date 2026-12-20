@@ -28,7 +28,7 @@ module JWT
   # @param options [Hash] additional options for decoding.
   # @return [Array<Hash>] the decoded payload and headers.
   #
-  # pkg:gem/jwt#lib/jwt.rb:45
+  # pkg:gem/jwt#lib/jwt.rb:48
   def decode(jwt, key = T.unsafe(nil), verify = T.unsafe(nil), options = T.unsafe(nil), &keyfinder); end
 
   # Encodes a payload into a JWT.
@@ -39,7 +39,7 @@ module JWT
   # @param header_fields [Hash] additional headers to include in the JWT.
   # @return [String] the encoded JWT.
   #
-  # pkg:gem/jwt#lib/jwt.rb:31
+  # pkg:gem/jwt#lib/jwt.rb:34
   def encode(payload, key, algorithm = T.unsafe(nil), header_fields = T.unsafe(nil)); end
 
   class << self
@@ -51,7 +51,7 @@ module JWT
     # @param options [Hash] additional options for decoding.
     # @return [Array<Hash>] the decoded payload and headers.
     #
-    # pkg:gem/jwt#lib/jwt.rb:45
+    # pkg:gem/jwt#lib/jwt.rb:48
     def decode(jwt, key = T.unsafe(nil), verify = T.unsafe(nil), options = T.unsafe(nil), &keyfinder); end
 
     # Encodes a payload into a JWT.
@@ -62,7 +62,7 @@ module JWT
     # @param header_fields [Hash] additional headers to include in the JWT.
     # @return [String] the encoded JWT.
     #
-    # pkg:gem/jwt#lib/jwt.rb:31
+    # pkg:gem/jwt#lib/jwt.rb:34
     def encode(payload, key, algorithm = T.unsafe(nil), header_fields = T.unsafe(nil)); end
 
     # Returns the gem version of the JWT library.
@@ -97,10 +97,11 @@ end
 class JWT::Base64
   class << self
     # Decode a string with URL-safe Base64 complying with RFC 4648.
+    # @param strict [Boolean] whether to reject padding and the `+` and `/` characters, as RFC 7515 requires.
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/base64.rb:18
-    def url_decode(str); end
+    # pkg:gem/jwt#lib/jwt/base64.rb:19
+    def url_decode(str, strict: T.unsafe(nil)); end
 
     # Encode a string with URL-safe Base64 complying with RFC 4648 (not padded).
     # @api private
@@ -112,8 +113,13 @@ end
 
 # The Base64DecodeError class is raised when there is an error decoding a Base64-encoded string.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:50
-class JWT::Base64DecodeError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:24
+class JWT::Base64DecodeError < ::JWT::MalformedTokenError; end
+
+# The ClaimValidationError class is the base class for all claim validation errors.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:44
+class JWT::ClaimValidationError < ::JWT::TokenError; end
 
 # JWT Claim verifications
 # https://datatracker.ietf.org/doc/html/rfc7519#section-4
@@ -137,7 +143,7 @@ module JWT::Claims
     # @param options [Array] the options for verifying the claims.
     # @return [Array<JWT::Claims::Error>] the errors in the claims of the JWT
     #
-    # pkg:gem/jwt#lib/jwt/claims.rb:62
+    # pkg:gem/jwt#lib/jwt/claims.rb:63
     def payload_errors(payload, *options); end
 
     # Checks if the claims in the JWT payload are valid.
@@ -146,7 +152,7 @@ module JWT::Claims
     # @param options [Array] the options for verifying the claims.
     # @return [Boolean] true if the claims are valid, false otherwise
     #
-    # pkg:gem/jwt#lib/jwt/claims.rb:54
+    # pkg:gem/jwt#lib/jwt/claims.rb:55
     def valid_payload?(payload, *options); end
 
     # Checks if the claims in the JWT payload are valid.
@@ -158,9 +164,9 @@ module JWT::Claims
     # @param payload [Hash] the JWT payload.
     # @param options [Array] the options for verifying the claims.
     # @return [void]
-    # @raise [JWT::DecodeError] if any claim is invalid.
+    # @raise [JWT::ClaimValidationError] if any claim is invalid.
     #
-    # pkg:gem/jwt#lib/jwt/claims.rb:45
+    # pkg:gem/jwt#lib/jwt/claims.rb:46
     def verify_payload!(payload, *options); end
   end
 end
@@ -180,15 +186,16 @@ class JWT::Claims::Audience
   #
   # @param context [Object] the context containing the JWT payload.
   # @param _args [Hash] additional arguments (not used).
-  # @raise [JWT::InvalidAudError] if the audience claim is invalid.
+  # @raise [JWT::InvalidAudError] if no audience in the claim is one of the expected audiences.
+  #   A payload that is not a Hash has no audience claim, and nil never matches.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/audience.rb:20
+  # pkg:gem/jwt#lib/jwt/claims/audience.rb:21
   def verify!(context:, **_args); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/claims/audience.rb:27
+  # pkg:gem/jwt#lib/jwt/claims/audience.rb:28
   def expected_audience; end
 end
 
@@ -230,6 +237,11 @@ module JWT::Claims::DecodeVerifier
     #
     # pkg:gem/jwt#lib/jwt/claims/decode_verifier.rb:29
     def verify!(payload, options); end
+
+    private
+
+    # pkg:gem/jwt#lib/jwt/claims/decode_verifier.rb:40
+    def build_expected_verifier(options, claim); end
   end
 end
 
@@ -238,28 +250,28 @@ JWT::Claims::DecodeVerifier::VERIFIERS = T.let(T.unsafe(nil), Hash)
 
 # Represents a claim verification error
 #
-# pkg:gem/jwt#lib/jwt/claims.rb:32
+# pkg:gem/jwt#lib/jwt/claims.rb:33
 class JWT::Claims::Error < ::Struct
-  # pkg:gem/jwt#lib/jwt/claims.rb:32
+  # pkg:gem/jwt#lib/jwt/claims.rb:33
   def message; end
 
-  # pkg:gem/jwt#lib/jwt/claims.rb:32
+  # pkg:gem/jwt#lib/jwt/claims.rb:33
   def message=(_); end
 
   class << self
-    # pkg:gem/jwt#lib/jwt/claims.rb:32
+    # pkg:gem/jwt#lib/jwt/claims.rb:33
     def [](*_arg0); end
 
-    # pkg:gem/jwt#lib/jwt/claims.rb:32
+    # pkg:gem/jwt#lib/jwt/claims.rb:33
     def inspect; end
 
-    # pkg:gem/jwt#lib/jwt/claims.rb:32
+    # pkg:gem/jwt#lib/jwt/claims.rb:33
     def keyword_init?; end
 
-    # pkg:gem/jwt#lib/jwt/claims.rb:32
+    # pkg:gem/jwt#lib/jwt/claims.rb:33
     def members; end
 
-    # pkg:gem/jwt#lib/jwt/claims.rb:32
+    # pkg:gem/jwt#lib/jwt/claims.rb:33
     def new(*_arg0); end
   end
 end
@@ -280,14 +292,15 @@ class JWT::Claims::Expiration
   # @param context [Object] the context containing the JWT payload.
   # @param _args [Hash] additional arguments (not used).
   # @raise [JWT::ExpiredSignature] if the token has expired.
+  # @raise [JWT::InvalidPayload] if the 'exp' claim is not a finite number.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/expiration.rb:20
+  # pkg:gem/jwt#lib/jwt/claims/expiration.rb:21
   def verify!(context:, **_args); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/claims/expiration.rb:29
+  # pkg:gem/jwt#lib/jwt/claims/expiration.rb:32
   def leeway; end
 end
 
@@ -295,6 +308,13 @@ end
 #
 # pkg:gem/jwt#lib/jwt/claims/issued_at.rb:6
 class JWT::Claims::IssuedAt
+  # Initializes a new IssuedAt instance.
+  #
+  # @param leeway [Integer] the drift (in seconds) to allow between the clock of the issuer and the clock of the verifier. Default: 0.
+  #
+  # pkg:gem/jwt#lib/jwt/claims/issued_at.rb:10
+  def initialize(leeway: T.unsafe(nil)); end
+
   # Verifies the issued at claim ('iat') in the JWT token.
   #
   # @param context [Object] the context containing the JWT payload.
@@ -302,8 +322,13 @@ class JWT::Claims::IssuedAt
   # @raise [JWT::InvalidIatError] if the issued at claim is invalid.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/issued_at.rb:13
+  # pkg:gem/jwt#lib/jwt/claims/issued_at.rb:20
   def verify!(context:, **_args); end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/claims/issued_at.rb:30
+  def leeway; end
 end
 
 # The Issuer class is responsible for validating the issuer claim ('iss') in a JWT token.
@@ -321,13 +346,18 @@ class JWT::Claims::Issuer
   #
   # @param context [Object] the context containing the JWT payload.
   # @param _args [Hash] additional arguments (not used).
-  # @raise [JWT::InvalidIssuerError] if the issuer claim is invalid.
+  # @raise [JWT::InvalidIssuerError] if the issuer claim is missing or matches none of the expected issuers.
+  #   A payload that is not a Hash has no issuer claim. Regexp, Proc and Method matchers are only used for
+  #   a String issuer; any other issuer has to equal one of the expected issuers.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/issuer.rb:20
+  # pkg:gem/jwt#lib/jwt/claims/issuer.rb:22
   def verify!(context:, **_args); end
 
   private
+
+  # pkg:gem/jwt#lib/jwt/claims/issuer.rb:33
+  def expected_issuer?(iss); end
 
   # pkg:gem/jwt#lib/jwt/claims/issuer.rb:31
   def issuers; end
@@ -348,17 +378,52 @@ class JWT::Claims::JwtId
   #
   # @param context [Object] the context containing the JWT payload.
   # @param _args [Hash] additional arguments (not used).
-  # @raise [JWT::InvalidJtiError] if the JWT ID claim is invalid or missing.
+  # @raise [JWT::InvalidJtiError] if the JWT ID claim is invalid or missing. A payload that is not a Hash
+  #   raises without calling the validator.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/jwt_id.rb:20
+  # pkg:gem/jwt#lib/jwt/claims/jwt_id.rb:21
   def verify!(context:, **_args); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/claims/jwt_id.rb:32
+  # pkg:gem/jwt#lib/jwt/claims/jwt_id.rb:35
   def validator; end
+
+  # pkg:gem/jwt#lib/jwt/claims/jwt_id.rb:37
+  def validator_arity; end
 end
+
+# Rejects tokens whose crit header lists an extension the application does not understand.
+# @see https://datatracker.ietf.org/doc/html/rfc7515#section-4.1.11 RFC 7515 section 4.1.11
+#
+# pkg:gem/jwt#lib/jwt/claims/known_crit.rb:7
+class JWT::Claims::KnownCrit
+  # Initializes a new KnownCrit instance.
+  #
+  # @param known_crits [Array<String>] the extensions the application understands, in addition to `b64`.
+  #
+  # pkg:gem/jwt#lib/jwt/claims/known_crit.rb:14
+  def initialize(known_crits:); end
+
+  # Verifies that every extension in the crit header is known.
+  #
+  # @param context [Object] the context containing the JWT header.
+  # @param _args [Hash] additional arguments (not used).
+  # @raise [JWT::InvalidCritError] if the crit header is not a non-empty array of strings or lists an unknown extension.
+  # @return [nil]
+  #
+  # pkg:gem/jwt#lib/jwt/claims/known_crit.rb:24
+  def verify!(context:, **_args); end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/claims/known_crit.rb:38
+  def known_crits; end
+end
+
+# pkg:gem/jwt#lib/jwt/claims/known_crit.rb:8
+JWT::Claims::KnownCrit::SUPPORTED_CRITS = T.let(T.unsafe(nil), Array)
 
 # The NotBefore class is responsible for validating the 'nbf' (Not Before) claim in a JWT token.
 #
@@ -376,14 +441,15 @@ class JWT::Claims::NotBefore
   # @param context [Object] the context containing the JWT payload.
   # @param _args [Hash] additional arguments (not used).
   # @raise [JWT::ImmatureSignature] if the 'nbf' claim has not been reached.
+  # @raise [JWT::InvalidPayload] if the 'nbf' claim is not a finite number.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/not_before.rb:20
+  # pkg:gem/jwt#lib/jwt/claims/not_before.rb:21
   def verify!(context:, **_args); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/claims/not_before.rb:29
+  # pkg:gem/jwt#lib/jwt/claims/not_before.rb:32
   def leeway; end
 end
 
@@ -457,15 +523,16 @@ class JWT::Claims::Subject
   #
   # @param context [Object] the context containing the JWT payload.
   # @param _args [Hash] additional arguments (not used).
-  # @raise [JWT::InvalidSubError] if the subject claim is invalid.
+  # @raise [JWT::InvalidSubError] if the subject claim is missing or does not match the expected subject,
+  #   or if the expected subject is blank. A payload that is not a Hash has no subject claim.
   # @return [nil]
   #
-  # pkg:gem/jwt#lib/jwt/claims/subject.rb:20
+  # pkg:gem/jwt#lib/jwt/claims/subject.rb:21
   def verify!(context:, **_args); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/claims/subject.rb:27
+  # pkg:gem/jwt#lib/jwt/claims/subject.rb:30
   def expected_subject; end
 end
 
@@ -506,20 +573,20 @@ module JWT::Claims::Verifier
   class << self
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:32
+    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:33
     def errors(context, *options); end
 
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:24
+    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:25
     def verify!(context, *options); end
 
     private
 
-    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:44
+    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:47
     def iterate_verifiers(*options); end
 
-    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:54
+    # pkg:gem/jwt#lib/jwt/claims/verifier.rb:57
     def verify_one!(context, verifier, options); end
   end
 end
@@ -648,7 +715,7 @@ JWT::Configuration::Container::DEPRECATION_WARNINGS_VALUES = T.let(T.unsafe(nil)
 class JWT::Configuration::DecodeConfiguration
   # Initializes a new DecodeConfiguration instance with default settings.
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:43
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:44
   def initialize; end
 
   # @!attribute [rw] verify_expiration
@@ -658,7 +725,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -672,9 +739,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def algorithms; end
 
   # @!attribute [rw] verify_expiration
@@ -684,7 +752,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -698,9 +766,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def algorithms=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -710,7 +779,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -724,9 +793,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def enforce_hmac_key_length; end
 
   # @!attribute [rw] verify_expiration
@@ -736,7 +806,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -750,9 +820,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def enforce_hmac_key_length=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -762,7 +833,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -776,9 +847,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def leeway; end
 
   # @!attribute [rw] verify_expiration
@@ -788,7 +860,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -802,9 +874,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def leeway=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -814,7 +887,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -828,9 +901,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def required_claims; end
 
   # @!attribute [rw] verify_expiration
@@ -840,7 +914,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -854,14 +928,15 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def required_claims=(_arg0); end
 
   # @api private
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:58
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:59
   def to_h; end
 
   # @!attribute [rw] verify_expiration
@@ -871,7 +946,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -885,9 +960,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_aud; end
 
   # @!attribute [rw] verify_expiration
@@ -897,7 +973,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -911,9 +987,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_aud=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -923,7 +1000,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -937,9 +1014,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_expiration; end
 
   # @!attribute [rw] verify_expiration
@@ -949,7 +1027,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -963,9 +1041,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_expiration=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -975,7 +1054,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -989,9 +1068,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_iat; end
 
   # @!attribute [rw] verify_expiration
@@ -1001,7 +1081,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1015,9 +1095,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_iat=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -1027,7 +1108,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1041,9 +1122,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_iss; end
 
   # @!attribute [rw] verify_expiration
@@ -1053,7 +1135,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1067,9 +1149,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_iss=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -1079,7 +1162,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1093,9 +1176,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_jti; end
 
   # @!attribute [rw] verify_expiration
@@ -1105,7 +1189,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1119,9 +1203,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_jti=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -1131,7 +1216,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1145,9 +1230,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_not_before; end
 
   # @!attribute [rw] verify_expiration
@@ -1157,7 +1243,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1171,9 +1257,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_not_before=(_arg0); end
 
   # @!attribute [rw] verify_expiration
@@ -1183,7 +1270,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1197,9 +1284,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_sub; end
 
   # @!attribute [rw] verify_expiration
@@ -1209,7 +1297,7 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] verify_iss
   #   @return [Boolean] whether to verify the issuer claim.
   # @!attribute [rw] verify_iat
-  #   @return [Boolean] whether to verify the issued at claim.
+  #   @return [Boolean, Hash] whether to verify the issued at claim. A hash can be given to configure the claim, currently only `leeway` is supported.
   # @!attribute [rw] verify_jti
   #   @return [Boolean] whether to verify the JWT ID claim.
   # @!attribute [rw] verify_aud
@@ -1223,9 +1311,10 @@ class JWT::Configuration::DecodeConfiguration
   # @!attribute [rw] required_claims
   #   @return [Array<String>] the list of required claims.
   # @!attribute [rw] enforce_hmac_key_length
-  #   @return [Boolean] whether to enforce minimum HMAC key lengths. false disables validation (default).
+  #   @return [Boolean] whether to enforce minimum HMAC key lengths when signing and verifying.
+  #     Global setting only; not accepted as a per-call option to `JWT.decode`. false only warns about short keys (default).
   #
-  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:30
+  # pkg:gem/jwt#lib/jwt/configuration/decode_configuration.rb:31
   def verify_sub=(_arg0); end
 end
 
@@ -1255,60 +1344,72 @@ class JWT::Decode
   # @param jwt [String] the JWT to decode.
   # @param key [String, Array<String>] the key(s) to use for verification.
   # @param verify [Boolean] whether to verify the token's signature.
-  # @param options [Hash] additional options for decoding and verification.
+  # @param options [Hash] additional options for decoding and verification. Top-level String keys are treated as Symbols.
   # @param keyfinder [Proc] an optional key finder block to dynamically find the key for verification.
-  # @raise [JWT::DecodeError] if decoding or verification fails.
+  # @raise [JWT::Error] if decoding or verification fails.
   #
-  # pkg:gem/jwt#lib/jwt/decode.rb:22
+  # pkg:gem/jwt#lib/jwt/decode.rb:36
   def initialize(jwt, key, verify, options, &keyfinder); end
 
   # Decodes the JWT token and verifies its segments if verification is enabled.
   #
   # @return [Array<Hash>] an array containing the decoded payload and header.
   #
-  # pkg:gem/jwt#lib/jwt/decode.rb:35
+  # pkg:gem/jwt#lib/jwt/decode.rb:51
   def decode_segments; end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:125
+  # pkg:gem/jwt#lib/jwt/decode.rb:139
   def alg_in_header; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:90
+  # pkg:gem/jwt#lib/jwt/decode.rb:110
   def allowed_algorithms; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:81
+  # pkg:gem/jwt#lib/jwt/decode.rb:101
   def allowed_and_valid_algorithms; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:98
+  # pkg:gem/jwt#lib/jwt/decode.rb:118
   def find_key(&keyfinder); end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:85
+  # pkg:gem/jwt#lib/jwt/decode.rb:105
   def given_algorithms; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:115
+  # pkg:gem/jwt#lib/jwt/decode.rb:135
   def none_algorithm?; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:94
+  # pkg:gem/jwt#lib/jwt/decode.rb:114
   def resolve_allowed_algorithms; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:66
+  # pkg:gem/jwt#lib/jwt/decode.rb:86
   def set_key; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:49
+  # pkg:gem/jwt#lib/jwt/decode.rb:66
   def token; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:121
-  def valid_token_header?; end
-
-  # pkg:gem/jwt#lib/jwt/decode.rb:106
+  # pkg:gem/jwt#lib/jwt/decode.rb:126
   def validate_segment_count!; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:59
+  # pkg:gem/jwt#lib/jwt/decode.rb:80
   def verify_algo; end
 
-  # pkg:gem/jwt#lib/jwt/decode.rb:51
+  # pkg:gem/jwt#lib/jwt/decode.rb:75
+  def verify_known_crit; end
+
+  # pkg:gem/jwt#lib/jwt/decode.rb:68
   def verify_signature; end
+
+  class << self
+    # Converts String option keys to Symbols. A Symbol key wins over the same key given as a String.
+    # Only the top-level keys are converted.
+    #
+    # @param options [Hash] the options given to JWT.decode.
+    # @return [Hash] the options with Symbol keys.
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/decode.rb:21
+    def symbolize_keys(options); end
+  end
 end
 
 # Order is very important - first check for string keys, next for symbols
@@ -1316,10 +1417,36 @@ end
 # pkg:gem/jwt#lib/jwt/decode.rb:10
 JWT::Decode::ALGORITHM_KEYS = T.let(T.unsafe(nil), Array)
 
-# The DecodeError class is raised when there is an error decoding a JWT.
+# The historical grouping of every error that is not an encoding error. Every
+# error class below is a descendant, so `rescue JWT::DecodeError` keeps its
+# original meaning.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:8
-class JWT::DecodeError < ::StandardError; end
+# @deprecated Use {JWT::Error}, {JWT::TokenError} or a more specific error class instead.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:15
+class JWT::DecodeError < ::JWT::Error; end
+
+# Prints deprecation warnings as set by `JWT.configuration.deprecation_warnings`.
+# @api private
+#
+# pkg:gem/jwt#lib/jwt/deprecations.rb:6
+module JWT::Deprecations
+  class << self
+    # @param message [String] the warning, printed with a `[DEPRECATION WARNING]` prefix.
+    # @return [nil]
+    #
+    # pkg:gem/jwt#lib/jwt/deprecations.rb:13
+    def warning(message); end
+
+    private
+
+    # pkg:gem/jwt#lib/jwt/deprecations.rb:23
+    def emit(message); end
+
+    # pkg:gem/jwt#lib/jwt/deprecations.rb:27
+    def first_time?(message); end
+  end
+end
 
 # The Encode class is responsible for encoding JWT tokens.
 #
@@ -1346,8 +1473,93 @@ end
 
 # The EncodeError class is raised when there is an error encoding a JWT.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:5
-class JWT::EncodeError < ::StandardError; end
+# pkg:gem/jwt#lib/jwt/error.rb:8
+class JWT::EncodeError < ::JWT::Error; end
+
+# Inspects and verifies an encoded JWT one layer at a time, outermost first.
+#
+# pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:5
+class JWT::EncodedNestedToken
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:13
+  def initialize(jwt); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:21
+  def inner_token; end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:17
+  def nested?; end
+
+  # @return [Array<JWT::EncodedToken>, nil] layers after successful signature verification.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:11
+  def tokens; end
+
+  # Returns the layers for inspection without verifying their signatures or claims.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:26
+  def unwrap_all(max_depth: T.unsafe(nil)); end
+
+  # Verifies signatures of all nested levels and the claims of the innermost token.
+  #
+  # @param max_depth [Integer] maximum number of layers, including the innermost JWT.
+  # @param keys [Array<Hash>] key configuration per nesting level (outermost to innermost).
+  # @param claims [Array<Symbol>, Hash, nil] claim verification options for the innermost token.
+  #   The `known_crit` option is checked on every layer, because each layer has its own crit header.
+  # @return [Array<JWT::EncodedToken>] verified tokens from outermost to innermost.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:40
+  def verify!(keys:, claims: T.unsafe(nil), max_depth: T.unsafe(nil)); end
+
+  # Verifies claims of the innermost token after signatures have been verified.
+  #
+  # @param claims [Array<Symbol>, Hash, nil] claim verification options for the innermost token.
+  #   The `known_crit` option is checked on every layer, because each layer has its own crit header.
+  # @return [Array<JWT::EncodedToken>] verified tokens from outermost to innermost.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:75
+  def verify_claims!(claims: T.unsafe(nil)); end
+
+  # Verifies signatures of all nested levels.
+  #
+  # @param max_depth [Integer] maximum number of layers, including the innermost JWT.
+  # @param keys [Array<Hash>] key configuration per nesting level (outermost to innermost).
+  # @return [Array<JWT::EncodedToken>] verified tokens from outermost to innermost.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:50
+  def verify_signatures!(keys:, max_depth: T.unsafe(nil)); end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:128
+  def decode_inner(token); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:107
+  def known_crit_options(claims); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:123
+  def nested_layer?(token); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:117
+  def next_layer(layers, max_depth); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:113
+  def validate_depth!(max_depth); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:86
+  def verify_layer!(token, algorithm:, **options); end
+
+  # Like a failed claim check on a single token, a failed check on an outer layer
+  # leaves the innermost token's claims unverified.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:95
+  def verify_outer_crit!(claims); end
+end
+
+# pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:7
+JWT::EncodedNestedToken::LAYER_COUNT_MISMATCH = T.let(T.unsafe(nil), String)
+
+# pkg:gem/jwt#lib/jwt/encoded_nested_token.rb:6
+JWT::EncodedNestedToken::MAX_DEPTH = T.let(T.unsafe(nil), Integer)
 
 # Represents an encoded JWT token
 #
@@ -1366,102 +1578,114 @@ class JWT::EncodedToken
   # Initializes a new EncodedToken instance.
   #
   # @param jwt [String] the encoded JWT token.
+  # @param strict_base64url [Boolean] whether to reject a header, payload or signature that isn't unpadded base64url, as RFC 7515 requires.
+  #   By default `=` padding and the `+` and `/` characters are accepted.
   # @raise [ArgumentError] if the provided JWT is not a String.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:29
-  def initialize(jwt); end
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:33
+  def initialize(jwt, strict_base64url: T.unsafe(nil)); end
 
   # Returns the errors of the claims of the token.
   # @param options [Array<Symbol>, Hash] the claims to verify. By default, it checks the 'exp' claim.
   # @return [Array<Symbol>] the errors of the claims.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:168
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:191
   def claim_errors(*options); end
 
   # Returns the encoded header of the JWT token.
   #
   # @return [String] the encoded header.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:61
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:73
   def encoded_header; end
 
-  # Sets or returns the encoded payload of the JWT token.
+  # Returns the encoded payload of the JWT token.
   #
   # @return [String] the encoded payload.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:83
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:95
   def encoded_payload; end
 
-  # Sets or returns the encoded payload of the JWT token.
+  # Sets the encoded payload of the JWT token.
   #
-  # @return [String] the encoded payload.
+  # Resets the verification state, requiring the token to be verified again.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:83
-  def encoded_payload=(_arg0); end
+  # @param encoded_payload [String] the encoded payload.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:102
+  def encoded_payload=(encoded_payload); end
 
   # Returns the encoded signature of the JWT token.
   #
   # @return [String] the encoded signature.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:49
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:58
   def encoded_signature; end
 
   # Returns the decoded header of the JWT token.
   #
   # @return [Hash] the header.
+  # @raise [JWT::MalformedTokenError] if the header is not a JSON object.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:54
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:64
   def header; end
 
   # Returns the original token provided to the class.
   # @return [String] The JWT token.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:23
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:25
   def jwt; end
 
   # Returns the payload of the JWT token. Access requires the signature and claims to have been verified.
   #
   # @return [Hash] the payload.
-  # @raise [JWT::DecodeError] if the signature has not been verified.
+  # @raise [JWT::TokenError] if the signature has not been verified.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:67
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:79
   def payload; end
+
+  # Marks the claims as not verified, so they have to be verified again before the payload can be read.
+  # @api private
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:204
+  def reset_claims_verification!; end
 
   # Returns the decoded signature of the JWT token.
   #
   # @return [String] the decoded signature.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:42
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:51
   def signature; end
 
   # Returns the signing input of the JWT token.
   #
   # @return [String] the signing input.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:88
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:111
   def signing_input; end
 
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:179
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:208
   def to_s; end
 
   # Returns the payload of the JWT token without requiring the signature to have been verified.
   # @return [Hash] the payload.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:76
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:88
   def unverified_payload; end
 
   # @param signature [Hash] the parameters for signature verification (see {#verify_signature!}).
   # @param claims [Array<Symbol>, Hash] the claims to verify (see {#verify_claims!}).
   # @return [Boolean] true if the signature and claims are valid, false otherwise.
+  # @raise [JWT::MalformedTokenError] if the token is structurally invalid.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:114
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:138
   def valid?(signature:, claims: T.unsafe(nil)); end
 
   # Returns whether the claims of the token are valid.
   # @param options [Array<Symbol>, Hash] the claims to verify. By default, it checks the 'exp' claim.
   # @return [Boolean] whether the claims are valid.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:175
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:198
   def valid_claims?(*options); end
 
   # Checks if the signature of the JWT token is valid.
@@ -1469,9 +1693,13 @@ class JWT::EncodedToken
   # @param algorithm [String, Array<String>, Object, Array<Object>] the algorithm(s) to use for verification.
   # @param key [String, Array<String>, JWT::JWK::KeyBase, Array<JWT::JWK::KeyBase>] the key(s) to use for verification.
   # @param key_finder [#call] an object responding to `call` to find the key for verification.
+  #   Not called if the token's algorithm is not among the given algorithms, in which case the
+  #   signature is not valid. The token's alg header is not compared when a key is given directly,
+  #   except for the `none` algorithm which requires the header to specify `none`.
   # @return [Boolean] true if the signature is valid, false otherwise.
+  # @raise [JWT::MalformedTokenError] if the token is structurally invalid.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:139
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:168
   def valid_signature?(algorithm: T.unsafe(nil), key: T.unsafe(nil), key_finder: T.unsafe(nil)); end
 
   # Verifies the token signature and claims.
@@ -1483,16 +1711,17 @@ class JWT::EncodedToken
   # @param signature [Hash] the parameters for signature verification (see {#verify_signature!}).
   # @param claims [Array<Symbol>, Hash] the claims to verify (see {#verify_claims!}).
   # @return [nil]
-  # @raise [JWT::DecodeError] if the signature or claim verification fails.
+  # @raise [JWT::Error] if the signature or claim verification fails.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:102
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:125
   def verify!(signature:, claims: T.unsafe(nil)); end
 
   # Verifies the claims of the token.
   # @param options [Array<Symbol>, Hash] the claims to verify. By default, it checks the 'exp' claim.
-  # @raise [JWT::DecodeError] if the claims are invalid.
+  # @raise [JWT::ClaimValidationError] if the claims are invalid.
+  # @raise [JWT::MalformedTokenError] if the payload cannot be decoded, which happens before any claim is validated.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:156
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:179
   def verify_claims!(*options); end
 
   # Verifies the signature of the JWT token.
@@ -1502,32 +1731,27 @@ class JWT::EncodedToken
   # @param key_finder [#call] an object responding to `call` to find the key for verification.
   # @return [nil]
   # @raise [JWT::VerificationError] if the signature verification fails.
+  # @raise [JWT::MalformedTokenError] if the token is structurally invalid.
   # @raise [ArgumentError] if neither key nor key_finder is provided, or if both are provided.
   #
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:127
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:152
   def verify_signature!(algorithm:, key: T.unsafe(nil), key_finder: T.unsafe(nil)); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:183
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:212
   def claims_options(options); end
 
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:189
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:218
   def decode_payload; end
 
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:218
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:237
   def decoded_payload; end
 
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:212
-  def parse(segment); end
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:233
+  def parser; end
 
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:204
-  def parse_and_decode(segment); end
-
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:208
-  def parse_unencoded(segment); end
-
-  # pkg:gem/jwt#lib/jwt/encoded_token.rb:200
+  # pkg:gem/jwt#lib/jwt/encoded_token.rb:229
   def unencoded_payload?; end
 end
 
@@ -1550,58 +1774,116 @@ class JWT::EncodedToken::ClaimsContext
   def unverified_payload(*_arg0, **_arg1, &_arg2); end
 end
 
-# pkg:gem/jwt#lib/jwt/encoded_token.rb:17
+# pkg:gem/jwt#lib/jwt/encoded_token.rb:19
 JWT::EncodedToken::DEFAULT_CLAIMS = T.let(T.unsafe(nil), Array)
 
-# The ExpiredSignature class is raised when the JWT signature has expired.
+# @private
+# Handles segment decoding and parsing.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:14
-class JWT::ExpiredSignature < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/encoded_token/segment_parser.rb:7
+class JWT::EncodedToken::SegmentParser
+  # pkg:gem/jwt#lib/jwt/encoded_token/segment_parser.rb:8
+  def initialize(strict_base64url: T.unsafe(nil)); end
 
-# The ImmatureSignature class is raised when the JWT signature is immature.
+  # pkg:gem/jwt#lib/jwt/encoded_token/segment_parser.rb:12
+  def decode(segment); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/segment_parser.rb:24
+  def parse(segment); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/segment_parser.rb:16
+  def parse_and_decode(segment); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/segment_parser.rb:20
+  def parse_unencoded(segment); end
+end
+
+# @private
+# Handles signature verification logic.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:20
-class JWT::ImmatureSignature < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:7
+class JWT::EncodedToken::SignatureVerifier
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:8
+  def initialize(token); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:12
+  def verify(algorithm:, key: T.unsafe(nil), key_finder: T.unsafe(nil)); end
+
+  private
+
+  # An empty list leaves the choice of algorithm to the JWKs given by the key finder.
+  # An unknown algorithm is a configuration error that the verifier reports.
+  #
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:34
+  def algorithm_allowed?(algorithms); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:26
+  def validate_segment_count!; end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:40
+  def verified_by_any?(verifiers); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:50
+  def verifier_usable?(verifier); end
+
+  # pkg:gem/jwt#lib/jwt/encoded_token/signature_verifier.rb:56
+  def warn_about_alg_case(jwa); end
+end
+
+# The base error class for all JWT errors.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:5
+class JWT::Error < ::StandardError; end
+
+# The ExpiredSignature class is raised when the JWT token has expired.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:47
+class JWT::ExpiredSignature < ::JWT::ClaimValidationError; end
+
+# The ImmatureSignature class is raised when the JWT token is not yet valid (nbf).
+#
+# pkg:gem/jwt#lib/jwt/error.rb:50
+class JWT::ImmatureSignature < ::JWT::ClaimValidationError; end
 
 # The IncorrectAlgorithm class is raised when the JWT algorithm is incorrect.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:17
-class JWT::IncorrectAlgorithm < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:38
+class JWT::IncorrectAlgorithm < ::JWT::SignatureError; end
 
 # The InvalidAudError class is raised when the JWT audience (aud) claim is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:32
-class JWT::InvalidAudError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:59
+class JWT::InvalidAudError < ::JWT::ClaimValidationError; end
 
 # The InvalidCritError class is raised when the JWT crit header is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:38
-class JWT::InvalidCritError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:65
+class JWT::InvalidCritError < ::JWT::ClaimValidationError; end
 
 # The InvalidIatError class is raised when the JWT issued at (iat) claim is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:29
-class JWT::InvalidIatError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:56
+class JWT::InvalidIatError < ::JWT::ClaimValidationError; end
 
 # The InvalidIssuerError class is raised when the JWT issuer is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:23
-class JWT::InvalidIssuerError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:53
+class JWT::InvalidIssuerError < ::JWT::ClaimValidationError; end
 
 # The InvalidJtiError class is raised when the JWT ID (jti) claim is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:41
-class JWT::InvalidJtiError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:68
+class JWT::InvalidJtiError < ::JWT::ClaimValidationError; end
 
 # The InvalidPayload class is raised when the JWT payload is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:44
-class JWT::InvalidPayload < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:71
+class JWT::InvalidPayload < ::JWT::ClaimValidationError; end
 
 # The InvalidSubError class is raised when the JWT subject (sub) claim is invalid.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:35
-class JWT::InvalidSubError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:62
+class JWT::InvalidSubError < ::JWT::ClaimValidationError; end
 
 # @api private
 #
@@ -1624,33 +1906,43 @@ module JWT::JWA
   class << self
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/jwa.rb:38
+    # pkg:gem/jwt#lib/jwt/jwa.rb:78
+    def algorithm_names(algorithms); end
+
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa.rb:39
     def create_signer(algorithm:, key:); end
 
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/jwa.rb:49
+    # pkg:gem/jwt#lib/jwt/jwa.rb:50
     def create_verifiers(algorithms:, keys:, preferred_algorithm:); end
 
     # pkg:gem/jwt#lib/jwt/jwa/signing_algorithm.rb:51
     def find(algo); end
+
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa.rb:71
+    def jwk_supports_algorithms?(jwk, algorithms); end
 
     # pkg:gem/jwt#lib/jwt/jwa/signing_algorithm.rb:47
     def register_algorithm(algo); end
 
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/jwa.rb:20
+    # pkg:gem/jwt#lib/jwt/jwa.rb:21
     def resolve(algorithm); end
 
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/jwa.rb:31
+    # pkg:gem/jwt#lib/jwt/jwa.rb:32
     def resolve_and_sort(algorithms:, preferred_algorithm:); end
 
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/jwa.rb:60
+    # pkg:gem/jwt#lib/jwt/jwa.rb:62
     def validate_jwk_algorithms!(jwks, algorithms, error_class); end
 
     private
@@ -1673,35 +1965,46 @@ class JWT::JWA::Ecdsa
   # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:14
   def sign(data:, signing_key:); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:26
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:24
   def verify(data:, signature:, verification_key:); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:105
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:116
   def asn1_to_raw(signature, public_key); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:94
+  # RFC 7518 section 3.4: the signature is R and S, each this many octets.
+  #
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:105
+  def coordinate_size(key); end
+
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:93
   def curve_by_name(name); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:92
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:91
   def digest; end
 
-  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:98
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:109
   def raw_to_asn1(signature, private_key); end
 
+  # Signing-side counterpart of {.curve_by_name}. An unsupported curve on the
+  # signing key is an encoding problem, so it raises a JWT::EncodeError.
+  #
+  # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:99
+  def signing_key_algorithm(signing_key); end
+
   class << self
-    # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:75
+    # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:74
     def create_public_key_from_point(point); end
 
     # @api private
     #
-    # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:68
+    # pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:67
     def curve_by_name(name); end
   end
 end
 
-# pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:40
+# pkg:gem/jwt#lib/jwt/jwa/ecdsa.rb:39
 JWT::JWA::Ecdsa::NAMED_CURVES = T.let(T.unsafe(nil), Hash)
 
 # Implementation of the HMAC family of algorithms
@@ -1711,25 +2014,37 @@ class JWT::JWA::Hmac
   include ::JWT::JWA::SigningAlgorithm
   extend ::JWT::JWA::SigningAlgorithm::ClassMethods
 
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:18
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:22
   def initialize(alg, digest); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:23
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:27
   def sign(data:, signing_key:); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:30
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:34
   def verify(data:, signature:, verification_key:); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:43
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:48
   def digest; end
 
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:45
-  def ensure_valid_key!(key); end
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:71
+  def min_key_length; end
 
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:50
-  def validate_key_length!(key); end
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:75
+  def public_key_material?(key); end
+
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:67
+  def short_key?(key); end
+
+  # Yields a message for the first problem found with the key. The caller
+  # raises it, so signing and verification failures keep their own error class.
+  #
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:52
+  def validate_key!(key); end
+
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:60
+  def warn_about_short_key(key); end
 end
 
 # Minimum key lengths for HMAC algorithms based on RFC 7518 Section 3.2.
@@ -1739,15 +2054,21 @@ end
 # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:12
 JWT::JWA::Hmac::MIN_KEY_LENGTHS = T.let(T.unsafe(nil), Hash)
 
+# pkg:gem/jwt#lib/jwt/jwa/hmac.rb:19
+JWT::JWA::Hmac::OPENSSH_PUBLIC_KEY = T.let(T.unsafe(nil), Regexp)
+
+# pkg:gem/jwt#lib/jwt/jwa/hmac.rb:18
+JWT::JWA::Hmac::PUBLIC_KEY_BANNER = T.let(T.unsafe(nil), Regexp)
+
 # Copy of https://github.com/rails/rails/blob/v7.0.3.1/activesupport/lib/active_support/security_utils.rb
 #
-# pkg:gem/jwt#lib/jwt/jwa/hmac.rb:61
+# pkg:gem/jwt#lib/jwt/jwa/hmac.rb:82
 module JWT::JWA::Hmac::SecurityUtils
   private
 
   # :nocov:
   #
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:68
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:89
   def fixed_length_secure_compare(a, b); end
 
   # Secure string comparison for strings of variable length.
@@ -1757,13 +2078,13 @@ module JWT::JWA::Hmac::SecurityUtils
   # the secret length. This should be considered when using secure_compare
   # to compare weak, short secrets to user input.
   #
-  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:92
+  # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:113
   def secure_compare(a, b); end
 
   class << self
     # :nocov:
     #
-    # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:84
+    # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:105
     def fixed_length_secure_compare(a, b); end
 
     # Secure string comparison for strings of variable length.
@@ -1773,10 +2094,126 @@ module JWT::JWA::Hmac::SecurityUtils
     # the secret length. This should be considered when using secure_compare
     # to compare weak, short secrets to user input.
     #
-    # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:95
+    # pkg:gem/jwt#lib/jwt/jwa/hmac.rb:116
     def secure_compare(a, b); end
   end
 end
+
+# ML-DSA signing algorithm (RFC 9964)
+#
+# pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:6
+class JWT::JWA::MlDsa
+  include ::JWT::JWA::SigningAlgorithm
+  extend ::JWT::JWA::SigningAlgorithm::ClassMethods
+
+  # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:24
+  def initialize(alg); end
+
+  # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:29
+  def sign(data:, signing_key:); end
+
+  # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:45
+  def verify(data:, signature:, verification_key:); end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:190
+  def signature_size; end
+
+  class << self
+    # OpenSSL::PKey doesn't have a way to create a key from the raw seed,
+    # so we give it the PKCS #8 encoding with only the seed
+    #
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:168
+    def create_private_key(alg, seed); end
+
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:156
+    def create_public_key(alg, public_key); end
+
+    # ML-DSA keys are plain OpenSSL::PKey::PKey instances, so the only way
+    # to tell the parameter set is the algorithm identifier in the encoded key.
+    #
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:80
+    def key_algorithm(key); end
+
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:90
+    def private_key?(key); end
+
+    # The raw public key (the output of pkEncode in FIPS 204)
+    #
+    # OpenSSL::PKey::PKey#raw_public_key would give us the same bytes, but
+    # it needs the openssl gem 3.2, and ML-DSA already works with 3.1 (which
+    # is what Ruby 3.2 comes with).
+    #
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:104
+    def public_key_bytes(key); end
+
+    # The seed of a private key, or nil if OpenSSL doesn't have it (which
+    # happens when the key was read from a format that only has the
+    # expanded key).
+    #
+    # The openssl gem can't ask a key for its seed yet, so we have to find
+    # it in the PKCS #8 encoding.  Once a release has
+    # OpenSSL::PKey::PKey#get_param, get_param('seed') can replace this.
+    #
+    # RFC 9881 section 6: the private key is one of
+    #
+    #   ML-DSA-PrivateKey ::= CHOICE {
+    #     seed [0] OCTET STRING (SIZE (32)),
+    #     expandedKey OCTET STRING,
+    #     both SEQUENCE {
+    #       seed OCTET STRING (SIZE (32)),
+    #       expandedKey OCTET STRING
+    #     }
+    #   }
+    #
+    # OpenSSL writes both by default, and the expanded key when it doesn't
+    # have the seed.  But ml-dsa.output_formats in openssl.cnf can make it
+    # write any of the three, and we can't override that from here.
+    #
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:132
+    def seed(key); end
+
+    # Whether the OpenSSL library we're linked against has ML-DSA
+    #
+    # @api private
+    #
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:65
+    def supported?; end
+
+    private
+
+    # pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:179
+    def seed_from_asn1(private_key); end
+  end
+end
+
+# The algorithm identifiers used in X.509 and PKCS #8 (RFC 9881), and
+# the key and signature sizes in bytes (FIPS 204 table 2)
+#
+# @api private
+#
+# pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:13
+JWT::JWA::MlDsa::PARAMETERS = T.let(T.unsafe(nil), Hash)
+
+# The size in bytes of the seed that a private key is generated from
+#
+# @api private
+#
+# pkg:gem/jwt#lib/jwt/jwa/ml_dsa.rb:22
+JWT::JWA::MlDsa::SEED_SIZE = T.let(T.unsafe(nil), Integer)
 
 # Implementation of the none algorithm
 #
@@ -1792,7 +2229,7 @@ class JWT::JWA::None
   def sign(*_arg0); end
 
   # pkg:gem/jwt#lib/jwt/jwa/none.rb:17
-  def verify(*_arg0); end
+  def verify(data:, signature:, verification_key:); end
 end
 
 # Implementation of the RSASSA-PSS family of algorithms
@@ -1802,20 +2239,26 @@ class JWT::JWA::Ps
   include ::JWT::JWA::SigningAlgorithm
   extend ::JWT::JWA::SigningAlgorithm::ClassMethods
 
-  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:9
+  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:12
   def initialize(alg); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:14
+  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:17
   def sign(data:, signing_key:); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:21
+  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:25
   def verify(data:, signature:, verification_key:); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:33
+  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:43
   def digest_algorithm; end
+
+  # pkg:gem/jwt#lib/jwt/jwa/ps.rb:45
+  def verify_pss(verification_key, signature, data); end
 end
+
+# pkg:gem/jwt#lib/jwt/jwa/ps.rb:9
+JWT::JWA::Ps::SHORT_KEY_WARNING = T.let(T.unsafe(nil), String)
 
 # Implementation of the RSA family of algorithms
 #
@@ -1824,20 +2267,23 @@ class JWT::JWA::Rsa
   include ::JWT::JWA::SigningAlgorithm
   extend ::JWT::JWA::SigningAlgorithm::ClassMethods
 
-  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:9
+  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:12
   def initialize(alg); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:14
+  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:17
   def sign(data:, signing_key:); end
 
-  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:21
+  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:25
   def verify(data:, signature:, verification_key:); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:33
+  # pkg:gem/jwt#lib/jwt/jwa/rsa.rb:43
   def digest; end
 end
+
+# pkg:gem/jwt#lib/jwt/jwa/rsa.rb:9
+JWT::JWA::Rsa::SHORT_KEY_WARNING = T.let(T.unsafe(nil), String)
 
 # @api private
 #
@@ -1950,6 +2396,103 @@ module JWT::JWK
   end
 end
 
+# JWK representation for Algorithm Key Pair (AKP) keys, which RFC 9964
+# uses for ML-DSA
+#
+# pkg:gem/jwt#lib/jwt/jwk/akp.rb:7
+class JWT::JWK::AKP < ::JWT::JWK::KeyBase
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:14
+  def initialize(key, params = T.unsafe(nil), options = T.unsafe(nil)); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:72
+  def []=(key, value); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:58
+  def export(options = T.unsafe(nil)); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:68
+  def key_digest; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:32
+  def keypair; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:54
+  def members; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:36
+  def private?; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:48
+  def public_key; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:44
+  def signing_key; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:52
+  def verify_key; end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:104
+  def check_jwk_params!(key_params, params); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:116
+  def check_key_sizes!(key_params, public_key_size); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:158
+  def create_akp_key(alg, pub, priv); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:176
+  def decode_octets(base64_encoded_octets); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:136
+  def decode_param!(key_params, name); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:170
+  def encode_octets(octets); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:80
+  def extract_key_params(key); end
+
+  # Unlike the other key types, alg is part of an AKP key.  We still let
+  # it be given as a parameter, since that's how it's done for the other
+  # key types.
+  #
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:98
+  def normalize_alg!(key_params, params); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:145
+  def parse_akp_key(key); end
+
+  # AKP is also used for algorithms we don't support (like SLH-DSA), and
+  # OpenSSL might not have ML-DSA.  A JWKS has to be able to skip the key
+  # in both cases, like it skips any other unknown key type.  That goes
+  # for a key without an alg too, since we can't tell what it's for.
+  #
+  # pkg:gem/jwt#lib/jwt/jwk/akp.rb:126
+  def supported_public_key_size(alg); end
+
+  class << self
+    # pkg:gem/jwt#lib/jwt/jwk/akp.rb:181
+    def import(jwk_data); end
+  end
+end
+
+# pkg:gem/jwt#lib/jwt/jwk/akp.rb:12
+JWT::JWK::AKP::AKP_KEY_ELEMENTS = T.let(T.unsafe(nil), Array)
+
+# pkg:gem/jwt#lib/jwt/jwk/akp.rb:11
+JWT::JWK::AKP::AKP_PRIVATE_KEY_ELEMENTS = T.let(T.unsafe(nil), Array)
+
+# pkg:gem/jwt#lib/jwt/jwk/akp.rb:10
+JWT::JWK::AKP::AKP_PUBLIC_KEY_ELEMENTS = T.let(T.unsafe(nil), Array)
+
+# pkg:gem/jwt#lib/jwt/jwk/akp.rb:8
+JWT::JWK::AKP::KTY = T.let(T.unsafe(nil), String)
+
+# pkg:gem/jwt#lib/jwt/jwk/akp.rb:9
+JWT::JWK::AKP::KTYS = T.let(T.unsafe(nil), Array)
+
 # JWK representation for Elliptic Curve (EC) keys
 #
 # pkg:gem/jwt#lib/jwt/jwk/ec.rb:8
@@ -1957,70 +2500,76 @@ class JWT::JWK::EC < ::JWT::JWK::KeyBase
   # pkg:gem/jwt#lib/jwt/jwk/ec.rb:17
   def initialize(key, params = T.unsafe(nil), options = T.unsafe(nil)); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:68
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:66
   def []=(key, value); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:55
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:53
   def export(options = T.unsafe(nil)); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:74
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:72
   def jwa; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:61
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:59
   def key_digest; end
 
   # pkg:gem/jwt#lib/jwt/jwk/ec.rb:31
   def keypair; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:51
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:49
   def members; end
 
   # pkg:gem/jwt#lib/jwt/jwk/ec.rb:35
   def private?; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:47
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:43
   def public_key; end
 
   # pkg:gem/jwt#lib/jwt/jwk/ec.rb:39
   def signing_key; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:43
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:47
   def verify_key; end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:101
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:99
   def check_jwk_params!(key_params, params); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:166
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:168
   def create_ec_key(jwk_crv, jwk_x, jwk_y, jwk_d); end
 
   # pkg:gem/jwt#lib/jwt/jwk/ec.rb:146
   def create_point(jwk_crv, jwk_x, jwk_y); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:197
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:209
   def decode_octets(base64_encoded_coordinate); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:83
+  # OpenSSL does not check that the private value is in 1..order-1 and belongs to the public point
+  # when a key is loaded, and some versions fail on a value longer than the order.
+  #
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:201
+  def decode_private_value(point, jwk_crv, jwk_d); end
+
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:81
   def ec_key; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:128
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:126
   def encode_octets(octets); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:87
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:85
   def extract_key_params(key); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:107
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:105
   def keypair_components(ec_keypair); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:134
+  # pkg:gem/jwt#lib/jwt/jwk/ec.rb:132
   def parse_ec_key(key); end
 
   class << self
-    # pkg:gem/jwt#lib/jwt/jwk/ec.rb:221
+    # pkg:gem/jwt#lib/jwt/jwk/ec.rb:233
     def import(jwk_data); end
 
-    # pkg:gem/jwt#lib/jwt/jwk/ec.rb:225
+    # pkg:gem/jwt#lib/jwt/jwk/ec.rb:237
     def to_openssl_curve(crv); end
   end
 end
@@ -2121,7 +2670,7 @@ class JWT::JWK::KeyBase
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:12
   def initialize(options, params = T.unsafe(nil)); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:55
+  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:59
   def <=>(other); end
 
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:41
@@ -2133,19 +2682,22 @@ class JWT::JWK::KeyBase
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:37
   def []=(key, value); end
 
-  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:53
+  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:57
   def eql?(other); end
 
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:29
   def hash; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:61
+  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:53
+  def inspect; end
+
+  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:68
   def jwa; end
 
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:25
   def kid; end
 
-  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:69
+  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:76
   def parameters; end
 
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:49
@@ -2153,6 +2705,11 @@ class JWT::JWK::KeyBase
 
   # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:45
   def verify(**kwargs); end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:80
+  def canonical_members(jwk); end
 
   class << self
     # pkg:gem/jwt#lib/jwt/jwk/key_base.rb:7
@@ -2265,19 +2822,19 @@ class JWT::JWK::RSA < ::JWT::JWK::KeyBase
   def rsa_key; end
 
   class << self
-    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:197
+    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:199
     def create_rsa_key(rsa_parameters); end
 
     # :nocov:
     # Before openssl 2.0, we need to use the accessors to set the key
     #
-    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:171
+    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:172
     def create_rsa_key_using_accessors(rsa_parameters); end
 
-    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:141
+    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:142
     def create_rsa_key_using_der(rsa_parameters); end
 
-    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:159
+    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:160
     def create_rsa_key_using_sets(rsa_parameters); end
 
     # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:135
@@ -2288,7 +2845,7 @@ class JWT::JWK::RSA < ::JWT::JWK::KeyBase
 
     # :nocov:
     #
-    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:187
+    # pkg:gem/jwt#lib/jwt/jwk/rsa.rb:188
     def validate_rsa_parameters!(rsa_parameters); end
   end
 end
@@ -2386,6 +2943,17 @@ class JWT::JWK::Set
   #
   # pkg:gem/jwt#lib/jwt/jwk/set.rb:77
   def |(enum); end
+
+  private
+
+  # pkg:gem/jwt#lib/jwt/jwk/set.rb:83
+  def build_supported_keys(keys, options); end
+
+  # Ensures a duplicated set owns its key collection. The keys themselves are
+  # intentionally shared; only the collection is copied.
+  #
+  # pkg:gem/jwt#lib/jwt/jwk/set.rb:28
+  def initialize_copy(other); end
 end
 
 # https://tools.ietf.org/html/rfc7638
@@ -2407,13 +2975,51 @@ end
 
 # The JWKError class is raised when there is an error with the JSON Web Key (JWK).
 #
-# pkg:gem/jwt#lib/jwt/error.rb:53
+# pkg:gem/jwt#lib/jwt/error.rb:77
 class JWT::JWKError < ::JWT::DecodeError; end
+
+# The MalformedTokenError class is raised when the token is structurally invalid.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:21
+class JWT::MalformedTokenError < ::JWT::TokenError; end
 
 # The MissingRequiredClaim class is raised when a required claim is missing from the JWT.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:47
-class JWT::MissingRequiredClaim < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:74
+class JWT::MissingRequiredClaim < ::JWT::ClaimValidationError; end
+
+# Represents a Nested JWT as defined in RFC 7519 Section 5.2, Section 7.1 Step 5, and Appendix A.2.
+#
+# A Nested JWT wraps an existing JWT string as the payload of another signed JWT.
+#
+# @example Creating a Nested JWT
+#   inner_jwt = JWT.encode({ user_id: 123 }, 'inner_secret', 'HS256')
+#   nested = JWT::NestedToken.new(inner_jwt)
+#   nested.sign!(algorithm: 'RS256', key: rsa_private_key)
+#   nested.jwt
+#
+# @see https://datatracker.ietf.org/doc/html/rfc7519#section-5.2 RFC 7519 Section 5.2
+#
+# pkg:gem/jwt#lib/jwt/nested_token.rb:15
+class JWT::NestedToken < ::JWT::Token
+  # @param jwt [String] the compact JWT to wrap.
+  #
+  # pkg:gem/jwt#lib/jwt/nested_token.rb:17
+  def initialize(jwt); end
+
+  # The payload of an outer JWS is the compact inner JWT itself.
+  #
+  # pkg:gem/jwt#lib/jwt/nested_token.rb:24
+  def encoded_payload; end
+
+  # pkg:gem/jwt#lib/jwt/nested_token.rb:28
+  def sign!(algorithm:, key:, header: T.unsafe(nil)); end
+end
+
+# The SignatureError class is the base class for signature and algorithm related errors.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:27
+class JWT::SignatureError < ::JWT::TokenError; end
 
 # Represents a JWT token
 #
@@ -2442,7 +3048,7 @@ class JWT::Token
   # @param options [Array<Symbol>, Hash] the claims to verify.
   # @return [Array<Symbol>] the errors of the claims.
   #
-  # pkg:gem/jwt#lib/jwt/token.rb:115
+  # pkg:gem/jwt#lib/jwt/token.rb:126
   def claim_errors(*options); end
 
   # Detaches the payload according to https://datatracker.ietf.org/doc/html/rfc7515#appendix-F
@@ -2500,7 +3106,7 @@ class JWT::Token
   # @return [void]
   # @raise [JWT::EncodeError] if the token is already signed or other problems when signing
   #
-  # pkg:gem/jwt#lib/jwt/token.rb:94
+  # pkg:gem/jwt#lib/jwt/token.rb:95
   def sign!(key:, algorithm:); end
 
   # Returns the decoded signature of the JWT token.
@@ -2521,28 +3127,38 @@ class JWT::Token
   #
   # @return [String] the JWT token as a string.
   #
-  # pkg:gem/jwt#lib/jwt/token.rb:129
+  # pkg:gem/jwt#lib/jwt/token.rb:140
   def to_s; end
 
   # Returns whether the claims of the token are valid.
   # @param options [Array<Symbol>, Hash] the claims to verify.
   # @return [Boolean] whether the claims are valid.
   #
-  # pkg:gem/jwt#lib/jwt/token.rb:122
+  # pkg:gem/jwt#lib/jwt/token.rb:133
   def valid_claims?(*options); end
 
   # Verifies the claims of the token.
   # @param options [Array<Symbol>, Hash] the claims to verify.
-  # @raise [JWT::DecodeError] if the claims are invalid.
+  # @raise [JWT::ClaimValidationError] if the claims are invalid.
   #
-  # pkg:gem/jwt#lib/jwt/token.rb:108
+  # pkg:gem/jwt#lib/jwt/token.rb:119
   def verify_claims!(*options); end
 end
 
+# The TokenError class is the base class for all errors related to token processing.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:18
+class JWT::TokenError < ::JWT::DecodeError; end
+
 # The UnsupportedEcdsaCurve class is raised when the ECDSA curve is unsupported.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:26
+# pkg:gem/jwt#lib/jwt/error.rb:41
 class JWT::UnsupportedEcdsaCurve < ::JWT::IncorrectAlgorithm; end
+
+# Raised when a JWK uses a key type (kty) that this library does not support.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:80
+class JWT::UnsupportedKeyType < ::JWT::JWKError; end
 
 # Version constants
 #
@@ -2552,22 +3168,35 @@ module JWT::VERSION; end
 # pkg:gem/jwt#lib/jwt/version.rb:17
 JWT::VERSION::MAJOR = T.let(T.unsafe(nil), Integer)
 
+# x-release-please-major
+#
 # pkg:gem/jwt#lib/jwt/version.rb:18
 JWT::VERSION::MINOR = T.let(T.unsafe(nil), Integer)
 
+# x-release-please-patch
+#
 # pkg:gem/jwt#lib/jwt/version.rb:20
 JWT::VERSION::PRE = T.let(T.unsafe(nil), T.untyped)
 
 # pkg:gem/jwt#lib/jwt/version.rb:22
 JWT::VERSION::STRING = T.let(T.unsafe(nil), String)
 
+# x-release-please-minor
+#
 # pkg:gem/jwt#lib/jwt/version.rb:19
 JWT::VERSION::TINY = T.let(T.unsafe(nil), Integer)
 
-# The VerificationError class is raised when there is an error verifying a JWT.
+# The VerificationError class is raised when the signature of a token does not
+# match the one calculated from the signing input.
 #
-# pkg:gem/jwt#lib/jwt/error.rb:11
-class JWT::VerificationError < ::JWT::DecodeError; end
+# pkg:gem/jwt#lib/jwt/error.rb:31
+class JWT::VerificationError < ::JWT::SignatureError; end
+
+# The VerificationKeyError class is raised when the key or algorithm given for
+# verification cannot be used, as opposed to a signature that does not match.
+#
+# pkg:gem/jwt#lib/jwt/error.rb:35
+class JWT::VerificationKeyError < ::JWT::VerificationError; end
 
 # If the x5c header certificate chain can be validated by trusted root
 # certificates, and none of the certificates are revoked, returns the public
@@ -2576,17 +3205,32 @@ class JWT::VerificationError < ::JWT::DecodeError; end
 #
 # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:8
 class JWT::X5cKeyFinder
-  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:9
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:13
   def initialize(root_certificates, crls = T.unsafe(nil)); end
 
-  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:15
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:19
   def from(x5c_header_or_certificates); end
 
   private
 
-  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:33
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:38
   def build_store(root_certificates, crls); end
 
-  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:42
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:62
   def parse_certificates(x5c_header_or_certificates); end
+
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:55
+  def signing_key_usage?(extension); end
+
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:78
+  def validate_x5c_array!(x5c_header_or_certificates); end
+
+  # pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:47
+  def verify_key_usage!(certificate); end
 end
+
+# pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:9
+JWT::X5cKeyFinder::MAX_CHAIN_LENGTH = T.let(T.unsafe(nil), Integer)
+
+# pkg:gem/jwt#lib/jwt/x5c_key_finder.rb:10
+JWT::X5cKeyFinder::SIGNING_KEY_USAGE_MASK = T.let(T.unsafe(nil), Integer)
