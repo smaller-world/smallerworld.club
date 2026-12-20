@@ -110,16 +110,22 @@ module HTTPX::ArrayExtensions::Intersect; end
 class HTTPX::Buffer
   extend ::Forwardable
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:32
+  # pkg:gem/httpx#lib/httpx/buffer.rb:36
   def initialize(limit); end
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:37
+  # pkg:gem/httpx#lib/httpx/buffer.rb:41
   def <<(chunk); end
+
+  # pkg:gem/httpx#lib/httpx/buffer.rb:31
+  def bytes(*_arg0, **_arg1, &_arg2); end
 
   # pkg:gem/httpx#lib/httpx/buffer.rb:23
   def bytesize(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:58
+  # pkg:gem/httpx#lib/httpx/buffer.rb:29
+  def byteslice(*_arg0, **_arg1, &_arg2); end
+
+  # pkg:gem/httpx#lib/httpx/buffer.rb:62
   def capacity; end
 
   # pkg:gem/httpx#lib/httpx/buffer.rb:25
@@ -128,16 +134,16 @@ class HTTPX::Buffer
   # pkg:gem/httpx#lib/httpx/buffer.rb:21
   def empty?(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:54
+  # pkg:gem/httpx#lib/httpx/buffer.rb:58
   def full?; end
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:29
+  # pkg:gem/httpx#lib/httpx/buffer.rb:33
   def limit; end
 
   # pkg:gem/httpx#lib/httpx/buffer.rb:27
   def replace(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:62
+  # pkg:gem/httpx#lib/httpx/buffer.rb:66
   def shift!(fin); end
 
   # pkg:gem/httpx#lib/httpx/buffer.rb:17
@@ -148,7 +154,7 @@ class HTTPX::Buffer
 
   private
 
-  # pkg:gem/httpx#lib/httpx/buffer.rb:49
+  # pkg:gem/httpx#lib/httpx/buffer.rb:53
   def initialize_dup(other); end
 end
 
@@ -252,7 +258,7 @@ end
 # This may be raised due to timeouts during TCP and TLS (when applicable) connection
 # establishment.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:38
+# pkg:gem/httpx#lib/httpx/errors.rb:41
 class HTTPX::ConnectTimeoutError < ::HTTPX::TimeoutError; end
 
 # The Connection can be watched for IO events.
@@ -285,45 +291,45 @@ class HTTPX::Connection
   # pkg:gem/httpx#lib/httpx/connection.rb:46
   def initialize(uri, options); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:124
+  # pkg:gem/httpx#lib/httpx/connection.rb:126
   def addresses; end
 
   # this is a semi-private method, to be used by the resolver
   # to initiate the io object.
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:116
+  # pkg:gem/httpx#lib/httpx/connection.rb:118
   def addresses=(addrs); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:128
+  # pkg:gem/httpx#lib/httpx/connection.rb:130
   def addresses?; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:251
+  # pkg:gem/httpx#lib/httpx/connection.rb:269
   def call; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:322
+  # pkg:gem/httpx#lib/httpx/connection.rb:340
   def close; end
 
   # whether the connection can be removed from the selector.
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:220
+  # pkg:gem/httpx#lib/httpx/connection.rb:216
   def closed_for_select?; end
 
   # coalescable connections need to be mergeable!
   # but internally, #mergeable? is called before #coalescable?
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:172
+  # pkg:gem/httpx#lib/httpx/connection.rb:168
   def coalescable?(connection); end
 
   # coalesces +self+ into +connection+.
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:159
+  # pkg:gem/httpx#lib/httpx/connection.rb:155
   def coalesce!(connection); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:166
+  # pkg:gem/httpx#lib/httpx/connection.rb:162
   def coalesced?; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:215
-  def connecting?; end
+  # pkg:gem/httpx#lib/httpx/connection.rb:211
+  def connecting?(state = T.unsafe(nil)); end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:42
   def current_selector; end
@@ -337,12 +343,17 @@ class HTTPX::Connection
   # pkg:gem/httpx#lib/httpx/connection.rb:42
   def current_session=(_arg0); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:452
+  # pkg:gem/httpx#lib/httpx/connection.rb:472
   def deactivate; end
+
+  # used in error messages when the selector loop gets corrupted.
+  #
+  # pkg:gem/httpx#lib/httpx/connection.rb:221
+  def diagnostics; end
 
   # disconnects from the current session it's attached to
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:490
+  # pkg:gem/httpx#lib/httpx/connection.rb:510
   def disconnect; end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:37
@@ -357,63 +368,63 @@ class HTTPX::Connection
   # bypasses state machine rules while setting the connection in the
   # :closed state.
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:348
+  # pkg:gem/httpx#lib/httpx/connection.rb:366
   def force_close(delete_pending = T.unsafe(nil)); end
 
   # bypasses the state machine to force closing of connections still connecting.
   # **only** used for Happy Eyeballs v2.
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:365
+  # pkg:gem/httpx#lib/httpx/connection.rb:383
   def force_reset(cloned = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:481
+  # pkg:gem/httpx#lib/httpx/connection.rb:501
   def handle_connect_error(error); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:463
+  # pkg:gem/httpx#lib/httpx/connection.rb:483
   def handle_socket_timeout(interval); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:435
+  # pkg:gem/httpx#lib/httpx/connection.rb:452
   def idling; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:224
+  # pkg:gem/httpx#lib/httpx/connection.rb:242
   def inflight?; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:318
+  # pkg:gem/httpx#lib/httpx/connection.rb:336
   def initial_call; end
 
   # simplecov:disable
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:563
+  # pkg:gem/httpx#lib/httpx/connection.rb:584
   def inspect; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:233
+  # pkg:gem/httpx#lib/httpx/connection.rb:251
   def interests; end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:39
   def io; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:209
+  # pkg:gem/httpx#lib/httpx/connection.rb:205
   def io_connected?; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:132
+  # pkg:gem/httpx#lib/httpx/connection.rb:134
   def match?(uri, options); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:183
+  # pkg:gem/httpx#lib/httpx/connection.rb:179
   def merge(connection); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:144
+  # pkg:gem/httpx#lib/httpx/connection.rb:140
   def mergeable?(connection); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:503
+  # pkg:gem/httpx#lib/httpx/connection.rb:524
   def on_connect_error(e); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:521
+  # pkg:gem/httpx#lib/httpx/connection.rb:542
   def on_error(error, request = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:511
+  # pkg:gem/httpx#lib/httpx/connection.rb:532
   def on_io_error(e); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:459
+  # pkg:gem/httpx#lib/httpx/connection.rb:479
   def open?; end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:39
@@ -425,7 +436,7 @@ class HTTPX::Connection
   # pkg:gem/httpx#lib/httpx/connection.rb:39
   def origins; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:110
+  # pkg:gem/httpx#lib/httpx/connection.rb:112
   def peer; end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:39
@@ -434,40 +445,50 @@ class HTTPX::Connection
   # returns the number of pending requests both in the connection as well as parser
   # pending queues
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:199
+  # pkg:gem/httpx#lib/httpx/connection.rb:195
   def pending_count; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:203
+  # pkg:gem/httpx#lib/httpx/connection.rb:199
   def purge_pending(&block); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:371
+  # pkg:gem/httpx#lib/httpx/connection.rb:389
   def reset; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:395
+  # pkg:gem/httpx#lib/httpx/connection.rb:413
   def send(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:469
+  # pkg:gem/httpx#lib/httpx/connection.rb:489
   def sibling=(connection); end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:39
   def state; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:328
+  # pkg:gem/httpx#lib/httpx/connection.rb:346
   def terminate; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:422
+  # pkg:gem/httpx#lib/httpx/connection.rb:439
   def timeout; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:247
+  # pkg:gem/httpx#lib/httpx/connection.rb:265
   def to_io; end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:39
   def type; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:448
+  # pkg:gem/httpx#lib/httpx/connection.rb:468
   def used?; end
 
   protected
+
+  # recover internal state and emit all relevant error responses when +error+ was raised.
+  # this takes an optiona +request+ which may have already been handled and can be opted out
+  # in the state recovery process.
+  #
+  # pkg:gem/httpx#lib/httpx/connection.rb:1192
+  def handle_error(error, request = T.unsafe(nil)); end
+
+  # pkg:gem/httpx#lib/httpx/connection.rb:1188
+  def no_requests_to_handle?; end
 
   # pkg:gem/httpx#lib/httpx/connection.rb:39
   def read_buffer; end
@@ -485,46 +506,39 @@ class HTTPX::Connection
 
   # returns an HTTPX::Connection for the negotiated Alternative Service (or none).
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:1038
+  # pkg:gem/httpx#lib/httpx/connection.rb:1082
   def build_altsvc_connection(alt_origin, origin, alt_params); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:763
+  # pkg:gem/httpx#lib/httpx/connection.rb:800
   def build_parser(protocol = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1068
+  # pkg:gem/httpx#lib/httpx/connection.rb:1112
   def build_socket(addrs = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1130
+  # pkg:gem/httpx#lib/httpx/connection.rb:1174
   def clear_pending_requests; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:992
+  # pkg:gem/httpx#lib/httpx/connection.rb:1029
   def close_sibling; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:594
+  # pkg:gem/httpx#lib/httpx/connection.rb:631
   def connect; end
 
   # the time left until the attempt to connect to the current address should be abandoned.
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:575
+  # pkg:gem/httpx#lib/httpx/connection.rb:612
   def connect_attempt_time_left; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:583
+  # pkg:gem/httpx#lib/httpx/connection.rb:620
   def connect_next(error); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:598
+  # pkg:gem/httpx#lib/httpx/connection.rb:635
   def consume; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:971
+  # pkg:gem/httpx#lib/httpx/connection.rb:1008
   def force_purge; end
 
-  # recover internal state and emit all relevant error responses when +error+ was raised.
-  # this takes an optiona +request+ which may have already been handled and can be opted out
-  # in the state recovery process.
-  #
-  # pkg:gem/httpx#lib/httpx/connection.rb:1148
-  def handle_error(error, request = T.unsafe(nil)); end
-
-  # pkg:gem/httpx#lib/httpx/connection.rb:907
+  # pkg:gem/httpx#lib/httpx/connection.rb:944
   def handle_transition(nextstate); end
 
   # dupped initialization
@@ -532,90 +546,95 @@ class HTTPX::Connection
   # pkg:gem/httpx#lib/httpx/connection.rb:89
   def initialize_dup(orig); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1024
+  # pkg:gem/httpx#lib/httpx/connection.rb:1068
   def initialize_type(uri, options); end
+
+  # whether the time since the last response exceeds the keep-alive timeout.
+  #
+  # pkg:gem/httpx#lib/httpx/connection.rb:596
+  def keep_alive_expired?; end
+
+  # pkg:gem/httpx#lib/httpx/connection.rb:602
+  def match_origin?(uri); end
 
   # true when there are no more pending nor inflight (in parser) requests
   #
-  # pkg:gem/httpx#lib/httpx/connection.rb:1135
+  # pkg:gem/httpx#lib/httpx/connection.rb:1179
   def no_more_requests?; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1117
+  # pkg:gem/httpx#lib/httpx/connection.rb:1161
   def no_more_selector_check; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1144
-  def no_requests_to_handle?; end
-
-  # pkg:gem/httpx#lib/httpx/connection.rb:858
+  # pkg:gem/httpx#lib/httpx/connection.rb:895
   def on_parser_error(request, error); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:745
+  # pkg:gem/httpx#lib/httpx/connection.rb:782
   def parser; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1307
+  # pkg:gem/httpx#lib/httpx/connection.rb:1354
   def parser_type(protocol); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1092
+  # pkg:gem/httpx#lib/httpx/connection.rb:1136
   def ping(_request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1110
+  # pkg:gem/httpx#lib/httpx/connection.rb:1154
   def pong; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1010
+  # pkg:gem/httpx#lib/httpx/connection.rb:1054
   def purge_after_closed; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1220
+  # pkg:gem/httpx#lib/httpx/connection.rb:1267
   def read_timeout_callback(request, timeout, error_type = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:985
+  # pkg:gem/httpx#lib/httpx/connection.rb:1022
   def reset_ping_timer; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:738
+  # pkg:gem/httpx#lib/httpx/connection.rb:775
   def send_pending; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:749
+  # pkg:gem/httpx#lib/httpx/connection.rb:786
   def send_request_to_parser(request, head = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1263
+  # pkg:gem/httpx#lib/httpx/connection.rb:1310
   def set_connecting_request_timeout(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1273
+  # pkg:gem/httpx#lib/httpx/connection.rb:1320
   def set_connecting_total_request_timeout(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1285
+  # pkg:gem/httpx#lib/httpx/connection.rb:1332
   def set_connection_timeout(label, request, timeout, start_event, finish_events, &callback); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1176
+  # pkg:gem/httpx#lib/httpx/connection.rb:1223
   def set_connection_timeouts(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:770
+  # pkg:gem/httpx#lib/httpx/connection.rb:807
   def set_parser_callbacks(parser); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1181
+  # pkg:gem/httpx#lib/httpx/connection.rb:1228
   def set_request_read_timeout(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1201
+  # pkg:gem/httpx#lib/httpx/connection.rb:1248
   def set_request_request_timeout(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1243
+  # pkg:gem/httpx#lib/httpx/connection.rb:1290
   def set_request_timeout(label, request, timeout, start_event, finish_events, &callback); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1169
+  # pkg:gem/httpx#lib/httpx/connection.rb:1216
   def set_request_timeouts(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1231
+  # pkg:gem/httpx#lib/httpx/connection.rb:1278
   def set_request_total_request_timeout(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1191
+  # pkg:gem/httpx#lib/httpx/connection.rb:1238
   def set_request_write_timeout(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:881
+  # pkg:gem/httpx#lib/httpx/connection.rb:918
   def transition(nextstate); end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:589
+  # pkg:gem/httpx#lib/httpx/connection.rb:626
   def try_connect; end
 
-  # pkg:gem/httpx#lib/httpx/connection.rb:1211
+  # pkg:gem/httpx#lib/httpx/connection.rb:1258
   def write_timeout_callback(request, timeout); end
 end
 
@@ -707,37 +726,40 @@ class HTTPX::Connection::HTTP1
 
   private
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:411
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:260
+  def can_buffer_pending_requests?; end
+
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:416
   def capitalized(field); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:292
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:296
   def disable; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:299
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:303
   def disable_pipelining; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:353
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:357
   def handle(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:380
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:384
   def join_body(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:370
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:374
   def join_headers(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:403
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:408
   def join_headers2(request, headers); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:366
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:370
   def join_headline(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:395
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:399
   def join_trailers(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:260
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:264
   def manage_connection(request, response); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http1.rb:318
+  # pkg:gem/httpx#lib/httpx/connection/http1.rb:322
   def set_protocol_headers(request); end
 end
 
@@ -755,152 +777,158 @@ class HTTPX::Connection::HTTP2
   include ::HTTPX::Callbacks
   include ::HTTPX::Loggable
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:53
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:70
   def initialize(buffer, pending, options); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:181
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:201
   def <<(data); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:135
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:152
   def close; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:219
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:239
   def consume; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:173
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:193
   def empty?; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:177
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:197
   def exhausted?; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:229
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:249
   def handle_error(ex, request = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:76
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:93
   def interests; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:310
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:342
   def no_more_requests?; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:51
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:68
   def pending; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:299
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:331
   def ping; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:369
+  # whether +stream+ is the first one of the connection, and the GOAWAY which refused it carries an error code.
+  # such a stream is not resent.
+  #
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:327
+  def refused_first_stream?(ex, stream); end
+
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:402
   def reset; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:314
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:346
   def reset_requests; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:197
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:217
   def send(request, head = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:51
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:68
   def streams; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:70
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:87
   def timeout; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:306
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:338
   def waiting_for_ping?; end
 
   private
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:324
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:356
   def can_buffer_pending_requests?; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:697
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:730
   def emit_stream_error(stream, request, error); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:453
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:486
   def end_stream?(request, next_chunk); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:631
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:664
   def frame_with_extra_info(frame); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:337
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:370
   def handle(request, stream); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:372
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:405
   def handle_stream(stream, request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:349
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:382
   def init_connection; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:416
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:449
   def join_body(stream, request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:390
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:423
   def join_headers(stream, request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:404
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:437
   def join_trailers(stream, request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:675
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:708
   def on_altsvc(origin, frame); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:594
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:627
   def on_close(last_stream_id, error, _payload); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:583
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:616
   def on_frame(bytes); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:626
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:659
   def on_frame_received(frame); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:621
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:654
   def on_frame_sent(frame); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:687
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:720
   def on_origin(origin); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:691
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:724
   def on_pong(ping); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:683
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:716
   def on_promise(stream); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:587
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:620
   def on_settings(*_arg0); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:536
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:569
   def on_stream_close(stream, request, error); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:504
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:537
   def on_stream_data(stream, request, data); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:526
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:559
   def on_stream_half_close(stream, request); end
 
   # HTTP/2 Callbacks
   #
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:461
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:494
   def on_stream_headers(stream, request, h); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:521
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:554
   def on_stream_refuse(stream, request, error); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:497
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:530
   def on_stream_trailers(stream, request, response, h); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:447
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:480
   def send_chunk(request, stream, chunk, next_chunk); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:331
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:364
   def send_pending; end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:381
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:414
   def set_protocol_headers(request); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:703
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:736
   def teardown(request = T.unsafe(nil)); end
 
   # whether there are PING acks, or streams waiting for more data
   # (that can be a response or WINDOW_UPDATE frames).
   #
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:320
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:352
   def waiting_for_peer?; end
 end
 
@@ -915,10 +943,27 @@ class HTTPX::Connection::HTTP2::GoawayError < ::HTTPX::Connection::HTTP2::Error
   # pkg:gem/httpx#lib/httpx/connection/http2.rb:28
   def initialize(code, last_stream_id); end
 
-  # pkg:gem/httpx#lib/httpx/connection/http2.rb:34
-  def last_stream_id; end
+  # whether the GOAWAY carries an error code.
+  #
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:47
+  def error?; end
 
   # pkg:gem/httpx#lib/httpx/connection/http2.rb:40
+  def last_stream_id; end
+
+  # after unprocessed streams were already resent once, this makes it unrecoverable.
+  #
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:36
+  def mark_as_unrecoverable!; end
+
+  # whether the peer processed none of the streams.
+  #
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:52
+  def no_stream_processed?; end
+
+  # whether streams not covered by the GOAWAY can't be resent on a new connection.
+  #
+  # pkg:gem/httpx#lib/httpx/connection/http2.rb:57
   def unrecoverable?; end
 end
 
@@ -934,10 +979,10 @@ class HTTPX::Connection::HTTP2::PingError < ::HTTPX::Connection::HTTP2::Error
   def initialize; end
 end
 
-# pkg:gem/httpx#lib/httpx/connection/http2.rb:48
+# pkg:gem/httpx#lib/httpx/connection/http2.rb:65
 class HTTPX::Connection::HTTP2::RefusedStreamError < ::HTTPX::Connection::HTTP2::RstStreamError; end
 
-# pkg:gem/httpx#lib/httpx/connection/http2.rb:45
+# pkg:gem/httpx#lib/httpx/connection/http2.rb:62
 class HTTPX::Connection::HTTP2::RstStreamError < ::HTTPX::Connection::HTTP2::Error; end
 
 # pkg:gem/httpx#lib/httpx/errors.rb:9
@@ -1115,23 +1160,23 @@ end
 
 # The exception class for HTTP responses with 4xx or 5xx status.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:104
+# pkg:gem/httpx#lib/httpx/errors.rb:107
 class HTTPX::HTTPError < ::HTTPX::Error
   # Creates the instance and assigns the HTTPX::Response +response+.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:109
+  # pkg:gem/httpx#lib/httpx/errors.rb:112
   def initialize(response); end
 
   # The HTTPX::Response response object this exception refers to.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:106
+  # pkg:gem/httpx#lib/httpx/errors.rb:109
   def response; end
 
   # The HTTP response status.
   #
   #   error.status #=> 404
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:117
+  # pkg:gem/httpx#lib/httpx/errors.rb:120
   def status; end
 end
 
@@ -1272,6 +1317,9 @@ module HTTPX::Loggable
   # pkg:gem/httpx#lib/httpx/loggable.rb:53
   def log_exception(ex, level: T.unsafe(nil), color: T.unsafe(nil), debug_level: T.unsafe(nil), debug: T.unsafe(nil)); end
 
+  # pkg:gem/httpx#lib/httpx/loggable.rb:57
+  def log_redact_headers(text); end
+
   private
 
   # pkg:gem/httpx#lib/httpx/loggable.rb:67
@@ -1279,9 +1327,6 @@ module HTTPX::Loggable
 
   # pkg:gem/httpx#lib/httpx/loggable.rb:63
   def log_redact_body(text); end
-
-  # pkg:gem/httpx#lib/httpx/loggable.rb:59
-  def log_redact_headers(text); end
 
   class << self
     # pkg:gem/httpx#lib/httpx/loggable.rb:20
@@ -1298,27 +1343,27 @@ HTTPX::Loggable::USE_DEBUG_LOG = T.let(T.unsafe(nil), FalseClass)
 # Error raised when there was an error while resolving a domain to an IP
 # using a HTTPX::Resolver::Native resolver.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:89
+# pkg:gem/httpx#lib/httpx/errors.rb:92
 class HTTPX::NativeResolveError < ::HTTPX::ResolveError
   # initializes the exception with the +connection+ it refers to, the +host+ domain
   # which failed to resolve, and the error +message+.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:96
+  # pkg:gem/httpx#lib/httpx/errors.rb:99
   def initialize(connection, host, message = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/errors.rb:92
+  # pkg:gem/httpx#lib/httpx/errors.rb:95
   def connection; end
 
-  # pkg:gem/httpx#lib/httpx/errors.rb:92
+  # pkg:gem/httpx#lib/httpx/errors.rb:95
   def connection=(_arg0); end
 
-  # pkg:gem/httpx#lib/httpx/errors.rb:90
+  # pkg:gem/httpx#lib/httpx/errors.rb:93
   def host; end
 end
 
 # Error raised when there was a timeout waiting for readiness of the socket the request is related to.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:79
+# pkg:gem/httpx#lib/httpx/errors.rb:82
 class HTTPX::OperationTimeoutError < ::HTTPX::TimeoutError; end
 
 # Contains a set of options which are passed and shared across from session to its requests or
@@ -1568,46 +1613,46 @@ class HTTPX::Options
   def option_buffer_size(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_close_on_fork(v); end
+  def option_close_on_fork(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_compress_request_body(v); end
+  def option_compress_request_body(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_connection_class(v); end
+  def option_connection_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_debug(v); end
+  def option_debug(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_debug_level(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_debug_redact(v); end
+  def option_debug_redact(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_decompress_response_body(v); end
+  def option_decompress_response_body(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_fallback_protocol(v); end
+  def option_fallback_protocol(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_headers(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_headers_class(v); end
+  def option_headers_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_http1_class(v); end
+  def option_http1_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_http2_class(v); end
+  def option_http2_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_http2_settings(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_io(v); end
+  def option_io(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_ip_families(value); end
@@ -1628,25 +1673,25 @@ class HTTPX::Options
   def option_max_response_headers(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_options_class(v); end
+  def option_options_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_origin(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_persistent(v); end
+  def option_persistent(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_pool_class(v); end
+  def option_pool_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_pool_options(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_request_body_class(v); end
+  def option_request_body_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_request_class(v); end
+  def option_request_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_resolver_cache(cache_type); end
@@ -1655,22 +1700,22 @@ class HTTPX::Options
   def option_resolver_class(resolver_type); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_resolver_https_class(v); end
+  def option_resolver_https_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_resolver_native_class(v); end
+  def option_resolver_native_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_resolver_options(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_resolver_system_class(v); end
+  def option_resolver_system_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_response_body_class(v); end
+  def option_response_body_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
-  def option_response_class(v); end
+  def option_response_class(value); end
 
   # pkg:gem/httpx#lib/httpx/options.rb:43
   def option_ssl(value); end
@@ -1708,13 +1753,16 @@ end
 # pkg:gem/httpx#lib/httpx/options.rb:7
 HTTPX::Options::BUFFER_SIZE = T.let(T.unsafe(nil), Integer)
 
+# pkg:gem/httpx#lib/httpx/options.rb:431
+module HTTPX::Options::CACHE; end
+
 # pkg:gem/httpx#lib/httpx/options.rb:13
 HTTPX::Options::CLOSE_HANDSHAKE_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
 # pkg:gem/httpx#lib/httpx/options.rb:14
 HTTPX::Options::CONNECT_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/httpx#lib/httpx/options.rb:623
+# pkg:gem/httpx#lib/httpx/options.rb:626
 HTTPX::Options::DEFAULT_OPTIONS = T.let(T.unsafe(nil), Hash)
 
 # 112K
@@ -1726,6 +1774,18 @@ HTTPX::Options::KEEP_ALIVE_TIMEOUT = T.let(T.unsafe(nil), Integer)
 #
 # pkg:gem/httpx#lib/httpx/options.rb:9
 HTTPX::Options::MAX_BODY_THRESHOLD_SIZE = T.let(T.unsafe(nil), Integer)
+
+# pkg:gem/httpx#lib/httpx/options.rb:400
+module HTTPX::Options::OptionMethodsCache
+  # pkg:gem/httpx#lib/httpx/options.rb:408
+  def option_hash(value); end
+
+  # pkg:gem/httpx#lib/httpx/options.rb:401
+  def option_integer(value); end
+
+  # pkg:gem/httpx#lib/httpx/options.rb:412
+  def option_itself(value); end
+end
 
 # pkg:gem/httpx#lib/httpx/options.rb:11
 HTTPX::Options::PING_TIMEOUT = T.let(T.unsafe(nil), Integer)
@@ -1747,41 +1807,41 @@ HTTPX::Options::SETTINGS_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
 # these really need to be defined at the end of the class
 #
-# pkg:gem/httpx#lib/httpx/options.rb:615
+# pkg:gem/httpx#lib/httpx/options.rb:618
 HTTPX::Options::SET_TEMPORARY_NAME = T.let(T.unsafe(nil), Proc)
 
-# pkg:gem/httpx#lib/httpx/options.rb:549
+# pkg:gem/httpx#lib/httpx/options.rb:552
 class HTTPX::Options::Timeouts < ::Struct
-  # pkg:gem/httpx#lib/httpx/options.rb:556
+  # pkg:gem/httpx#lib/httpx/options.rb:559
   def initialize(connect_timeout: T.unsafe(nil), settings_timeout: T.unsafe(nil), read_timeout: T.unsafe(nil), write_timeout: T.unsafe(nil), request_timeout: T.unsafe(nil), total_request_timeout: T.unsafe(nil), operation_timeout: T.unsafe(nil), close_handshake_timeout: T.unsafe(nil), keep_alive_timeout: T.unsafe(nil), ping_timeout: T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:588
+  # pkg:gem/httpx#lib/httpx/options.rb:591
   def close_handshake_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:572
+  # pkg:gem/httpx#lib/httpx/options.rb:575
   def connect_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:592
+  # pkg:gem/httpx#lib/httpx/options.rb:595
   def keep_alive_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:600
+  # pkg:gem/httpx#lib/httpx/options.rb:603
   def merge(other); end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:596
+  # pkg:gem/httpx#lib/httpx/options.rb:599
   def ping_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:580
+  # pkg:gem/httpx#lib/httpx/options.rb:583
   def read_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:576
+  # pkg:gem/httpx#lib/httpx/options.rb:579
   def settings_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/options.rb:584
+  # pkg:gem/httpx#lib/httpx/options.rb:587
   def write_timeout; end
 
   private
 
-  # pkg:gem/httpx#lib/httpx/options.rb:608
+  # pkg:gem/httpx#lib/httpx/options.rb:611
   def deadline_timeouts?; end
 end
 
@@ -1857,7 +1917,7 @@ HTTPX::Parser::HTTP1::VERSIONS = T.let(T.unsafe(nil), Array)
 
 # Error raised when a connection liveness probe (aka ping) times out.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:82
+# pkg:gem/httpx#lib/httpx/errors.rb:85
 class HTTPX::PingTimeoutError < ::HTTPX::TimeoutError; end
 
 # All plugins should be stored under this module/namespace. Can register and load
@@ -2009,7 +2069,7 @@ HTTPX::Pool::POOL_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
 # Raise when it can't acquire a connection from the pool.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:33
+# pkg:gem/httpx#lib/httpx/errors.rb:36
 class HTTPX::PoolTimeoutError < ::HTTPX::TimeoutError; end
 
 # pkg:gem/httpx#lib/httpx/punycode.rb:4
@@ -2027,7 +2087,7 @@ end
 
 # Error raised when there was a timeout while receiving a response from the server.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:63
+# pkg:gem/httpx#lib/httpx/errors.rb:66
 class HTTPX::ReadTimeoutError < ::HTTPX::RequestTimeoutError; end
 
 # Defines how an HTTP request is handled internally, both in terms of making attributes accessible,
@@ -2055,10 +2115,10 @@ class HTTPX::Request
   #
   # :body, :form, :json and :xml are all mutually exclusive, i.e. only one of them gets picked up.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:80
+  # pkg:gem/httpx#lib/httpx/request.rb:82
   def initialize(verb, uri, options, params = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:57
+  # pkg:gem/httpx#lib/httpx/request.rb:59
   def active_timeouts; end
 
   # returs the URI authority of the request.
@@ -2066,86 +2126,89 @@ class HTTPX::Request
   #   session.build_request("GET", "https://google.com/query").authority #=> "google.com"
   #   session.build_request("GET", "http://internal:3182/a").authority #=> "internal:3182"
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:244
+  # pkg:gem/httpx#lib/httpx/request.rb:256
   def authority; end
 
   # an HTTPX::Request::Body object containing the request body payload (or +nil+, whenn there is none).
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:28
+  # pkg:gem/httpx#lib/httpx/request.rb:30
   def body; end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:182
+  # pkg:gem/httpx#lib/httpx/request.rb:194
   def can_buffer?; end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:63
+  # pkg:gem/httpx#lib/httpx/request.rb:65
   def close(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:123
+  # pkg:gem/httpx#lib/httpx/request.rb:131
   def complete!(response = T.unsafe(nil)); end
 
   # the connection the request is currently being sent to (none if before or after transaction)
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:50
+  # pkg:gem/httpx#lib/httpx/request.rb:52
   def connection=(_arg0); end
 
   # consumes and returns the next available chunk of request body that can be sent
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:274
+  # pkg:gem/httpx#lib/httpx/request.rb:286
   def drain_body; end
 
   # Exception raised during enumerable body writes.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:40
+  # pkg:gem/httpx#lib/httpx/request.rb:42
   def drain_error; end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:364
+  # pkg:gem/httpx#lib/httpx/request.rb:376
   def emit_response(response); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:60
+  # pkg:gem/httpx#lib/httpx/request.rb:62
   def empty?(*_arg0, **_arg1, &_arg2); end
 
   # whether the request supports the 100-continue handshake and already processed the 100 response.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:341
+  # pkg:gem/httpx#lib/httpx/request.rb:353
   def expects?; end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:354
+  # pkg:gem/httpx#lib/httpx/request.rb:366
   def handle_error(error); end
 
   # an HTTPX::Headers object containing the request HTTP headers.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:25
+  # pkg:gem/httpx#lib/httpx/request.rb:27
   def headers; end
 
   # when this request is sent via HTTP/2, it'll use this hash of options to set the priority of the
   # respective HTTP/2 frame.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:44
+  # pkg:gem/httpx#lib/httpx/request.rb:46
   def http2_stream_options; end
+
+  # pkg:gem/httpx#lib/httpx/request.rb:144
+  def idempotent?; end
 
   # simplecov:disable
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:288
+  # pkg:gem/httpx#lib/httpx/request.rb:300
   def inspect; end
 
   # returns +:r+ or +:w+, depending on whether the request is waiting for a response or flushing.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:176
+  # pkg:gem/httpx#lib/httpx/request.rb:188
   def interests; end
 
   # merges +h+ into the instance of HTTPX::Headers of the request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:191
+  # pkg:gem/httpx#lib/httpx/request.rb:203
   def merge_headers(h); end
 
   # callback triggered when a response (which may not be the final response) was assigned to the request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:53
+  # pkg:gem/httpx#lib/httpx/request.rb:55
   def on_response_arrived=(_arg0); end
 
   # an HTTPX::Options object containing request options.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:34
+  # pkg:gem/httpx#lib/httpx/request.rb:36
   def options; end
 
   # returs the URI origin of the request.
@@ -2153,38 +2216,38 @@ class HTTPX::Request
   #   session.build_request("GET", "https://google.com/query").authority #=> "https://google.com"
   #   session.build_request("GET", "http://internal:3182/a").authority #=> "http://internal:3182"
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:252
+  # pkg:gem/httpx#lib/httpx/request.rb:264
   def origin; end
 
   # returnns the URI path of the request +uri+.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:232
+  # pkg:gem/httpx#lib/httpx/request.rb:244
   def path; end
 
   # The IP address from the peer server.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:47
+  # pkg:gem/httpx#lib/httpx/request.rb:49
   def peer_address; end
 
   # The IP address from the peer server.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:47
+  # pkg:gem/httpx#lib/httpx/request.rb:49
   def peer_address=(_arg0); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:55
+  # pkg:gem/httpx#lib/httpx/request.rb:57
   def persistent=(_arg0); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:161
+  # pkg:gem/httpx#lib/httpx/request.rb:173
   def persistent?; end
 
   # marks the request as having been buffered with a ping
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:137
+  # pkg:gem/httpx#lib/httpx/request.rb:149
   def ping!; end
 
   # whether request has been buffered with a ping
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:132
+  # pkg:gem/httpx#lib/httpx/request.rb:140
   def ping?; end
 
   # returs the URI query string of the request (when available).
@@ -2194,88 +2257,90 @@ class HTTPX::Request
   #   session.build_request("GET", "https://search.com", params: { q: "a"}).query #=> "q=a"
   #   session.build_request("GET", "https://search.com?q=a", params: { foo: "bar"}).query #=> "q=a&foo&bar"
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:262
+  # pkg:gem/httpx#lib/httpx/request.rb:274
   def query; end
 
   # the read timeout defined for this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:142
+  # pkg:gem/httpx#lib/httpx/request.rb:154
   def read_timeout; end
 
   # the request timeout defined for this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:152
+  # pkg:gem/httpx#lib/httpx/request.rb:164
   def request_timeout; end
 
   # the corresponding HTTPX::Response object, when there is one.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:37
+  # pkg:gem/httpx#lib/httpx/request.rb:39
   def response; end
 
   # sets the +response+ on this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:204
+  # pkg:gem/httpx#lib/httpx/request.rb:216
   def response=(response); end
 
   # the URI scheme of the request +uri+.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:199
+  # pkg:gem/httpx#lib/httpx/request.rb:211
   def scheme; end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:345
+  # pkg:gem/httpx#lib/httpx/request.rb:357
   def set_timeout_callback(event, &callback); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:186
+  # pkg:gem/httpx#lib/httpx/request.rb:198
   def started?; end
 
   # a symbol describing which frame is currently being flushed.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:31
+  # pkg:gem/httpx#lib/httpx/request.rb:33
   def state; end
 
   # the total request timeout defined for this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:157
+  # pkg:gem/httpx#lib/httpx/request.rb:169
   def total_request_timeout; end
 
   # returns an instance of HTTPX::Headers containing the trailer headers
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:171
+  # pkg:gem/httpx#lib/httpx/request.rb:183
   def trailers; end
 
   # if the request contains trailer headers
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:166
+  # pkg:gem/httpx#lib/httpx/request.rb:178
   def trailers?; end
 
   # moves on to the +nextstate+ of the request state machine (when all preconditions are met)
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:298
+  # pkg:gem/httpx#lib/httpx/request.rb:310
   def transition(nextstate); end
 
   # the absolute URI object for this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:22
+  # pkg:gem/httpx#lib/httpx/request.rb:24
   def uri; end
 
   # the upcased string HTTP verb for this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:19
+  # pkg:gem/httpx#lib/httpx/request.rb:21
   def verb; end
 
   # the write timeout defined for this request.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:147
+  # pkg:gem/httpx#lib/httpx/request.rb:159
   def write_timeout; end
 
   private
 
-  # dupped initialization
+  # dupped initialization: the copy is a reset/unsent request, with all its state initialized.
   #
-  # pkg:gem/httpx#lib/httpx/request.rb:116
+  # NOTE: It shares the original's callbacks and +on_response_arrived+ listener though.
+  #
+  # pkg:gem/httpx#lib/httpx/request.rb:120
   def initialize_dup(orig); end
 
-  # pkg:gem/httpx#lib/httpx/request.rb:374
+  # pkg:gem/httpx#lib/httpx/request.rb:386
   def reset_timers(reset_total_request_timers); end
 end
 
@@ -2300,20 +2365,20 @@ class HTTPX::Request::Body < ::SimpleDelegator
 
   # returns the +@body+ payload size in bytes.
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:91
+  # pkg:gem/httpx#lib/httpx/request/body.rb:105
   def bytesize; end
 
   # sets the chunked transfer encoding header.
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:117
+  # pkg:gem/httpx#lib/httpx/request/body.rb:131
   def chunk!; end
 
   # returns whether the chunked transfer encoding header is set.
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:112
+  # pkg:gem/httpx#lib/httpx/request/body.rb:126
   def chunked?; end
 
-  # pkg:gem/httpx#lib/httpx/request/body.rb:71
+  # pkg:gem/httpx#lib/httpx/request/body.rb:85
   def close; end
 
   # consumes and yields the request payload in chunks.
@@ -2323,12 +2388,12 @@ class HTTPX::Request::Body < ::SimpleDelegator
 
   # return +true+ if the +body+ has been fully drained (or does nnot exist).
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:83
+  # pkg:gem/httpx#lib/httpx/request/body.rb:97
   def empty?; end
 
   # simplecov:disable
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:122
+  # pkg:gem/httpx#lib/httpx/request/body.rb:136
   def inspect; end
 
   # pkg:gem/httpx#lib/httpx/request/body.rb:21
@@ -2337,28 +2402,40 @@ class HTTPX::Request::Body < ::SimpleDelegator
   # pkg:gem/httpx#lib/httpx/request/body.rb:21
   def options=(_arg0); end
 
+  # whether a copy of the body can be sent without consuming the original's payload.
+  #
+  # pkg:gem/httpx#lib/httpx/request/body.rb:78
+  def replayable?; end
+
   # if the +@body+ is rewindable, it rewinnds it.
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:76
+  # pkg:gem/httpx#lib/httpx/request/body.rb:90
   def rewind; end
 
   # sets the body to yield using chunked trannsfer encoding format.
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:98
+  # pkg:gem/httpx#lib/httpx/request/body.rb:112
   def stream(body); end
 
   # returns whether the body yields infinitely.
   #
-  # pkg:gem/httpx#lib/httpx/request/body.rb:105
+  # pkg:gem/httpx#lib/httpx/request/body.rb:119
   def unbounded_body?; end
 
+  private
+
+  # the copy reads the payload as its encoder's copy does.
+  #
+  # pkg:gem/httpx#lib/httpx/request/body.rb:72
+  def initialize_dup(orig); end
+
   class << self
-    # pkg:gem/httpx#lib/httpx/request/body.rb:129
+    # pkg:gem/httpx#lib/httpx/request/body.rb:143
     def initialize_body(params); end
 
     # returns the +body+ wrapped with the correct deflater accordinng to the given +encodisng+.
     #
-    # pkg:gem/httpx#lib/httpx/request/body.rb:148
+    # pkg:gem/httpx#lib/httpx/request/body.rb:162
     def initialize_deflater_body(body, encoding); end
 
     # pkg:gem/httpx#lib/httpx/request/body.rb:7
@@ -2366,39 +2443,47 @@ class HTTPX::Request::Body < ::SimpleDelegator
   end
 end
 
+# pkg:gem/httpx#lib/httpx/request.rb:18
+HTTPX::Request::IDEMPOTENT_METHODS = T.let(T.unsafe(nil), Array)
+
+# Error used when a request is abandoned before its response is complete, due to an exception.
+#
+# pkg:gem/httpx#lib/httpx/errors.rb:12
+class HTTPX::RequestAbortedError < ::HTTPX::ConnectionError; end
+
 # Error raised when there was a timeout while sending a request, or receiving a response
 # from the server.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:42
+# pkg:gem/httpx#lib/httpx/errors.rb:45
 class HTTPX::RequestTimeoutError < ::HTTPX::TimeoutError
   # initializes the exception with the +request+ and +response+ it refers to, and the
   # +timeout+ causing the error, and the
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:51
+  # pkg:gem/httpx#lib/httpx/errors.rb:54
   def initialize(request, response, timeout); end
 
-  # pkg:gem/httpx#lib/httpx/errors.rb:57
+  # pkg:gem/httpx#lib/httpx/errors.rb:60
   def marshal_dump; end
 
   # The HTTPX::Request request object this exception refers to.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:44
+  # pkg:gem/httpx#lib/httpx/errors.rb:47
   def request; end
 
   # The response object this exception refers to.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:47
+  # pkg:gem/httpx#lib/httpx/errors.rb:50
   def response; end
 end
 
 # Error raised when there was an error while resolving a domain to an IP.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:85
+# pkg:gem/httpx#lib/httpx/errors.rb:88
 class HTTPX::ResolveError < ::HTTPX::Error; end
 
 # Error raised when there was a timeout while resolving a domain to an IP.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:76
+# pkg:gem/httpx#lib/httpx/errors.rb:79
 class HTTPX::ResolveTimeoutError < ::HTTPX::TimeoutError; end
 
 # pkg:gem/httpx#lib/httpx/resolver.rb:7
@@ -3286,27 +3371,27 @@ class HTTPX::Response::Buffer < ::SimpleDelegator
   # pkg:gem/httpx#lib/httpx/response/buffer.rb:15
   def initialize(threshold_size:, bytesize: T.unsafe(nil), encoding: T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/response/buffer.rb:76
+  # pkg:gem/httpx#lib/httpx/response/buffer.rb:78
   def ==(other); end
 
   # closes the buffer.
   #
-  # pkg:gem/httpx#lib/httpx/response/buffer.rb:71
+  # pkg:gem/httpx#lib/httpx/response/buffer.rb:73
   def close; end
 
   # size in bytes of the buffered content.
   #
-  # pkg:gem/httpx#lib/httpx/response/buffer.rb:39
+  # pkg:gem/httpx#lib/httpx/response/buffer.rb:41
   def size; end
 
   # returns the buffered content as a string.
   #
-  # pkg:gem/httpx#lib/httpx/response/buffer.rb:51
+  # pkg:gem/httpx#lib/httpx/response/buffer.rb:53
   def to_s; end
 
   # writes the +chunk+ into the buffer.
   #
-  # pkg:gem/httpx#lib/httpx/response/buffer.rb:44
+  # pkg:gem/httpx#lib/httpx/response/buffer.rb:46
   def write(chunk); end
 
   protected
@@ -3322,7 +3407,7 @@ class HTTPX::Response::Buffer < ::SimpleDelegator
   # initializes the buffer into a StringIO, or turns it into a Tempfile when the threshold
   # has been reached.
   #
-  # pkg:gem/httpx#lib/httpx/response/buffer.rb:97
+  # pkg:gem/httpx#lib/httpx/response/buffer.rb:99
   def try_upgrade_buffer; end
 end
 
@@ -3337,7 +3422,7 @@ end
 
 # session may be overridden by certain adapters.
 #
-# pkg:gem/httpx#lib/httpx/session.rb:630
+# pkg:gem/httpx#lib/httpx/session.rb:640
 HTTPX::S = HTTPX::Session
 
 # pkg:gem/httpx#lib/httpx/io/ssl.rb:8
@@ -3421,69 +3506,69 @@ class HTTPX::Selector
 
   # deregisters +io+ from selectables.
   #
-  # pkg:gem/httpx#lib/httpx/selector.rb:150
+  # pkg:gem/httpx#lib/httpx/selector.rb:156
   def deregister(io); end
 
   # pkg:gem/httpx#lib/httpx/selector.rb:38
   def each(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:124
+  # pkg:gem/httpx#lib/httpx/selector.rb:130
   def each_connection(&block); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:48
+  # pkg:gem/httpx#lib/httpx/selector.rb:49
   def empty?; end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:137
+  # pkg:gem/httpx#lib/httpx/selector.rb:143
   def find_connection(request_uri, options); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:143
+  # pkg:gem/httpx#lib/httpx/selector.rb:149
   def find_mergeable_connection(connection); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:115
+  # pkg:gem/httpx#lib/httpx/selector.rb:121
   def find_resolver(options); end
 
   # first time the registered selectables are added, there's probably work to do.
   #
-  # pkg:gem/httpx#lib/httpx/selector.rb:53
+  # pkg:gem/httpx#lib/httpx/selector.rb:54
   def initial_call; end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:57
+  # pkg:gem/httpx#lib/httpx/selector.rb:58
   def next_tick; end
 
   # register +io+.
   #
-  # pkg:gem/httpx#lib/httpx/selector.rb:155
+  # pkg:gem/httpx#lib/httpx/selector.rb:161
   def register(io); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:97
+  # pkg:gem/httpx#lib/httpx/selector.rb:98
   def terminate(selectables = T.unsafe(nil)); end
 
   private
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:363
+  # pkg:gem/httpx#lib/httpx/selector.rb:370
   def busy_loop_check(timeout); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:374
+  # pkg:gem/httpx#lib/httpx/selector.rb:381
   def busy_loop_error_message(timeout); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:345
+  # pkg:gem/httpx#lib/httpx/selector.rb:352
   def next_timeout; end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:415
+  # pkg:gem/httpx#lib/httpx/selector.rb:424
   def rw_wait(io, interval); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:163
+  # pkg:gem/httpx#lib/httpx/selector.rb:169
   def select(interval, &block); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:263
+  # pkg:gem/httpx#lib/httpx/selector.rb:269
   def select_many(r, w, interval, &block); end
 
-  # pkg:gem/httpx#lib/httpx/selector.rb:315
+  # pkg:gem/httpx#lib/httpx/selector.rb:322
   def select_one(io, interests, interval); end
 
   # returns the selectables whose IOs were closed.
   #
-  # pkg:gem/httpx#lib/httpx/selector.rb:306
+  # pkg:gem/httpx#lib/httpx/selector.rb:313
   def selectables_with_closed_ios(r, w); end
 end
 
@@ -3595,9 +3680,14 @@ class HTTPX::Session
 
   private
 
+  # fails +request+ if not finished yet.
+  #
+  # pkg:gem/httpx#lib/httpx/session.rb:286
+  def abort_request(request); end
+
   # returns a set of HTTPX::Request objects built from the given +args+ and +options+.
   #
-  # pkg:gem/httpx#lib/httpx/session.rb:290
+  # pkg:gem/httpx#lib/httpx/session.rb:301
   def build_requests(*args, params); end
 
   # pkg:gem/httpx#lib/httpx/session.rb:214
@@ -3606,7 +3696,7 @@ class HTTPX::Session
   # coalesces +conn2+ into +conn1+. if +conn1+ was loaded from the connection pool
   # (it is known via +from_pool+), then it adds its to the +selector+.
   #
-  # pkg:gem/httpx#lib/httpx/session.rb:461
+  # pkg:gem/httpx#lib/httpx/session.rb:471
   def coalesce_connections(conn1, conn2, selector, from_pool); end
 
   # tries deactivating connections in the +selector+, deregistering the ones that have been deactivated.
@@ -3614,13 +3704,13 @@ class HTTPX::Session
   # pkg:gem/httpx#lib/httpx/session.rb:228
   def deactivate(selector, error = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:321
+  # pkg:gem/httpx#lib/httpx/session.rb:332
   def do_init_connection(connection, selector); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:285
+  # pkg:gem/httpx#lib/httpx/session.rb:296
   def do_request(request, connection, _); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:422
+  # pkg:gem/httpx#lib/httpx/session.rb:445
   def early_resolve(resolver, connection); end
 
   # returns the corresponding HTTP::Response to the given +request+ if it has been received.
@@ -3628,10 +3718,7 @@ class HTTPX::Session
   # pkg:gem/httpx#lib/httpx/session.rb:250
   def fetch_response(request, _selector, _options); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:446
-  def find_resolver_for(connection, selector); end
-
-  # pkg:gem/httpx#lib/httpx/session.rb:478
+  # pkg:gem/httpx#lib/httpx/session.rb:488
   def get_current_selector; end
 
   # callback executed when an HTTP/2 promise frame has been received.
@@ -3639,21 +3726,21 @@ class HTTPX::Session
   # pkg:gem/httpx#lib/httpx/session.rb:244
   def on_promise(_, stream); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:426
+  # pkg:gem/httpx#lib/httpx/session.rb:449
   def on_resolver_connection(connection, selector); end
 
   # returns the array of HTTPX::Response objects corresponding to the array of HTTPX::Request +requests+.
   #
-  # pkg:gem/httpx#lib/httpx/session.rb:342
+  # pkg:gem/httpx#lib/httpx/session.rb:356
   def receive_requests(requests, selector); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:398
+  # pkg:gem/httpx#lib/httpx/session.rb:412
   def resolve_connection(connection, selector); end
 
   # pkg:gem/httpx#lib/httpx/session.rb:218
   def selector_close(selector, *_arg1, **_arg2, &_arg3); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:490
+  # pkg:gem/httpx#lib/httpx/session.rb:500
   def selector_store; end
 
   # sends the +request+ to a suitable HTTPX::Connection, which gets yielded if a block is passed.
@@ -3663,26 +3750,26 @@ class HTTPX::Session
 
   # sends an array of HTTPX::Request +requests+, returns the respective array of HTTPX::Response objects.
   #
-  # pkg:gem/httpx#lib/httpx/session.rb:326
+  # pkg:gem/httpx#lib/httpx/session.rb:337
   def send_requests(*requests); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:482
+  # pkg:gem/httpx#lib/httpx/session.rb:492
   def set_current_selector(selector); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:317
+  # pkg:gem/httpx#lib/httpx/session.rb:328
   def set_request_callbacks(request); end
 
-  # pkg:gem/httpx#lib/httpx/session.rb:500
+  # pkg:gem/httpx#lib/httpx/session.rb:510
   def thread_selector_store(th); end
 
   class << self
-    # pkg:gem/httpx#lib/httpx/session.rb:604
+    # pkg:gem/httpx#lib/httpx/session.rb:614
     def after_fork; end
 
-    # pkg:gem/httpx#lib/httpx/session.rb:510
+    # pkg:gem/httpx#lib/httpx/session.rb:520
     def default_options; end
 
-    # pkg:gem/httpx#lib/httpx/session.rb:512
+    # pkg:gem/httpx#lib/httpx/session.rb:522
     def inherited(klass); end
 
     # returns a new HTTPX::Session instance, with the plugin pointed by +pl+ loaded.
@@ -3690,23 +3777,23 @@ class HTTPX::Session
     #   session_with_retries = session.plugin(:retries)
     #   session_with_custom = session.plugin(CustomPlugin)
     #
-    # pkg:gem/httpx#lib/httpx/session.rb:524
+    # pkg:gem/httpx#lib/httpx/session.rb:534
     def plugin(pl, options = T.unsafe(nil), &block); end
   end
 end
 
-# pkg:gem/httpx#lib/httpx/session.rb:610
+# pkg:gem/httpx#lib/httpx/session.rb:620
 module HTTPX::Session::ForkTracker
-  # pkg:gem/httpx#lib/httpx/session.rb:611
+  # pkg:gem/httpx#lib/httpx/session.rb:621
   def _fork; end
 end
 
-# pkg:gem/httpx#lib/httpx/session.rb:601
+# pkg:gem/httpx#lib/httpx/session.rb:611
 HTTPX::Session::INSTANCES = T.let(T.unsafe(nil), ObjectSpace::WeakMap)
 
 # Error raised when there was a timeout while waiting for the HTTP/2 settings frame from the server.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:73
+# pkg:gem/httpx#lib/httpx/errors.rb:76
 class HTTPX::SettingsTimeoutError < ::HTTPX::TimeoutError; end
 
 # pkg:gem/httpx#lib/httpx/io/tcp.rb:6
@@ -3814,22 +3901,22 @@ HTTPX::TLSError = OpenSSL::SSL::SSLError
 # Error raised when there was a timeout. Its subclasses allow for finer-grained
 # control of which timeout happened.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:13
+# pkg:gem/httpx#lib/httpx/errors.rb:16
 class HTTPX::TimeoutError < ::HTTPX::Error
   # initializes the timeout exception with the +timeout+ causing the error, and the
   # error +message+ for it.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:19
+  # pkg:gem/httpx#lib/httpx/errors.rb:22
   def initialize(timeout, message); end
 
   # The timeout value which caused this error to be raised.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:15
+  # pkg:gem/httpx#lib/httpx/errors.rb:18
   def timeout; end
 
   # clones this error into a HTTPX::ConnectionTimeoutError.
   #
-  # pkg:gem/httpx#lib/httpx/errors.rb:25
+  # pkg:gem/httpx#lib/httpx/errors.rb:28
   def to_connection_error; end
 end
 
@@ -3838,82 +3925,82 @@ class HTTPX::Timers
   # pkg:gem/httpx#lib/httpx/timers.rb:5
   def initialize; end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:13
+  # pkg:gem/httpx#lib/httpx/timers.rb:14
   def after(interval_in_secs, cb = T.unsafe(nil), &blk); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:9
+  # pkg:gem/httpx#lib/httpx/timers.rb:10
   def empty?; end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:47
+  # pkg:gem/httpx#lib/httpx/timers.rb:55
   def fire(error = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:35
+  # pkg:gem/httpx#lib/httpx/timers.rb:44
   def wait_interval; end
 
   private
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:60
+  # pkg:gem/httpx#lib/httpx/timers.rb:68
   def drop_elapsed!(elapsed_time); end
 end
 
-# pkg:gem/httpx#lib/httpx/timers.rb:78
+# pkg:gem/httpx#lib/httpx/timers.rb:88
 class HTTPX::Timers::Interval
   include ::Comparable
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:83
+  # pkg:gem/httpx#lib/httpx/timers.rb:93
   def initialize(interval); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:102
+  # pkg:gem/httpx#lib/httpx/timers.rb:112
   def <<(callback); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:88
+  # pkg:gem/httpx#lib/httpx/timers.rb:98
   def <=>(other); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:92
+  # pkg:gem/httpx#lib/httpx/timers.rb:102
   def ==(other); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:106
+  # pkg:gem/httpx#lib/httpx/timers.rb:116
   def delete(callback); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:118
+  # pkg:gem/httpx#lib/httpx/timers.rb:128
   def elapse(elapsed); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:114
+  # pkg:gem/httpx#lib/httpx/timers.rb:124
   def elapsed?(elapsed = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:81
+  # pkg:gem/httpx#lib/httpx/timers.rb:91
   def interval; end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:110
+  # pkg:gem/httpx#lib/httpx/timers.rb:120
   def no_callbacks?; end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:98
+  # pkg:gem/httpx#lib/httpx/timers.rb:108
   def to_f; end
 end
 
-# pkg:gem/httpx#lib/httpx/timers.rb:64
+# pkg:gem/httpx#lib/httpx/timers.rb:74
 class HTTPX::Timers::Timer
-  # pkg:gem/httpx#lib/httpx/timers.rb:68
+  # pkg:gem/httpx#lib/httpx/timers.rb:78
   def initialize(interval, callback); end
 
-  # pkg:gem/httpx#lib/httpx/timers.rb:73
+  # pkg:gem/httpx#lib/httpx/timers.rb:83
   def cancel; end
 
   # simpler helper which allows classification
   #
-  # pkg:gem/httpx#lib/httpx/timers.rb:66
+  # pkg:gem/httpx#lib/httpx/timers.rb:76
   def label; end
 
   # simpler helper which allows classification
   #
-  # pkg:gem/httpx#lib/httpx/timers.rb:66
+  # pkg:gem/httpx#lib/httpx/timers.rb:76
   def label=(_arg0); end
 end
 
 # Error raised when a response couldn't be received for a request after multiple interactions.
 # This error should not be retriable.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:70
+# pkg:gem/httpx#lib/httpx/errors.rb:73
 class HTTPX::TotalRequestTimeoutError < ::HTTPX::RequestTimeoutError; end
 
 # pkg:gem/httpx#lib/httpx/transcoder.rb:4
@@ -3949,11 +4036,11 @@ end
 module HTTPX::Transcoder::Body
   private
 
-  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:39
+  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:67
   def encode(body); end
 
   class << self
-    # pkg:gem/httpx#lib/httpx/transcoder/body.rb:39
+    # pkg:gem/httpx#lib/httpx/transcoder/body.rb:67
     def encode(body); end
   end
 end
@@ -3963,11 +4050,24 @@ class HTTPX::Transcoder::Body::Encoder < ::SimpleDelegator
   # pkg:gem/httpx#lib/httpx/transcoder/body.rb:12
   def initialize(body); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:18
+  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:38
   def bytesize; end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:34
+  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:56
   def content_type; end
+
+  # whether a copy reads the payload without consuming the original's.
+  #
+  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:31
+  def replayable?; end
+
+  private
+
+  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:62
+  def file_with_path?(body); end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/body.rb:18
+  def initialize_dup(_); end
 end
 
 # pkg:gem/httpx#lib/httpx/transcoder/body.rb:7
@@ -4084,55 +4184,63 @@ class HTTPX::Transcoder::Deflater
   # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:10
   def initialize(body); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:16
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:28
   def bytesize; end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:40
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:52
   def close; end
 
   # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:8
   def content_type; end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:22
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:34
   def read(length = T.unsafe(nil), outbuf = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:50
+  # copies read the deflated payload, which is buffered once its size is computed.
+  #
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:24
+  def replayable?; end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:62
   def rewind; end
 
   private
 
-  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:59
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:70
   def buffer_deflate!; end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/utils/deflater.rb:17
+  def initialize_dup(orig); end
 end
 
 # pkg:gem/httpx#lib/httpx/transcoder/form.rb:9
 module HTTPX::Transcoder::Form
   private
 
-  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:54
+  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:58
   def decode(response); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:50
+  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:54
   def encode(form); end
 
   class << self
-    # pkg:gem/httpx#lib/httpx/transcoder/form.rb:54
+    # pkg:gem/httpx#lib/httpx/transcoder/form.rb:58
     def decode(response); end
 
-    # pkg:gem/httpx#lib/httpx/transcoder/form.rb:50
+    # pkg:gem/httpx#lib/httpx/transcoder/form.rb:54
     def encode(form); end
   end
 end
 
-# pkg:gem/httpx#lib/httpx/transcoder/form.rb:40
+# pkg:gem/httpx#lib/httpx/transcoder/form.rb:44
 module HTTPX::Transcoder::Form::Decoder
   private
 
-  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:43
+  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:47
   def call(response, *_arg1); end
 
   class << self
-    # pkg:gem/httpx#lib/httpx/transcoder/form.rb:43
+    # pkg:gem/httpx#lib/httpx/transcoder/form.rb:47
     def call(response, *_arg1); end
   end
 end
@@ -4152,6 +4260,9 @@ class HTTPX::Transcoder::Form::Encoder
 
   # pkg:gem/httpx#lib/httpx/transcoder/form.rb:35
   def content_type; end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/form.rb:39
+  def replayable?; end
 
   # pkg:gem/httpx#lib/httpx/transcoder/form.rb:17
   def to_s(*_arg0, **_arg1, &_arg2); end
@@ -4212,29 +4323,29 @@ end
 module HTTPX::Transcoder::JSON
   private
 
-  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:46
+  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:50
   def decode(response); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:42
+  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:46
   def encode(json); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:67
+  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:71
   def json_dump(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:66
+  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:70
   def json_load(*_arg0, **_arg1, &_arg2); end
 
   class << self
-    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:46
+    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:50
     def decode(response); end
 
-    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:42
+    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:46
     def encode(json); end
 
-    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:67
+    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:71
     def json_dump(*_arg0, **_arg1, &_arg2); end
 
-    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:66
+    # pkg:gem/httpx#lib/httpx/transcoder/json.rb:70
     def json_load(*_arg0, **_arg1, &_arg2); end
   end
 end
@@ -4254,6 +4365,9 @@ class HTTPX::Transcoder::JSON::Encoder
 
   # pkg:gem/httpx#lib/httpx/transcoder/json.rb:37
   def content_type; end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/json.rb:41
+  def replayable?; end
 
   # pkg:gem/httpx#lib/httpx/transcoder/json.rb:26
   def to_s(*_arg0, **_arg1, &_arg2); end
@@ -4335,32 +4449,46 @@ class HTTPX::Transcoder::Multipart::Encoder
   # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:6
   def bytesize; end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:18
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:25
   def content_type; end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:28
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:40
   def read(length = T.unsafe(nil), outbuf = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:37
+  # whether a copy reads every part without consuming the original's.
+  #
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:30
+  def replayable?; end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:49
   def rewind; end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:22
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:34
   def to_s; end
 
   private
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:80
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:66
+  def copy_part(part); end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:76
+  def file_with_path?(part); end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:106
   def header_part(key, content_type, filename); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:88
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:18
+  def initialize_dup(orig); end
+
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:114
   def read_chunks(buffer, length = T.unsafe(nil)); end
 
   # if there's a current part to read from, tries to read a chunk.
   #
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:105
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:131
   def read_from_part(max_length = T.unsafe(nil)); end
 
-  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:54
+  # pkg:gem/httpx#lib/httpx/transcoder/multipart/encoder.rb:80
   def to_parts(form); end
 end
 
@@ -4538,7 +4666,7 @@ HTTPX::VERSION = T.let(T.unsafe(nil), String)
 
 # Error raised when there was a timeout while sending a request from the server.
 #
-# pkg:gem/httpx#lib/httpx/errors.rb:66
+# pkg:gem/httpx#lib/httpx/errors.rb:69
 class HTTPX::WriteTimeoutError < ::HTTPX::RequestTimeoutError; end
 
 module Process

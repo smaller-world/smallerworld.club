@@ -1229,7 +1229,7 @@ end
 # it to be available to other libraries. Currently it should not be used
 # outside of Google::Cloud::Env.
 #
-# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:677
+# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:690
 class Google::Cloud::Env::LazyDict
   # Create a LazyDict.
   #
@@ -1251,10 +1251,10 @@ class Google::Cloud::Env::LazyDict
   # @param block [Proc] A block that can be called to attempt to compute
   #     the value given the key.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:699
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:712
   def initialize(retries: T.unsafe(nil), &block); end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:725
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:738
   def [](key, *extra_args); end
 
   # This method calls {#get} repeatedly until a final result is available
@@ -1282,7 +1282,7 @@ class Google::Cloud::Env::LazyDict
   # @raise [Exception] if a fatal error happened, or retries have been
   #     exhausted.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:753
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:766
   def await(key, *extra_args, transient_errors: T.unsafe(nil), max_tries: T.unsafe(nil), max_time: T.unsafe(nil)); end
 
   # Force the cache for the given key to expire immediately, if
@@ -1298,7 +1298,7 @@ class Google::Cloud::Env::LazyDict
   # @param key [Object] the key
   # @return [true,false] whether the cache was expired
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:785
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:798
   def expire!(key); end
 
   # Force the values for all keys to expire immediately.
@@ -1308,7 +1308,7 @@ class Google::Cloud::Env::LazyDict
   #     thread is currently computing, or if the last attempt failed and
   #     retries have not yet been exhausted.)
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:797
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:810
   def expire_all!; end
 
   # Returns the value for the given key. This will either return the
@@ -1326,7 +1326,7 @@ class Google::Cloud::Env::LazyDict
   # @return [Object] the value
   # @raise [Exception] if an error happened while computing the value
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:722
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:735
   def get(key, *extra_args); end
 
   # Returns the current low-level state for the given key. Does not block
@@ -1335,7 +1335,7 @@ class Google::Cloud::Env::LazyDict
   # @param key [Object] the key
   # @return [Array] the low-level state
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:767
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:780
   def internal_state(key); end
 
   # Set the cache value for the given key explicitly and immediately.
@@ -1348,7 +1348,7 @@ class Google::Cloud::Env::LazyDict
   #     or nil (the default) for no expiration.
   # @return [Object] the value
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:818
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:831
   def set!(key, value, lifetime: T.unsafe(nil)); end
 
   private
@@ -1357,7 +1357,7 @@ class Google::Cloud::Env::LazyDict
   # Ensures that exactly one LazyValue exists for the given key, and
   # returns it.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:829
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:842
   def lookup_key(key); end
 end
 
@@ -1440,7 +1440,7 @@ class Google::Cloud::Env::LazyValue
   # @raise [Exception] if a fatal error happened, or retries have been
   #     exhausted.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:309
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:310
   def await(*extra_args, transient_errors: T.unsafe(nil), max_tries: T.unsafe(nil), max_time: T.unsafe(nil), delay_epsilon: T.unsafe(nil)); end
 
   # Force this cache to expire immediately, if computation is complete.
@@ -1453,7 +1453,7 @@ class Google::Cloud::Env::LazyValue
   #
   # @return [true,false] whether the cache was expired
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:393
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:394
   def expire!; end
 
   # Returns the value. This will either return the value or raise an
@@ -1470,7 +1470,7 @@ class Google::Cloud::Env::LazyValue
   # @return [Object] the value
   # @raise [Exception] if an error happened while computing the value
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:252
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:253
   def get(*extra_args); end
 
   # Returns the current low-level state immediately without waiting for
@@ -1501,7 +1501,7 @@ class Google::Cloud::Env::LazyValue
   #
   # @return [Array]
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:366
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:367
   def internal_state; end
 
   # Set the cache value explicitly and immediately. If a computation is
@@ -1513,7 +1513,7 @@ class Google::Cloud::Env::LazyValue
   #     or nil (the default) for no expiration.
   # @return [Object] the value
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:412
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:413
   def set!(value, lifetime: T.unsafe(nil)); end
 
   private
@@ -1522,19 +1522,29 @@ class Google::Cloud::Env::LazyValue
   # Either return the cached value or raise the cached error.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:477
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:478
   def cached_value; end
+
+  # @private
+  # Returns the object that identifies the current caller for the
+  # purpose of tracking which caller is computing. Under a fiber
+  # scheduler, fibers on the same thread wait for each other
+  # independently, so each fiber is its own caller. Otherwise, a waiting
+  # fiber blocks its whole thread, so the thread is the caller.
+  #
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:544
+  def current_owner; end
 
   # @private
   # Determines the delay until the next retry during an await
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:639
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:652
   def determine_await_retry_delay(state, expiry_time, delay_epsilon); end
 
   # @private
   # Determines the expires_at value in monotonic time, given a lifetime.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:661
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:674
   def determine_expiry(lifetime); end
 
   # @private
@@ -1542,7 +1552,7 @@ class Google::Cloud::Env::LazyValue
   # the retry count.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:498
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:499
   def do_expire; end
 
   # @private
@@ -1550,14 +1560,14 @@ class Google::Cloud::Env::LazyValue
   # backfill mode.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:564
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:577
   def enter_backfill; end
 
   # @private
   # Initializes compute mode.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:540
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:553
   def enter_compute(cur_time); end
 
   # @private
@@ -1566,7 +1576,7 @@ class Google::Cloud::Env::LazyValue
   # Then raises the error.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:612
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:625
   def handle_failure(error); end
 
   # @private
@@ -1575,7 +1585,7 @@ class Google::Cloud::Env::LazyValue
   # Then returns the computed value.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:588
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:601
   def handle_success(value); end
 
   # @private
@@ -1583,14 +1593,14 @@ class Google::Cloud::Env::LazyValue
   # threads waiting for backfill to finish.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:575
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:588
   def leave_backfill; end
 
   # @private
   # Finishes compute mode, notifying threads waiting on it.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:552
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:565
   def leave_compute; end
 
   # @private
@@ -1598,7 +1608,7 @@ class Google::Cloud::Env::LazyValue
   # This must be called from outside the mutex.
   # Returns the final value, or raises the final error.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:461
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:462
   def perform_compute(extra_args); end
 
   # @private
@@ -1606,7 +1616,7 @@ class Google::Cloud::Env::LazyValue
   # one. Happens in the Finished state if @expires_at is in the past.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:488
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:489
   def should_expire?; end
 
   # @private
@@ -1614,7 +1624,7 @@ class Google::Cloud::Env::LazyValue
   # return immediately.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:509
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:510
   def wait_backfill; end
 
   # @private
@@ -1625,7 +1635,7 @@ class Google::Cloud::Env::LazyValue
   # last one to backfill, and if so, turns off backfill mode.
   # This must be called from within the mutex.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:522
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:523
   def wait_compute; end
 
   class << self
@@ -1661,27 +1671,27 @@ end
 # @private
 # Internal type signaling an error with an expiration.
 #
-# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:446
+# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:447
 class Google::Cloud::Env::LazyValue::ExpiringError < ::StandardError
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:447
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:448
   def initialize(lifetime); end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:452
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:453
   def lifetime; end
 end
 
 # @private
 # Internal type signaling a value with an expiration
 #
-# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:432
+# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:433
 class Google::Cloud::Env::LazyValue::ExpiringValue
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:433
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:434
   def initialize(lifetime, value); end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:438
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:439
   def lifetime; end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:439
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:440
   def value; end
 end
 
@@ -1719,7 +1729,7 @@ Google::Cloud::Env::MetadataServerNotResponding::DEFAULT_MESSAGE = T.let(T.unsaf
 # it to be available to other libraries. Currently it should not be used
 # outside of Google::Cloud::Env.
 #
-# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:865
+# pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:878
 class Google::Cloud::Env::Retries
   # Create and initialize a retry manager.
   #
@@ -1740,21 +1750,21 @@ class Google::Cloud::Env::Retries
   # @param delay_includes_time_elapsed [true,false] Whether to deduct any
   #     time already elapsed from the retry delay. Default is false.
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:886
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:899
   def initialize(max_tries: T.unsafe(nil), max_time: T.unsafe(nil), initial_delay: T.unsafe(nil), max_delay: T.unsafe(nil), delay_multiplier: T.unsafe(nil), delay_adder: T.unsafe(nil), delay_includes_time_elapsed: T.unsafe(nil)); end
 
   # Cause the retry limit to be reached immediately.
   #
   # @return [self]
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:946
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:959
   def finish!; end
 
   # Returns true if the retry limit has been reached.
   #
   # @return [true,false]
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:927
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:940
   def finished?; end
 
   # Advance to the next attempt.
@@ -1767,35 +1777,35 @@ class Google::Cloud::Env::Retries
   #     units. Used if delay_includes_time_elapsed is set.
   # @return [Numeric,nil]
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:962
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:975
   def next(start_time: T.unsafe(nil)); end
 
   # Reset to the initial attempt.
   #
   # @return [self]
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:936
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:949
   def reset!; end
 
   # Create a duplicate in the reset state
   #
   # @return [Retries]
   #
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:912
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:925
   def reset_dup; end
 
   private
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:992
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:1005
   def adjusted_delay(start_time, cur_time); end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:982
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:995
   def advance_delay; end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:987
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:1000
   def advance_retry(cur_time); end
 
-  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:976
+  # pkg:gem/google-cloud-env#lib/google/cloud/env/lazy_value.rb:989
   def setup_first_retry(cur_time); end
 end
 

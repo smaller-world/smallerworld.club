@@ -657,7 +657,7 @@ class Google::Auth::Credentials
   #   * Any credentials object that supports the methods this wrapper delegates to an inner client.
   #
   #   If this parameter is an object (`Signet::OAuth2::Client` or other) it will be used as an inner client.
-  #   Otherwise the inner client will be constructed from the JSON keyfile or the contens of the hash.
+  #   Otherwise the inner client will be constructed from the JSON keyfile or the contents of the hash.
   #
   # @param [Hash] options
   #   The options for configuring this wrapper credentials object and the inner client.
@@ -671,43 +671,72 @@ class Google::Auth::Credentials
   #     * `:logger` - the logger used to log credential operations such as token refresh.
   #
   #   2. **Configuring the inner client:** When the `source_creds` parameter
-  #      is a `String` or `Hash`, a new `Signet::OAuth2::Client` is created
-  #      internally. The following options are used to configure this inner client:
+  #      is a `String`, `Pathname`, or `Hash`, the inner credential client is
+  #      created via the credential class's `make_creds` method based on the
+  #      JSON `"type"` field (such as {ServiceAccountCredentials.make_creds},
+  #      {UserRefreshCredentials.make_creds}, {ExternalAccount::Credentials.make_creds},
+  #      or {ImpersonatedServiceAccountCredentials.make_creds}). The following
+  #      options are used to configure this inner client:
   #
   #     * `:scope` - the scope for the client
   #     * `:target_audience` - the target audience for the client
   #
-  #   Any other options in the `options` hash are passed directly to the
-  #   inner client constructor. This allows you to configure additional
-  #   parameters of the `Signet::OAuth2::Client`, such as connection parameters,
-  #   timeouts, etc.
+  #   Any other options in the `options` hash are forwarded to that credential
+  #   class's `make_creds` method when applicable to that credential type (for
+  #   example, `:enable_self_signed_jwt`, `:token_credential_uri`, `:audience`,
+  #   `:default_connection`, and `:connection_builder` for
+  #   {ServiceAccountCredentials.make_creds}). Options not recognized by
+  #   `make_creds` are ignored (and may emit a warning). When `source_creds`
+  #   is already a credential object, inner client options in `options` are
+  #   ignored.
+  #
+  #   Note that `:universe_domain` is not a supported option here. When
+  #   loading from a JSON keyfile or `Hash`, `universe_domain` is read from
+  #   the `"universe_domain"` field in the credential payload (defaulting to
+  #   `"googleapis.com"` when omitted). To specify or change `universe_domain`
+  #   programmatically, include `"universe_domain"` in the JSON/hash payload
+  #   or construct the underlying credential class directly. Support for
+  #   changing `universe_domain` after creation varies by inner client type:
+  #
+  #     * {ServiceAccountCredentials}, {ServiceAccountJwtHeaderCredentials},
+  #       {APIKeyCredentials}, and {BearerTokenCredentials} support
+  #       `#universe_domain=` and `#duplicate(universe_domain:)`.
+  #     * {ExternalAccount} credentials support `#universe_domain=` (they do
+  #       not implement `#duplicate`).
+  #     * {GCECredentials}: pass `universe_domain:` to `GCECredentials.new`
+  #       so token refreshes do not overwrite it.
+  #     * {ImpersonatedServiceAccountCredentials} derives `universe_domain`
+  #       from its source credentials (`#universe_domain=` is not defined and
+  #       `#duplicate` ignores `:universe_domain`).
+  #     * {UserRefreshCredentials} only supports `"googleapis.com"`
+  #       (non-default values raise {InitializationError}).
   #
   # @raise [Google::Auth::InitializationError] If source_creds is nil
   # @raise [ArgumentError] If both scope and target_audience are specified
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:400
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:433
   def initialize(source_creds, options = T.unsafe(nil)); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def audience(*_arg0, **_arg1, &_arg2); end
 
   # The Signet::OAuth2::Client object the Credentials instance is using.
   #
   # @return [Signet::OAuth2::Client]
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:296
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:300
   def client; end
 
   # The Signet::OAuth2::Client object the Credentials instance is using.
   #
   # @return [Signet::OAuth2::Client]
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:296
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:300
   def client=(_arg0); end
 
   # @private Temporary; remove when universe domain metadata endpoint is stable (see b/349488459).
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:313
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:317
   def disable_universe_domain_check; end
 
   # Creates a duplicate of these credentials. This method tries to create the duplicate of the
@@ -732,81 +761,89 @@ class Google::Auth::Credentials
   #   most importantly (but not limited to) the following:
   #
   #     * `:scope` - the scope for the client
+  #     * `:universe_domain` - the universe domain for the client (supported by
+  #       {ServiceAccountCredentials}, {ServiceAccountJwtHeaderCredentials},
+  #       {APIKeyCredentials}, and {BearerTokenCredentials}; for {GCECredentials},
+  #       pass `universe_domain:` to `GCECredentials.new` instead so token
+  #       refreshes do not overwrite it; {UserRefreshCredentials} raises
+  #       {InitializationError} for non-default values;
+  #       {ImpersonatedServiceAccountCredentials} ignores it; {ExternalAccount}
+  #       credentials do not implement `#duplicate`)
   #
   # @return [Credentials]
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:590
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:633
   def duplicate(options = T.unsafe(nil)); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def issuer(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def logger(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def logger=(*_arg0, **_arg1, &_arg2); end
 
   # Identifier for the project the client is authenticating with.
   #
   # @return [String]
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:303
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:307
   def project_id; end
 
   # Identifier for a separate project used for billing/quota, if any.
   #
   # @return [String,nil]
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:310
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:314
   def quota_project_id; end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def scope(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def signing_key(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def target_audience(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def token_credential_uri(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def universe_domain(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def universe_domain=(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:353
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:357
   def updater_proc(*_arg0, **_arg1, &_arg2); end
 
   protected
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:654
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:697
   def setup_logging(logger: T.unsafe(nil)); end
 
   # returns a new Hash with string keys instead of symbol keys.
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:619
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:662
   def stringify_hash_keys(hash); end
 
   # returns a new Hash with symbol keys instead of string keys.
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:624
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:667
   def symbolize_hash_keys(hash); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:628
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:671
   def update_from_client(client); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:644
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:687
   def update_from_filepath(path, options); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:635
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:678
   def update_from_hash(hash, options); end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:633
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:676
   def update_from_signet(client); end
 
   # Verify that the keyfile argument is a file.
@@ -814,17 +851,17 @@ class Google::Auth::Credentials
   # @param [String] keyfile Path to the keyfile
   # @raise [Google::Auth::InitializationError] If the keyfile does not exist
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:613
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:656
   def verify_keyfile_exists!(keyfile); end
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:682
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:725
   def deep_hash_normalize(old_hash); end
 
   # Convert all keys in this hash (nested) to symbols for uniform retrieval
   #
-  # pkg:gem/googleauth#lib/googleauth/credentials.rb:674
+  # pkg:gem/googleauth#lib/googleauth/credentials.rb:717
   def recursive_hash_normalize_keys(val); end
 
   class << self
@@ -833,14 +870,14 @@ class Google::Auth::Credentials
     #
     # @return [String]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:112
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:116
     def audience; end
 
     # Sets the default target audience ID to be used when none is provided during initialization.
     #
     # @param [String] new_audience
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:123
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:127
     def audience=(new_audience); end
 
     # Creates a new Credentials instance with auth credentials acquired by searching the
@@ -863,7 +900,7 @@ class Google::Auth::Credentials
     #
     # @return [Credentials]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:445
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:478
     def default(options = T.unsafe(nil)); end
 
     # The environment variables to search for credentials. Values can either be a file path to the
@@ -872,7 +909,7 @@ class Google::Auth::Credentials
     #
     # @return [Array<String>]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:194
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:198
     def env_vars; end
 
     # Sets the environment variables to search for credentials.
@@ -881,19 +918,19 @@ class Google::Auth::Credentials
     #
     # @param [String, Array<String>, nil] new_env_vars
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:218
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:222
     def env_vars=(new_env_vars); end
 
     # @private
     # Internal recursive lookup for env_vars.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:202
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:206
     def env_vars_internal; end
 
     # @private
     # Initializes the Signet client.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:525
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:557
     def init_client(hash, options = T.unsafe(nil)); end
 
     # @private
@@ -909,7 +946,7 @@ class Google::Auth::Credentials
     # @param method_name [Symbol] The lookup method name, if different
     # @return [Object] The value
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:271
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:275
     def lookup_auth_param(name, method_name = T.unsafe(nil)); end
 
     # @private
@@ -919,7 +956,7 @@ class Google::Auth::Credentials
     # @param [Symbol] Name of the constant
     # @return [Object] The value
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:287
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:291
     def lookup_local_constant(name); end
 
     # The file paths to search for credentials files.
@@ -927,7 +964,7 @@ class Google::Auth::Credentials
     #
     # @return [Array<String>]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:229
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:233
     def paths; end
 
     # Set the file paths to search for credentials files.
@@ -936,13 +973,13 @@ class Google::Auth::Credentials
     #
     # @param [String, Array<String>, nil] new_paths
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:252
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:256
     def paths=(new_paths); end
 
     # @private
     # Internal recursive lookup for paths.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:237
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:241
     def paths_internal; end
 
     # The default scope to be used when none is provided during initialization.
@@ -955,7 +992,7 @@ class Google::Auth::Credentials
     #
     # @return [String, Array<String>, nil]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:138
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:142
     def scope; end
 
     # Sets the default scope to be used when none is provided during initialization.
@@ -966,7 +1003,7 @@ class Google::Auth::Credentials
     #
     # @param [String, Array<String>, nil] new_scope
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:154
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:158
     def scope=(new_scope); end
 
     # The default final target audience for ID tokens, to be used when none
@@ -978,7 +1015,7 @@ class Google::Auth::Credentials
     #
     # @return [String, nil]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:169
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:173
     def target_audience; end
 
     # Sets the default final target audience for ID tokens, to be used when none
@@ -990,7 +1027,7 @@ class Google::Auth::Credentials
     #
     # @param [String, nil] new_target_audience
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:183
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:187
     def target_audience=(new_target_audience); end
 
     # The default token credential URI to be used when none is provided during initialization.
@@ -999,46 +1036,47 @@ class Google::Auth::Credentials
     #
     # @return [String]
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:91
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:95
     def token_credential_uri; end
 
     # Set the default token credential URI to be used when none is provided during initialization.
     #
     # @param [String] new_token_credential_uri
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:102
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:106
     def token_credential_uri=(new_token_credential_uri); end
 
     # @private
     # Updates client options with defaults from the credential class
     #
     # @param [Hash] options Options to update
+    # @param [Class] clz Target credential class
     # @return [Hash] Updated options hash
     # @raise [ArgumentError] If both scope and target_audience are specified
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:544
-    def update_client_options(options); end
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:577
+    def update_client_options(options, clz = T.unsafe(nil)); end
 
     private
 
     # @private Lookup Credentials using Google::Auth.get_application_default.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:489
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:522
     def from_application_default(options); end
 
     # @private Lookup Credentials from default file paths.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:478
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:511
     def from_default_paths(options); end
 
     # @private Lookup Credentials from environment variables.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:459
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:492
     def from_env_vars(options); end
 
     # @private Read credentials from a JSON stream.
     #
-    # pkg:gem/googleauth#lib/googleauth/credentials.rb:502
+    # pkg:gem/googleauth#lib/googleauth/credentials.rb:536
     def from_io(io, options); end
   end
 end
@@ -1052,6 +1090,11 @@ Google::Auth::Credentials::AUDIENCE = T.let(T.unsafe(nil), String)
 #
 # pkg:gem/googleauth#lib/googleauth/credentials.rb:76
 Google::Auth::Credentials::TOKEN_CREDENTIAL_URI = T.let(T.unsafe(nil), String)
+
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/credentials.rb:83
+Google::Auth::Credentials::WRAPPER_ONLY_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # Generic error raised during operation of Credentials
 # This should be used for all purposes not covered by other errors.
@@ -1127,10 +1170,10 @@ module Google::Auth::CredentialsLoader
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:197
+  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:212
   def authorized_user_env_vars?; end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:183
+  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:198
   def interpret_options(scope, options); end
 
   # @private
@@ -1148,8 +1191,18 @@ module Google::Auth::CredentialsLoader
   # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:152
   def load_gcloud_project_id; end
 
-  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:192
+  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:207
   def service_account_env_vars?; end
+
+  # @private
+  # Warns if an options hash contains keys not in the allowed list.
+  #
+  # @param options [Object] The options argument passed to the loader.
+  # @param valid_options [Array<Symbol>] Allowed symbol option keys.
+  # @param caller_name [String] Human-readable credential class name for the warning message.
+  #
+  # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:187
+  def warn_if_unrecognized_options(options, valid_options, caller_name); end
 
   class << self
     # @private
@@ -1166,6 +1219,16 @@ module Google::Auth::CredentialsLoader
     #
     # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:152
     def load_gcloud_project_id; end
+
+    # @private
+    # Warns if an options hash contains keys not in the allowed list.
+    #
+    # @param options [Object] The options argument passed to the loader.
+    # @param valid_options [Array<Symbol>] Allowed symbol option keys.
+    # @param caller_name [String] Human-readable credential class name for the warning message.
+    #
+    # pkg:gem/googleauth#lib/googleauth/credentials_loader.rb:187
+    def warn_if_unrecognized_options(options, valid_options, caller_name); end
   end
 end
 
@@ -1251,8 +1314,18 @@ class Google::Auth::DefaultCredentials
     # @raise [Google::Auth::InitializationError] If the JSON is missing the type field or has an unsupported type,
     #   or if the environment variable is undefined or unsupported.
     #
-    # pkg:gem/googleauth#lib/googleauth/default_credentials.rb:98
+    # pkg:gem/googleauth#lib/googleauth/default_credentials.rb:117
     def determine_creds_class(json_key_io = T.unsafe(nil)); end
+
+    # @private
+    # Filters out service-account-only options when constructing non-service-account credentials.
+    #
+    # @param options [Hash, Object] Options passed to credential construction.
+    # @param clz [Class] Target credential class.
+    # @return [Hash, Object] Filtered options hash (or original value if non-Hash or ServiceAccountCredentials).
+    #
+    # pkg:gem/googleauth#lib/googleauth/default_credentials.rb:102
+    def filter_options_for_creds_class(options, clz); end
 
     # Override CredentialsLoader#make_creds to use the class determined by
     # loading the json.
@@ -1299,10 +1372,15 @@ class Google::Auth::DefaultCredentials
     # @return [Google::Auth::Credentials] The credentials instance
     # @raise [Google::Auth::InitializationError] If the credentials cannot be determined
     #
-    # pkg:gem/googleauth#lib/googleauth/default_credentials.rb:80
+    # pkg:gem/googleauth#lib/googleauth/default_credentials.rb:84
     def make_creds(options = T.unsafe(nil)); end
   end
 end
+
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/default_credentials.rb:36
+Google::Auth::DefaultCredentials::SERVICE_ACCOUNT_ONLY_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # Mixin module that contains detailed error information
 # typically this is available if credentials initialization
@@ -1580,6 +1658,23 @@ module Google::Auth::ExternalAccount::BaseCredentials
   # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:46
   def access_token=(_arg0); end
 
+  # Sets the connection for every request these credentials make: the
+  # STS token exchange, service account impersonation, and fetching the
+  # subject token, such as from AWS IMDS or `credential_source.url`. A
+  # connection with an explicit `proxy:` sends all of these through the
+  # proxy, including requests to link-local metadata addresses.
+  #
+  # @param options [Hash] Connection options
+  # @option options [Proc] :connection_builder A `Proc` that returns a
+  #   connection. It is called for each request, and takes precedence
+  #   over `:default_connection`.
+  # @option options [Faraday::Connection] :default_connection The
+  #   connection to use
+  # @return [self]
+  #
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:115
+  def configure_connection(options); end
+
   # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:45
   def expires_at; end
 
@@ -1628,13 +1723,16 @@ module Google::Auth::ExternalAccount::BaseCredentials
   # A common method for Other credentials to call during initialization
   # @raise [Google::Auth::InitializationError] If workforce_pool_user_project is incorrectly set
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:111
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:133
   def base_setup(options); end
+
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:158
+  def build_sts_client; end
 
   # Exchange tokens at STS endpoint
   # @raise [Google::Auth::AuthorizationError] If the token exchange request fails
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:141
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:168
   def exchange_token; end
 
   # Exchanges a token for an impersonated service account access token
@@ -1644,16 +1742,16 @@ module Google::Auth::ExternalAccount::BaseCredentials
   # @return [Hash] The response containing the impersonated access token
   # @raise [Google::Auth::CredentialsError] If the impersonation request fails
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:189
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:216
   def get_impersonated_access_token(token, _options = T.unsafe(nil)); end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:208
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:235
   def log_impersonated_token_request(original_token); end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:165
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:192
   def log_token_request(token_request); end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:104
+  # pkg:gem/googleauth#lib/googleauth/external_account/base_credentials.rb:126
   def token_type; end
 end
 
@@ -1696,6 +1794,10 @@ class Google::Auth::ExternalAccount::Credentials
     # @param options [Hash] Options for creating credentials
     # @option options [IO] :json_key_io (required) An IO object containing the JSON key
     # @option options [String,Array,nil] :scope The scope(s) to access
+    # @option options [Proc] :connection_builder A `Proc` that returns a
+    #   connection to use for token requests
+    # @option options [Faraday::Connection] :default_connection The
+    #   connection to use for token requests
     # @return [Google::Auth::ExternalAccount::AwsCredentials,
     #   Google::Auth::ExternalAccount::IdentityPoolCredentials,
     #   Google::Auth::ExternalAccount::PluggableAuthCredentials]
@@ -1703,7 +1805,7 @@ class Google::Auth::ExternalAccount::Credentials
     # @raise [Google::Auth::InitializationError] If the json file is missing, lacks required fields,
     #   or does not contain a supported credential source
     #
-    # pkg:gem/googleauth#lib/googleauth/external_account.rb:62
+    # pkg:gem/googleauth#lib/googleauth/external_account.rb:70
     def make_creds(options = T.unsafe(nil)); end
 
     # Reads the required fields from the JSON.
@@ -1712,7 +1814,7 @@ class Google::Auth::ExternalAccount::Credentials
     # @return [Hash] The parsed JSON key
     # @raise [Google::Auth::InitializationError] If the JSON is missing required fields
     #
-    # pkg:gem/googleauth#lib/googleauth/external_account.rb:89
+    # pkg:gem/googleauth#lib/googleauth/external_account.rb:102
     def read_json_key(json_key_io); end
 
     private
@@ -1723,7 +1825,7 @@ class Google::Auth::ExternalAccount::Credentials
     # @param scope [String,Array,nil] The scope(s) to access
     # @return [Google::Auth::ExternalAccount::AwsCredentials] The AWS credentials
     #
-    # pkg:gem/googleauth#lib/googleauth/external_account.rb:108
+    # pkg:gem/googleauth#lib/googleauth/external_account.rb:121
     def make_aws_credentials(user_creds, scope); end
 
     # Creates the appropriate external account credentials based on the credential source type
@@ -1734,7 +1836,7 @@ class Google::Auth::ExternalAccount::Credentials
     #   The appropriate external account credentials
     # @raise [Google::Auth::InitializationError] If the credential source is not a supported type
     #
-    # pkg:gem/googleauth#lib/googleauth/external_account.rb:127
+    # pkg:gem/googleauth#lib/googleauth/external_account.rb:140
     def make_external_account_credentials(user_creds); end
   end
 end
@@ -1756,6 +1858,11 @@ Google::Auth::ExternalAccount::Credentials::INVALID_EXTERNAL_ACCOUNT_TYPE = T.le
 # pkg:gem/googleauth#lib/googleauth/external_account.rb:35
 Google::Auth::ExternalAccount::Credentials::MISSING_CREDENTIAL_SOURCE = T.let(T.unsafe(nil), String)
 
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/external_account.rb:43
+Google::Auth::ExternalAccount::Credentials::VALID_MAKE_CREDS_OPTIONS = T.let(T.unsafe(nil), Array)
+
 # Authenticates requests using External Account credentials, such
 # as those provided by the AWS provider or OIDC provider like Azure, etc.
 #
@@ -1767,7 +1874,7 @@ module Google::Auth::ExternalAccount::ExternalAccountUtils
   # @return [Time, nil] The normalized timestamp or nil if input is nil
   # @raise [Google::Auth::CredentialsError] If the time value is not nil, Time, or String
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:85
+  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:97
   def normalize_timestamp(time); end
 
   # Retrieves the project ID corresponding to the workload identity or workforce pool.
@@ -1781,7 +1888,7 @@ module Google::Auth::ExternalAccount::ExternalAccountUtils
   # @return [String, nil] The project ID corresponding to the workload identity
   #   pool or workforce pool if determinable
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:44
+  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:55
   def project_id; end
 
   # Retrieve the project number corresponding to workload identity pool
@@ -1791,7 +1898,7 @@ module Google::Auth::ExternalAccount::ExternalAccountUtils
   # @return [String, nil] The project number extracted from the audience string,
   #   or nil if it cannot be determined
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:73
+  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:85
   def project_number; end
 
   # Extracts the service account email from the impersonation URL
@@ -1799,14 +1906,27 @@ module Google::Auth::ExternalAccount::ExternalAccountUtils
   # @return [String, nil] The service account email extracted from the
   #   service_account_impersonation_url, or nil if it cannot be determined
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:102
+  # pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:114
   def service_account_email; end
 end
 
 # Cloud resource manager URL used to retrieve project information.
 #
-# pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:30
+# @deprecated This constant is deprecated and will be removed in a future version.
+#   The Cloud Resource Manager URL is constructed dynamically using `universe_domain`.
+#
+# pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:33
 Google::Auth::ExternalAccount::ExternalAccountUtils::CLOUD_RESOURCE_MANAGER = T.let(T.unsafe(nil), String)
+
+# @private Cloud Resource Manager URL template parameterized by universe domain and project number.
+#
+# pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:40
+Google::Auth::ExternalAccount::ExternalAccountUtils::CLOUD_RESOURCE_MANAGER_URL_TEMPLATE = T.let(T.unsafe(nil), String)
+
+# @private Default universe domain when none is configured.
+#
+# pkg:gem/googleauth#lib/googleauth/external_account/external_account_utils.rb:36
+Google::Auth::ExternalAccount::ExternalAccountUtils::DEFAULT_UNIVERSE_DOMAIN = T.let(T.unsafe(nil), String)
 
 # This module handles the retrieval of credentials from Google Cloud by utilizing the any 3PI
 # provider then exchanging the credentials for a short-lived Google Cloud access token.
@@ -1878,7 +1998,7 @@ end
 # This module handles the retrieval of credentials from Google Cloud by utilizing the any 3PI
 # provider then exchanging the credentials for a short-lived Google Cloud access token.
 #
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:28
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:29
 class Google::Auth::ExternalAccount::PluggableAuthCredentials
   include ::Google::Auth::BaseClient
   include ::Google::Auth::Helpers::Connection
@@ -1894,12 +2014,12 @@ class Google::Auth::ExternalAccount::PluggableAuthCredentials
   #   configuration
   # @raise [Google::Auth::InitializationError] If executable source, command is missing, or timeout is invalid
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:51
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:52
   def initialize(options = T.unsafe(nil)); end
 
   # Will always be nil, but method still gets used.
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:42
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:43
   def client_id; end
 
   # Retrieves the subject token using the credential_source object.
@@ -1908,45 +2028,45 @@ class Google::Auth::ExternalAccount::PluggableAuthCredentials
   # @raise [Google::Auth::CredentialsError] If executables are not allowed, if token retrieval fails,
   #   or if the token is invalid
   #
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:79
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:80
   def retrieve_subject_token!; end
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:145
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:146
   def inject_environment_variables; end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:98
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:99
   def load_subject_token_from_output_file; end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:116
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:117
   def parse_subject_token(response); end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:159
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:160
   def subprocess_with_timeout(environment_vars, command, timeout_seconds); end
 
-  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:137
+  # pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:138
   def validate_response_schema(response); end
 end
 
 # constant for pluggable auth enablement in environment variable.
 #
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:30
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:31
 Google::Auth::ExternalAccount::PluggableAuthCredentials::ENABLE_PLUGGABLE_ENV = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:31
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:32
 Google::Auth::ExternalAccount::PluggableAuthCredentials::EXECUTABLE_SUPPORTED_MAX_VERSION = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:32
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:33
 Google::Auth::ExternalAccount::PluggableAuthCredentials::EXECUTABLE_TIMEOUT_MILLIS_DEFAULT = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:33
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:34
 Google::Auth::ExternalAccount::PluggableAuthCredentials::EXECUTABLE_TIMEOUT_MILLIS_LOWER_BOUND = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:34
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:35
 Google::Auth::ExternalAccount::PluggableAuthCredentials::EXECUTABLE_TIMEOUT_MILLIS_UPPER_BOUND = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:35
+# pkg:gem/googleauth#lib/googleauth/external_account/pluggable_credentials.rb:36
 Google::Auth::ExternalAccount::PluggableAuthCredentials::ID_TOKEN_TYPE = T.let(T.unsafe(nil), Array)
 
 # Extends Signet::OAuth2::Client so that the auth token is obtained from
@@ -2148,8 +2268,17 @@ module Google::Auth::Helpers; end
 module Google::Auth::Helpers::Connection
   private
 
-  # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:35
+  # Returns the connection for the next request. A connection builder
+  # is called each time, so each request can get a new connection.
+  #
+  # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:45
   def connection; end
+
+  # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:35
+  def connection_builder; end
+
+  # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:39
+  def connection_builder=(builder); end
 
   # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:27
   def default_connection; end
@@ -2158,8 +2287,17 @@ module Google::Auth::Helpers::Connection
   def default_connection=(conn); end
 
   class << self
-    # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:35
+    # Returns the connection for the next request. A connection builder
+    # is called each time, so each request can get a new connection.
+    #
+    # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:45
     def connection; end
+
+    # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:35
+    def connection_builder; end
+
+    # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:39
+    def connection_builder=(builder); end
 
     # pkg:gem/googleauth#lib/googleauth/helpers/connection.rb:27
     def default_connection; end
@@ -2678,7 +2816,7 @@ end
 # and then that claim is exchanged for a short-lived token at an IAMCredentials endpoint.
 # The short-lived token and its expiration time are cached.
 #
-# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:26
+# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:27
 class Google::Auth::ImpersonatedServiceAccountCredentials
   include ::Google::Auth::BaseClient
   include ::Google::Auth::Helpers::Connection
@@ -2708,19 +2846,34 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   #
   # @return [Google::Auth::ImpersonatedServiceAccountCredentials]
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:169
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:211
   def initialize(options = T.unsafe(nil)); end
 
   # @return [String, nil] The short-lived impersonation access token, retrieved and cached
   #   after making the impersonation request
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:64
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:74
   def access_token; end
 
   # @return [Object] The original authenticated credentials used to fetch short-lived impersonation access tokens
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:48
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:58
   def base_credentials; end
+
+  # Sets the connection for the impersonation request. The source
+  # credentials keep their own connection; when built from JSON, as with
+  # application default credentials, they get the same options.
+  #
+  # @param options [Hash] Connection options
+  # @option options [Proc] :connection_builder A `Proc` that returns a
+  #   connection. It is called for each request, and takes precedence
+  #   over `:default_connection`.
+  # @option options [Faraday::Connection] :default_connection The
+  #   connection to use
+  # @return [self]
+  #
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:314
+  def configure_connection(options); end
 
   # Creates a duplicate of these credentials without transient token state
   #
@@ -2734,13 +2887,13 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   #
   # @return [Google::Auth::ImpersonatedServiceAccountCredentials]
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:234
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:276
   def duplicate(options = T.unsafe(nil)); end
 
   # @return [Time, nil] The expiration time of the current access token, used to determine
   #   if the token is still valid
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:68
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:78
   def expires_at; end
 
   # Determines whether the current access token expires within the specified number of seconds.
@@ -2749,18 +2902,18 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   #
   # @return [Boolean] Whether the access token expires within the given time frame
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:205
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:247
   def expires_within?(seconds); end
 
   # @return [String] The URL endpoint used to generate an impersonation token. This URL should follow a specific
   #   format to specify the impersonated service account.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:56
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:66
   def impersonation_url; end
 
   # @return [Logger, nil] The logger of the credentials.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:219
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:261
   def logger; end
 
   # The principal behind the credentials. This class allows custom source credentials type
@@ -2770,19 +2923,19 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   # @return [String, Symbol] The string representation of the principal,
   #     the token type in lieu of the principal, or :unknown if source principal is unknown.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:253
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:295
   def principal; end
 
   # @return [Array<String>, String] The scope(s) required for the impersonated access token,
   #   indicating the permissions needed for the short-lived token
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:60
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:70
   def scope; end
 
   # @return [Object] The modified version of base credentials, tailored for impersonation purposes
   #   with necessary scope adjustments
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:52
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:62
   def source_credentials; end
 
   # The universe domain of the impersonated credentials.
@@ -2790,18 +2943,18 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   #
   # @return [String] The universe domain of the credentials.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:214
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:256
   def universe_domain; end
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:375
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:436
   def deep_hash_normalize(old_hash); end
 
   # Setter for the expires_at value that makes sure it is converted
   # to Time object.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:335
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:396
   def expires_at=(new_expires_at); end
 
   # Generates a new impersonation access token by exchanging the source credentials' token
@@ -2819,7 +2972,7 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   #
   # @return [String] The newly generated impersonation access token.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:277
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:338
   def fetch_access_token!(_options = T.unsafe(nil)); end
 
   # Creates and raises an appropriate error based on the response.
@@ -2829,7 +2982,7 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   # @param [Class] error_class The error class to instantiate
   # @raise [StandardError] The appropriate error with details
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:324
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:385
   def handle_error_response(resp, error_class); end
 
   # Makes the HTTP request to the impersonation endpoint.
@@ -2838,7 +2991,7 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   # @param [Hash] auth_header The authorization header containing the source token
   # @return [Faraday::Response] The HTTP response from the impersonation endpoint
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:310
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:371
   def make_impersonation_request(auth_header); end
 
   # Normalizes a timestamp to a Time object.
@@ -2849,7 +3002,7 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   #
   # @raise [Google::Auth::CredentialsError] If the input is not a Time, String, or nil.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:352
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:413
   def normalize_timestamp(time); end
 
   # Prepares the authorization header for the impersonation request
@@ -2858,18 +3011,18 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
   # @private
   # @return [Hash] The authorization header with the source credentials' token
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:299
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:360
   def prepare_auth_header; end
 
   # Convert all keys in this hash (nested) to symbols for uniform retrieval
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:367
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:428
   def recursive_hash_normalize_keys(val); end
 
   # Returns the type of token (access_token).
   # This method is needed for BaseClient.
   #
-  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:341
+  # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:402
   def token_type; end
 
   class << self
@@ -2908,32 +3061,47 @@ class Google::Auth::ImpersonatedServiceAccountCredentials
     #
     # @return [Google::Auth::ImpersonatedServiceAccountCredentials]
     #
-    # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:104
+    # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:114
     def make_creds(options = T.unsafe(nil)); end
 
     private
 
     # @private
     #
-    # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:113
+    # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:131
     def make_creds_from_json(options); end
+
+    # @private
+    #
+    # pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:167
+    def merge_universe_domain(impersonated_json, source_credentials_info); end
   end
 end
 
 # @private
 #
-# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:28
+# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:29
 Google::Auth::ImpersonatedServiceAccountCredentials::CREDENTIAL_TYPE_NAME = T.let(T.unsafe(nil), String)
 
 # @private
 #
-# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:31
+# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:32
 Google::Auth::ImpersonatedServiceAccountCredentials::ERROR_SUFFIX = T.let(T.unsafe(nil), String)
 
 # @private
 #
-# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:37
+# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:38
 Google::Auth::ImpersonatedServiceAccountCredentials::IAM_SCOPE = T.let(T.unsafe(nil), Array)
+
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:46
+Google::Auth::ImpersonatedServiceAccountCredentials::VALID_JSON_MAKE_CREDS_OPTIONS = T.let(T.unsafe(nil), Array)
+
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/impersonated_service_account.rb:41
+Google::Auth::ImpersonatedServiceAccountCredentials::VALID_MAKE_CREDS_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # Error raised during Credentials initialization.
 # All new code should use this instead of ArgumentError during initializtion.
@@ -2990,9 +3158,12 @@ class Google::Auth::OAuth2::STSClient
   # @param [Hash] options Configuration options
   # @option options [String] :token_exchange_endpoint The token exchange endpoint
   # @option options [Faraday::Connection] :connection The Faraday connection to use
+  # @option options [Proc] :connection_builder A `Proc` that returns a
+  #   connection. It is called for each request and takes precedence
+  #   over `:connection`.
   # @raise [Google::Auth::InitializationError] If token_exchange_endpoint is nil
   #
-  # pkg:gem/googleauth#lib/googleauth/oauth2/sts_client.rb:45
+  # pkg:gem/googleauth#lib/googleauth/oauth2/sts_client.rb:48
   def initialize(options = T.unsafe(nil)); end
 
   # Exchanges the provided token for another type of token based on the
@@ -3021,12 +3192,12 @@ class Google::Auth::OAuth2::STSClient
   # @raise [ArgumentError] If required options are missing
   # @raise [Google::Auth::AuthorizationError] If the token exchange request fails
   #
-  # pkg:gem/googleauth#lib/googleauth/oauth2/sts_client.rb:76
+  # pkg:gem/googleauth#lib/googleauth/oauth2/sts_client.rb:80
   def exchange_token(options = T.unsafe(nil)); end
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/oauth2/sts_client.rb:98
+  # pkg:gem/googleauth#lib/googleauth/oauth2/sts_client.rb:102
   def make_request(options = T.unsafe(nil)); end
 end
 
@@ -3099,13 +3270,13 @@ class Google::Auth::ServiceAccountCredentials < ::Signet::OAuth2::Client
   extend ::Google::Auth::CredentialsLoader
   extend ::Google::Auth::JsonKeyReader
 
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:132
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:155
   def initialize(options = T.unsafe(nil)); end
 
   # Extends the base class to use a transient
   # ServiceAccountJwtHeaderCredentials for certain cases.
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:141
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:224
   def apply!(a_hash, opts = T.unsafe(nil)); end
 
   # Creates a duplicate of these credentials
@@ -3121,22 +3292,46 @@ class Google::Auth::ServiceAccountCredentials < ::Signet::OAuth2::Client
   #   * `quota_project_id` the quota project id to use
   #     during the authentication
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:108
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:130
   def duplicate(options = T.unsafe(nil)); end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:48
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:64
   def enable_self_signed_jwt?; end
+
+  # Fetches an OAuth 2.0 token from the token endpoint.
+  #
+  # @param options [Hash] Options forwarded to `Signet::OAuth2::Client#fetch_access_token`.
+  # @raise [Google::Auth::CredentialsError] If called with a non-default universe domain.
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:190
+  def fetch_access_token(options = T.unsafe(nil)); end
+
+  # Fetches an OAuth 2.0 token from the token endpoint and updates client state.
+  #
+  # @param options [Hash] Options forwarded to `Signet::OAuth2::Client#fetch_access_token!`.
+  # @raise [Google::Auth::CredentialsError] If called with a non-default universe domain.
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:199
+  def fetch_access_token!(options = T.unsafe(nil)); end
+
+  # Generates an OAuth 2.0 access token request payload.
+  #
+  # @param options [Hash] Options forwarded to `Signet::OAuth2::Client#generate_access_token_request`.
+  # @raise [Google::Auth::CredentialsError] If called with a non-default universe domain.
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:208
+  def generate_access_token_request(options = T.unsafe(nil)); end
 
   # Modifies this logic so it also requires self-signed-jwt to be disabled
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:150
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:233
   def needs_access_token?; end
 
   # Returns the client email as the principal for service account credentials
   # @private
   # @return [String] the email address of the service account
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:183
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:293
   def principal; end
 
   # pkg:gem/googleauth#lib/googleauth/service_account.rb:41
@@ -3144,6 +3339,33 @@ class Google::Auth::ServiceAccountCredentials < ::Signet::OAuth2::Client
 
   # pkg:gem/googleauth#lib/googleauth/service_account.rb:42
   def quota_project_id; end
+
+  # Sets the target audience for ID token requests.
+  #
+  # @param new_target_audience [String, nil] The target audience.
+  # @raise [Google::Auth::InitializationError] If a non-nil `target_audience`
+  #   is set for a non-default universe domain.
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:181
+  def target_audience=(new_target_audience); end
+
+  # Signs a JWT assertion for OAuth 2.0 token exchange.
+  #
+  # @param options [Hash] Options forwarded to `Signet::OAuth2::Client#to_jwt`.
+  # @raise [Google::Auth::CredentialsError] If called with a non-default universe domain.
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:217
+  def to_jwt(options = T.unsafe(nil)); end
+
+  # Sets the universe domain for these credentials, normalizing `nil` to
+  # the default universe domain (`googleapis.com`).
+  #
+  # @param value [String, nil] The universe domain.
+  # @raise [Google::Auth::InitializationError] If a non-default universe
+  #   domain is combined with a non-nil `target_audience`.
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:170
+  def universe_domain=(value); end
 
   # Destructively updates these credentials
   #
@@ -3157,24 +3379,57 @@ class Google::Auth::ServiceAccountCredentials < ::Signet::OAuth2::Client
   #   * `project_id` the project id to use during the authentication
   #   * `quota_project_id` the quota project id to use
   #     during the authentication
+  # @raise [Google::Auth::InitializationError] If the resulting state combines
+  #   a non-nil `target_audience` with a non-default universe domain.
   # @return [Google::Auth::ServiceAccountCredentials]
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:167
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:252
   def update!(options = T.unsafe(nil)); end
+
+  # Updates token parameters on these credentials.
+  #
+  # @param options [Hash] Token parameter overrides.
+  # @raise [Google::Auth::InitializationError] If updating `universe_domain`
+  #   to a non-default value while `target_audience` is set.
+  # @return [Google::Auth::ServiceAccountCredentials]
+  #
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:281
+  def update_token!(options = T.unsafe(nil)); end
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/service_account.rb:189
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:329
   def apply_self_signed_jwt!(a_hash); end
+
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:315
+  def ensure_default_universe_domain!(operation); end
+
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:299
+  def non_default_universe_domain?; end
+
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:303
+  def normalized_universe_domain(value); end
+
+  # pkg:gem/googleauth#lib/googleauth/service_account.rb:307
+  def validate_target_audience_universe_domain!(audience, domain); end
 
   class << self
     # Creates a ServiceAccountCredentials.
     #
-    # @param json_key_io [IO] An IO object containing the JSON key
-    # @param scope [string|array|nil] the scope(s) to access
+    # @param json_key_io [IO, nil] Optional. An IO object containing the JSON key
+    # @param scope [String, Array<String>, nil] Optional. The scope(s) to access
+    # @param enable_self_signed_jwt [Boolean, nil] Optional. Whether to use self-signed JWTs
+    # @param target_audience [String, nil] Optional. The target audience for ID token requests
+    # @param audience [String, nil] Optional. Custom token endpoint audience URI
+    # @param token_credential_uri [String, nil] Optional. Custom token credential URI
+    # @param default_connection [Faraday::Connection, nil] Optional. The connection object to use
+    # @param connection_builder [Proc, nil] Optional. A Proc that returns a Faraday connection
     # @raise [ArgumentError] If both scope and target_audience are specified
+    # @raise [InitializationError] If json_key_io is not an IO object,
+    #   if required credential fields (private_key or client_email) are missing,
+    #   or if target_audience is specified for a non-default universe domain
     #
-    # pkg:gem/googleauth#lib/googleauth/service_account.rb:61
+    # pkg:gem/googleauth#lib/googleauth/service_account.rb:87
     def make_creds(options = T.unsafe(nil)); end
 
     # Handles certain escape sequences that sometimes appear in input.
@@ -3182,9 +3437,9 @@ class Google::Auth::ServiceAccountCredentials < ::Signet::OAuth2::Client
     # enclosing quotes.
     #
     # @param str [String] The string to unescape
-    # @return [String] The unescaped string
+    # @return [String, nil] The unescaped string, or nil if input is nil
     #
-    # pkg:gem/googleauth#lib/googleauth/service_account.rb:126
+    # pkg:gem/googleauth#lib/googleauth/service_account.rb:148
     def unescape(str); end
 
     private
@@ -3195,8 +3450,14 @@ class Google::Auth::ServiceAccountCredentials < ::Signet::OAuth2::Client
     # @return [Array<String, String, String, nil, nil>] An array containing private_key,
     #   client_email, project_id, quota_project_id, and universe_domain.
     #
-    # pkg:gem/googleauth#lib/googleauth/service_account.rb:208
+    # pkg:gem/googleauth#lib/googleauth/service_account.rb:365
     def creds_from_env; end
+
+    # @private
+    # Loads service account credentials from a JSON key IO or environment variables.
+    #
+    # pkg:gem/googleauth#lib/googleauth/service_account.rb:345
+    def load_credentials(json_key_io); end
   end
 end
 
@@ -3206,8 +3467,17 @@ end
 # pkg:gem/googleauth#lib/googleauth/service_account.rb:46
 Google::Auth::ServiceAccountCredentials::CREDENTIAL_TYPE_NAME = T.let(T.unsafe(nil), String)
 
+# pkg:gem/googleauth#lib/googleauth/service_account.rb:48
+Google::Auth::ServiceAccountCredentials::DEFAULT_UNIVERSE_DOMAIN = T.let(T.unsafe(nil), String)
+
 # pkg:gem/googleauth#lib/googleauth/service_account.rb:38
 Google::Auth::ServiceAccountCredentials::TOKEN_CRED_URI = T.let(T.unsafe(nil), String)
+
+# @private
+# @type [Array<Symbol>] Allowed option keys for make_creds.
+#
+# pkg:gem/googleauth#lib/googleauth/service_account.rb:53
+Google::Auth::ServiceAccountCredentials::VALID_MAKE_CREDS_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # Authenticates requests using Google's Service Account credentials via
 # JWT Header.
@@ -3228,12 +3498,12 @@ class Google::Auth::ServiceAccountJwtHeaderCredentials
   #
   # @param json_key_io [IO] An IO object containing the JSON key
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:60
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:67
   def initialize(options = T.unsafe(nil)); end
 
   # Returns a clone of a_hash updated with the authorization header
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:122
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:129
   def apply(a_hash, opts = T.unsafe(nil)); end
 
   # Construct a jwt token if the JWT_AUD_URI key is present in the input
@@ -3241,7 +3511,7 @@ class Google::Auth::ServiceAccountJwtHeaderCredentials
   #
   # The jwt token is used as the value of a 'Bearer '.
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:109
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:116
   def apply!(a_hash, opts = T.unsafe(nil)); end
 
   # Creates a duplicate of these credentials
@@ -3255,58 +3525,58 @@ class Google::Auth::ServiceAccountJwtHeaderCredentials
   #   * `quota_project_id` the quota project id to use
   #   * `universe_domain` the universe domain of the credentials
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:89
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:96
   def duplicate(options = T.unsafe(nil)); end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:46
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:50
   def logger; end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:46
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:50
   def logger=(_arg0); end
 
   # Duck-types the corresponding method from BaseClient
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:158
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:165
   def needs_access_token?; end
 
   # Creates a jwt uri token.
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:135
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:142
   def new_jwt_token(jwt_aud_uri = T.unsafe(nil), options = T.unsafe(nil)); end
 
   # Returns the client email as the principal for service account JWT header credentials
   # @private
   # @return [String] the email address of the service account
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:165
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:172
   def principal; end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:43
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:47
   def project_id; end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:44
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:48
   def quota_project_id; end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:45
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:49
   def universe_domain; end
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:45
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:49
   def universe_domain=(_arg0); end
 
   # Returns a reference to the #apply method, suitable for passing as
   # a closure
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:130
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:137
   def updater_proc; end
 
   private
 
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:171
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:178
   def deep_hash_normalize(old_hash); end
 
   # Convert all keys in this hash (nested) to symbols for uniform retrieval
   #
-  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:178
+  # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:185
   def recursive_hash_normalize_keys(val); end
 
   class << self
@@ -3315,7 +3585,7 @@ class Google::Auth::ServiceAccountJwtHeaderCredentials
     # @param json_key_io [IO] An IO object containing the JSON key
     # @param scope [string|array|nil] the scope(s) to access
     #
-    # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:52
+    # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:56
     def make_creds(options = T.unsafe(nil)); end
   end
 end
@@ -3334,6 +3604,11 @@ Google::Auth::ServiceAccountJwtHeaderCredentials::SIGNING_ALGORITHM = T.let(T.un
 
 # pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:36
 Google::Auth::ServiceAccountJwtHeaderCredentials::TOKEN_CRED_URI = T.let(T.unsafe(nil), String)
+
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/service_account_jwt_header.rb:44
+Google::Auth::ServiceAccountJwtHeaderCredentials::VALID_MAKE_CREDS_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # pkg:gem/googleauth#lib/googleauth/compute_engine.rb:29
 Google::Auth::UNEXPECTED_ERROR_SUFFIX = T.let(T.unsafe(nil), String)
@@ -3602,7 +3877,7 @@ Google::Auth::UserAuthorizer::NIL_USER_ID_ERROR = T.let(T.unsafe(nil), String)
 class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
   extend ::Google::Auth::CredentialsLoader
 
-  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:97
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:106
   def initialize(options = T.unsafe(nil)); end
 
   # Creates a duplicate of these credentials
@@ -3616,7 +3891,7 @@ class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
   #   * `quota_project_id` the quota project id to use
   #     during the authentication
   #
-  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:117
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:144
   def duplicate(options = T.unsafe(nil)); end
 
   # Verifies that a credential grants the requested scope
@@ -3626,14 +3901,14 @@ class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
   # @return [Boolean]
   #  True if scope is granted
   #
-  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:160
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:187
   def includes_scope?(required_scope); end
 
   # Returns the client ID as the principal for user refresh credentials
   # @private
   # @return [String, Symbol] the client ID or :user_refresh if not available
   #
-  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:192
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:219
   def principal; end
 
   # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:39
@@ -3648,8 +3923,18 @@ class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
   # @option options [Faraday::Connection] :connection The connection to use
   # @raise [Google::Auth::AuthorizationError] If the revocation request fails
   #
-  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:132
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:159
   def revoke!(options = T.unsafe(nil)); end
+
+  # Sets the universe domain for these credentials, normalizing `nil` to
+  # the default universe domain (`googleapis.com`). Only the default
+  # universe is supported for user refresh credentials.
+  #
+  # @param value [String, nil] The universe domain
+  # @raise [Google::Auth::InitializationError] If a non-default universe domain is provided
+  #
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:123
+  def universe_domain=(value); end
 
   # Destructively updates these credentials
   #
@@ -3663,7 +3948,7 @@ class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
   #     during the authentication
   # @return [Google::Auth::UserRefreshCredentials]
   #
-  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:177
+  # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:204
   def update!(options = T.unsafe(nil)); end
 
   class << self
@@ -3672,7 +3957,7 @@ class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
     # @param json_key_io [IO] An IO object containing the JSON key
     # @param scope [string|array|nil] the scope(s) to access
     #
-    # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:50
+    # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:56
     def make_creds(options = T.unsafe(nil)); end
 
     # Reads a JSON key from an IO object and extracts required fields.
@@ -3681,7 +3966,7 @@ class Google::Auth::UserRefreshCredentials < ::Signet::OAuth2::Client
     # @return [Hash] The parsed JSON key
     # @raise [Google::Auth::InitializationError] If the JSON is missing required fields
     #
-    # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:88
+    # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:97
     def read_json_key(json_key_io); end
   end
 end
@@ -3695,11 +3980,21 @@ Google::Auth::UserRefreshCredentials::AUTHORIZATION_URI = T.let(T.unsafe(nil), S
 # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:44
 Google::Auth::UserRefreshCredentials::CREDENTIAL_TYPE_NAME = T.let(T.unsafe(nil), String)
 
+# @private Default universe domain.
+#
+# pkg:gem/googleauth#lib/googleauth/user_refresh.rb:47
+Google::Auth::UserRefreshCredentials::DEFAULT_UNIVERSE_DOMAIN = T.let(T.unsafe(nil), String)
+
 # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:37
 Google::Auth::UserRefreshCredentials::REVOKE_TOKEN_URI = T.let(T.unsafe(nil), String)
 
 # pkg:gem/googleauth#lib/googleauth/user_refresh.rb:35
 Google::Auth::UserRefreshCredentials::TOKEN_CRED_URI = T.let(T.unsafe(nil), String)
+
+# @private
+#
+# pkg:gem/googleauth#lib/googleauth/user_refresh.rb:49
+Google::Auth::UserRefreshCredentials::VALID_MAKE_CREDS_OPTIONS = T.let(T.unsafe(nil), Array)
 
 # Varation on {Google::Auth::UserAuthorizer} adapted for Rack based
 # web applications.
@@ -3729,7 +4024,7 @@ Google::Auth::UserRefreshCredentials::TOKEN_CRED_URI = T.let(T.unsafe(nil), Stri
 # @see CallbackApp
 # @note Requires sessions are enabled
 #
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:51
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:52
 class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
   # Initialize the authorizer
   #
@@ -3748,7 +4043,7 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
   #  Random string of 43-128 chars used to verify the key exchange using
   #  PKCE.
   #
-  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:107
+  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:108
   def initialize(client_id, scope, token_store, legacy_callback_uri = T.unsafe(nil), callback_uri: T.unsafe(nil), code_verifier: T.unsafe(nil)); end
 
   # Build the URL for requesting authorization.
@@ -3771,7 +4066,7 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
   # @raise [Google::Auth::InitializationError]
   #  If request is nil or request.session is nil
   #
-  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:159
+  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:163
   def get_authorization_url(options = T.unsafe(nil)); end
 
   # Fetch stored credentials for the user from the given request session.
@@ -3788,9 +4083,9 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
   #  Stored credentials, nil if none present
   # @raise [Google::Auth::AuthorizationError]
   #  If the authorization code is missing, there's an error in the request,
-  #  or the state token doesn't match
+  #  or the state token is missing or does not match
   #
-  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:192
+  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:196
   def get_credentials(user_id, request = T.unsafe(nil), scope = T.unsafe(nil)); end
 
   # Handle the result of the oauth callback. Exchanges the authorization
@@ -3802,15 +4097,18 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
   #  Current request
   # @return (Google::Auth::UserRefreshCredentials, String)
   #  credentials & next URL to redirect to
+  # @raise [Google::Auth::AuthorizationError]
+  #  If the authorization code is missing, there's an error in the callback
+  #  state, or the state token is missing or does not match
   #
-  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:126
+  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:130
   def handle_auth_callback(user_id, request); end
 
   class << self
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:69
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:70
     def default; end
 
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:69
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:70
     def default=(_arg0); end
 
     # Extract the callback state from the request
@@ -3820,7 +4118,7 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
     # @return [Array<Hash, String>]
     #  Callback state and redirect URI
     #
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:216
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:220
     def extract_callback_state(request); end
 
     # Handle the result of the oauth callback. This version defers the
@@ -3837,7 +4135,7 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
     # @return [String, nil]
     #  Redirect URI if successfully extracted, nil otherwise
     #
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:85
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:86
     def handle_auth_callback_deferred(request); end
 
     # Returns the principal identifier for this web authorizer
@@ -3846,10 +4144,11 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
     #
     # @return [Symbol] The symbol for web user authorization
     #
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:233
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:237
     def principal; end
 
-    # Verifies the results of an authorization callback
+    # Verifies the results of an authorization callback. Requires a non-empty
+    # String state token in both the session and the callback state.
     #
     # @param [Hash] state
     #  Callback state
@@ -3857,27 +4156,36 @@ class Google::Auth::WebUserAuthorizer < ::Google::Auth::UserAuthorizer
     #  The authorization code
     # @option state [String] ERROR_CODE_KEY
     #  Error message if failed
+    # @option state [String] SESSION_ID_KEY
+    #  State token from the callback
     # @param [Rack::Request] request
     #  Current request
     # @raise [Google::Auth::AuthorizationError]
-    #  If the authorization code is missing, there's an error in the callback state,
-    #  or the state token doesn't match
+    #  If the authorization code is missing, there's an error in the callback
+    #  state, or the state token is missing or does not match
     #
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:250
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:257
     def validate_callback_state(state, request); end
+
+    private
+
+    # @private
+    #
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:285
+    def valid_state_token?(session_token, state_token); end
   end
 end
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:64
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:65
 Google::Auth::WebUserAuthorizer::AUTHORIZATION_ERROR = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:53
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:54
 Google::Auth::WebUserAuthorizer::AUTH_CODE_KEY = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:56
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:57
 Google::Auth::WebUserAuthorizer::CALLBACK_STATE_KEY = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:57
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:58
 Google::Auth::WebUserAuthorizer::CURRENT_URI_KEY = T.let(T.unsafe(nil), String)
 
 # Small Rack app which acts as the default callback handler for the app.
@@ -3902,9 +4210,9 @@ Google::Auth::WebUserAuthorizer::CURRENT_URI_KEY = T.let(T.unsafe(nil), String)
 #
 # @see Google::Auth::WebUserAuthorizer
 #
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:295
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:315
 class Google::Auth::WebUserAuthorizer::CallbackApp
-  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:322
+  # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:342
   def call(env); end
 
   class << self
@@ -3921,45 +4229,45 @@ class Google::Auth::WebUserAuthorizer::CallbackApp
     # @return [Array]
     #  HTTP response
     #
-    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:312
+    # pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:332
     def call(env); end
   end
 end
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:298
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:318
 Google::Auth::WebUserAuthorizer::CallbackApp::ERROR_STATUS = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:296
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:316
 Google::Auth::WebUserAuthorizer::CallbackApp::LOCATION_HEADER = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:297
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:317
 Google::Auth::WebUserAuthorizer::CallbackApp::REDIR_STATUS = T.let(T.unsafe(nil), Integer)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:54
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:55
 Google::Auth::WebUserAuthorizer::ERROR_CODE_KEY = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:65
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:66
 Google::Auth::WebUserAuthorizer::INVALID_STATE_TOKEN_ERROR = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:63
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:64
 Google::Auth::WebUserAuthorizer::MISSING_AUTH_CODE_ERROR = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:61
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:62
 Google::Auth::WebUserAuthorizer::NIL_REQUEST_ERROR = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:62
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:63
 Google::Auth::WebUserAuthorizer::NIL_SESSION_ERROR = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:59
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:60
 Google::Auth::WebUserAuthorizer::SCOPE_KEY = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:55
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:56
 Google::Auth::WebUserAuthorizer::SESSION_ID_KEY = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:52
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:53
 Google::Auth::WebUserAuthorizer::STATE_PARAM = T.let(T.unsafe(nil), String)
 
-# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:58
+# pkg:gem/googleauth#lib/googleauth/web_user_authorizer.rb:59
 Google::Auth::WebUserAuthorizer::XSRF_KEY = T.let(T.unsafe(nil), String)
 
 # pkg:gem/googleauth#lib/googleauth/signet.rb:21

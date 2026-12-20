@@ -85,7 +85,7 @@ module CssParser
     # pkg:gem/css_parser#lib/css_parser/regexps.rb:4
     def regex_possible_values(*values); end
 
-    # pkg:gem/css_parser#lib/css_parser.rb:150
+    # pkg:gem/css_parser#lib/css_parser.rb:152
     def sanitize_media_query(raw); end
   end
 end
@@ -143,7 +143,7 @@ class CssParser::Parser
   # pkg:gem/css_parser#lib/css_parser/parser.rb:57
   def initialize(options = T.unsafe(nil)); end
 
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:102
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:103
   def [](selector, media_types = T.unsafe(nil)); end
 
   # Add a raw block of CSS.
@@ -167,7 +167,7 @@ class CssParser::Parser
   #   parser = CssParser::Parser.new
   #   parser.add_block!(css)
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:140
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:141
   def add_block!(block, options = T.unsafe(nil)); end
 
   # Add a CSS rule by setting the +selectors+, +declarations+
@@ -179,14 +179,14 @@ class CssParser::Parser
   # +filename+ can be a string or uri pointing to the file or url location.
   # +offset+ should be Range object representing the start and end byte locations where the rule was found in the file.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:210
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:211
   def add_rule!(*args, selectors: T.unsafe(nil), block: T.unsafe(nil), filename: T.unsafe(nil), offset: T.unsafe(nil), media_types: T.unsafe(nil)); end
 
   # Add a CssParser RuleSet object.
   #
   # +media_types+ can be a symbol or an array of symbols.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:258
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:259
   def add_rule_set!(ruleset, media_types = T.unsafe(nil)); end
 
   # Add a CSS rule by setting the +selectors+, +declarations+, +filename+, +offset+ and +media_types+.
@@ -195,19 +195,19 @@ class CssParser::Parser
   # +offset+ should be Range object representing the start and end byte locations where the rule was found in the file.
   # +media_types+ can be a symbol or an array of symbols.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:247
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:248
   def add_rule_with_offsets!(selectors, declarations, filename, offset, media_types = T.unsafe(nil)); end
 
   # Merge declarations with the same selector.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:376
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:364
   def compact!; end
 
   # Iterate through RuleSet objects.
   #
   # +media_types+ can be a symbol or an array of symbols.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:283
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:284
   def each_rule_set(media_types = T.unsafe(nil)); end
 
   # Iterate through CSS selectors.
@@ -215,7 +215,7 @@ class CssParser::Parser
   # +media_types+ can be a symbol or an array of symbols.
   # See RuleSet#each_selector for +options+.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:319
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:314
   def each_selector(all_media_types = T.unsafe(nil), options = T.unsafe(nil)); end
 
   # Get declarations by selector.
@@ -240,7 +240,7 @@ class CssParser::Parser
 
   # Finds the rule sets that match the given selectors
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:105
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:106
   def find_rule_sets(selectors, media_types = T.unsafe(nil)); end
 
   # Load a local CSS file.
@@ -255,12 +255,12 @@ class CssParser::Parser
   # load_file! remains the explicit, trusted local-file API and may load
   # any readable path.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:586
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:574
   def load_file!(file_name, options = T.unsafe(nil), deprecated = T.unsafe(nil)); end
 
   # Load a local CSS string.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:633
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:621
   def load_string!(src, options = T.unsafe(nil), deprecated = T.unsafe(nil)); end
 
   # Load a remote CSS file.
@@ -269,7 +269,7 @@ class CssParser::Parser
   #
   # See add_block! for options and integrity_matches? for integrity
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:525
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:513
   def load_uri!(uri, options = T.unsafe(nil), deprecated = T.unsafe(nil)); end
 
   # Array of CSS files that have been loaded.
@@ -277,29 +277,29 @@ class CssParser::Parser
   # pkg:gem/css_parser#lib/css_parser/parser.rb:55
   def loaded_uris; end
 
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:380
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:368
   def parse_block_into_rule_sets!(block, options = T.unsafe(nil)); end
 
   # Remove a CssParser RuleSet object.
   #
   # +media_types+ can be a symbol or an array of symbols.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:270
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:271
   def remove_rule_set!(ruleset, media_types = T.unsafe(nil)); end
 
   # A hash of { :media_query => rule_sets }
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:361
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:349
   def rules_by_media_query; end
 
   # Output all CSS rules as a Hash
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:295
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:296
   def to_h(which_media = T.unsafe(nil)); end
 
   # Output all CSS rules as a single stylesheet.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:330
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:325
   def to_s(which_media = T.unsafe(nil)); end
 
   protected
@@ -310,28 +310,28 @@ class CssParser::Parser
   # otherwise returns true/false.
   # TODO: fix rubocop
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:655
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:643
   def circular_reference_check(path); end
 
   # Strip comments and clean up blank lines from a block of CSS.
   #
   # Returns a string.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:681
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:669
   def cleanup_block(block, options = T.unsafe(nil)); end
 
   # Net::HTTP path used only when `allow_local_network: true`. Validates
   # the URI scheme on every redirect hop so a `Location: file://...`
   # cannot be followed even on this opt-in code path.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:822
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:810
   def fetch_via_net_http(uri, redirect_count = T.unsafe(nil)); end
 
   # Remove a pattern from a given string
   #
   # Returns a string.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:670
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:658
   def ignore_pattern(css, regex, options); end
 
   # Verifies +body+ (raw response bytes, not yet charset-decoded) against a
@@ -342,14 +342,14 @@ class CssParser::Parser
   # - Multiple recognized algorithms only check the strongest one is checked
   # - Value containing no recognized algorithm is treated as unverifiable and matches by default
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:804
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:792
   def integrity_matches?(body, integrity); end
 
   # Read a local file:// URI. Called only from `load_uri!` — never
   # from the remote read path — so an HTTP redirect cannot reach this
   # branch (GHSA-9pmc-p236-855h).
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:699
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:687
   def read_local_file(uri); end
 
   # Download a remote http(s) file into a string.
@@ -379,7 +379,7 @@ class CssParser::Parser
   # TODO: add option to fail silently or throw and exception on a 404
   # ++
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:746
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:734
   def read_remote_file(uri, integrity: T.unsafe(nil)); end
 
   private
@@ -387,20 +387,31 @@ class CssParser::Parser
   # recurse through nested nodes and return them as Hashes nested in
   # passed hash
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:871
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:879
   def css_node_to_h(hash, key, val); end
+
+  # Like each_selector, but skips the specificity (not needed by callers) and
+  # yields the rule set so declarations are only serialized when used.
+  #
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:859
+  def each_rule_set_selector(media_types = T.unsafe(nil)); end
 
   # Retrieve a folded declaration block from the internal cache.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:858
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:846
   def get_folded_declaration(block_hash); end
 
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:862
+  # Returns {media_type => [[selector, declarations], ...]}, serializing declarations once per rule set.
+  #
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:866
+  def group_styles_by_media_type(which_media); end
+
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:850
   def reset!; end
 
   # Save a folded declaration block to the internal cache.
   #
-  # pkg:gem/css_parser#lib/css_parser/parser.rb:853
+  # pkg:gem/css_parser#lib/css_parser/parser.rb:841
   def save_folded_declaration(block_hash, folded_declaration); end
 end
 

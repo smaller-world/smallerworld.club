@@ -110,7 +110,7 @@ class HTTP2::Connection
   # pkg:gem/http-2#lib/http/2/connection.rb:59
   def initialize(settings = T.unsafe(nil)); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:431
+  # pkg:gem/http-2#lib/http/2/connection.rb:434
   def <<(data); end
 
   # Number of active streams between client and server (reserved streams
@@ -127,13 +127,13 @@ class HTTP2::Connection
 
   # No new streams may be opened (a GOAWAY was sent or received).
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:95
+  # pkg:gem/http-2#lib/http/2/connection.rb:96
   def closed?; end
 
   # Graceful GOAWAY received: tracked streams may still complete,
   # but no new ones can be opened.
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:101
+  # pkg:gem/http-2#lib/http/2/connection.rb:102
   def closing?; end
 
   # Sends a GOAWAY frame indicating that the peer should stop creating
@@ -147,7 +147,7 @@ class HTTP2::Connection
   # @param error [Symbol]
   # @param payload [String]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:146
+  # pkg:gem/http-2#lib/http/2/connection.rb:147
   def goaway(error = T.unsafe(nil), payload = T.unsafe(nil)); end
 
   # Current settings value for local and peer
@@ -167,7 +167,7 @@ class HTTP2::Connection
   # @param window [Integer]
   # @param parent [Stream]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:110
+  # pkg:gem/http-2#lib/http/2/connection.rb:111
   def new_stream(**args); end
 
   # Pending settings value
@@ -181,7 +181,7 @@ class HTTP2::Connection
   # @param payload [String] optional payload must be 8 bytes long
   # @param blk [Proc] callback to execute when PONG is received
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:131
+  # pkg:gem/http-2#lib/http/2/connection.rb:132
   def ping(payload, &blk); end
 
   # Decodes incoming bytes into HTTP 2.0 frames and routes them to
@@ -190,7 +190,7 @@ class HTTP2::Connection
   #
   # @param data [String] Binary encoded string
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:175
+  # pkg:gem/http-2#lib/http/2/connection.rb:176
   def receive(data); end
 
   # pkg:gem/http-2#lib/http/2/connection.rb:44
@@ -204,7 +204,7 @@ class HTTP2::Connection
   #
   # @param settings [Array or Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:164
+  # pkg:gem/http-2#lib/http/2/connection.rb:165
   def settings(payload); end
 
   # Connection state (:waiting_magic, :waiting_connection_preface,
@@ -220,12 +220,12 @@ class HTTP2::Connection
   #
   # @param increment [Integer]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:155
+  # pkg:gem/http-2#lib/http/2/connection.rb:156
   def window_update(increment); end
 
   private
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:869
+  # pkg:gem/http-2#lib/http/2/connection.rb:875
   def _verify_pseudo_headers(frame, mandatory_headers); end
 
   # Activates new incoming or outgoing stream and registers appropriate
@@ -237,10 +237,10 @@ class HTTP2::Connection
   # @param window [Integer]
   # @param parent [Stream]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:805
+  # pkg:gem/http-2#lib/http/2/connection.rb:808
   def activate_stream(id:, max_concurrent_streams: T.unsafe(nil), **args); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:857
+  # pkg:gem/http-2#lib/http/2/connection.rb:863
   def close!; end
 
   # Emit GOAWAY error indicating to peer that the connection is being
@@ -255,7 +255,7 @@ class HTTP2::Connection
   # @option error [Symbol] :compression_error
   # @param msg [String]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:895
+  # pkg:gem/http-2#lib/http/2/connection.rb:901
   def connection_error(error = T.unsafe(nil), msg: T.unsafe(nil), e: T.unsafe(nil)); end
 
   # Check if frame is a connection frame: SETTINGS, PING, GOAWAY, and any
@@ -264,7 +264,7 @@ class HTTP2::Connection
   # @param frame [Hash]
   # @return [Boolean]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:481
+  # pkg:gem/http-2#lib/http/2/connection.rb:484
   def connection_frame?(frame); end
 
   # Process received connection frame (stream ID = 0).
@@ -275,14 +275,14 @@ class HTTP2::Connection
   #
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:492
+  # pkg:gem/http-2#lib/http/2/connection.rb:495
   def connection_management(frame); end
 
   # Update connection settings based on parameters set by the peer.
   #
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:630
+  # pkg:gem/http-2#lib/http/2/connection.rb:633
   def connection_settings(frame); end
 
   # Decode headers payload and update connection decompressor state.
@@ -294,30 +294,30 @@ class HTTP2::Connection
   #
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:737
+  # pkg:gem/http-2#lib/http/2/connection.rb:740
   def decode_headers(frame); end
 
   # Applies HTTP 2.0 binary encoding to the frame.
   #
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:472
+  # pkg:gem/http-2#lib/http/2/connection.rb:475
   def encode(frame); end
 
   # Encode headers payload and update connection compressor state.
   #
   # @param headers_frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:750
+  # pkg:gem/http-2#lib/http/2/connection.rb:753
   def encode_headers(headers_frame); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:904
+  # pkg:gem/http-2#lib/http/2/connection.rb:910
   def error(error = T.unsafe(nil), msg: T.unsafe(nil), e: T.unsafe(nil)); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:906
+  # pkg:gem/http-2#lib/http/2/connection.rb:912
   def manage_state(_); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:558
+  # pkg:gem/http-2#lib/http/2/connection.rb:561
   def ping_management(frame); end
 
   # Send an outgoing frame. DATA frames are subject to connection flow
@@ -327,10 +327,10 @@ class HTTP2::Connection
   # @note all frames are currently delivered in FIFO order.
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:443
+  # pkg:gem/http-2#lib/http/2/connection.rb:446
   def send(frame); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:566
+  # pkg:gem/http-2#lib/http/2/connection.rb:569
   def validate_push_promise(stream_id); end
 
   # Validate settings parameters.  See sepc Section 6.5.2.
@@ -338,10 +338,10 @@ class HTTP2::Connection
   # @param role [Symbol] The sender's role: :client or :server
   # @return nil if no error.  Exception object in case of any error.
   #
-  # pkg:gem/http-2#lib/http/2/connection.rb:580
+  # pkg:gem/http-2#lib/http/2/connection.rb:583
   def validate_settings(role, settings); end
 
-  # pkg:gem/http-2#lib/http/2/connection.rb:862
+  # pkg:gem/http-2#lib/http/2/connection.rb:868
   def verify_stream_order(id); end
 end
 
@@ -874,7 +874,7 @@ class HTTP2::Header::EncodingContext
   # Prefer static table over dynamic table.
   # Prefer exact match over name-only match.
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:262
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:265
   def addcmd(field, value); end
 
   # Current table size in octets
@@ -890,7 +890,7 @@ class HTTP2::Header::EncodingContext
   #
   # If the +index+ is greater than the last header index, an error is raised.
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:149
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:152
   def dereference(index); end
 
   # Duplicates current compression context
@@ -903,10 +903,10 @@ class HTTP2::Header::EncodingContext
   # Emits dynamic table size updates first when the table size has to
   # change. See #max_table_size=.
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:237
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:240
   def encode(headers, &block); end
 
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:328
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:331
   def listen_on_table; end
 
   # Set the maximum dynamic table +size+ allowed by
@@ -923,13 +923,13 @@ class HTTP2::Header::EncodingContext
   # header block, the smallest maximum has to be signalled first.
   # - https://www.rfc-editor.org/rfc/rfc7541#section-4.2
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:321
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:324
   def max_table_size=(size); end
 
   # Header Block Processing
   # - http://tools.ietf.org/html/draft-ietf-httpbis-header-compression-10#section-4.1
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:162
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:165
   def process(cmd); end
 
   # Current encoding settings
@@ -945,15 +945,15 @@ class HTTP2::Header::EncodingContext
   # Alter dynamic table size.
   #  When the size is reduced, some headers might be evicted.
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:303
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:306
   def table_size=(size); end
 
   private
 
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:336
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:339
   def encode_change_table_size; end
 
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:352
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:355
   def resize_table(cmdsize); end
 
   # whether +cmd+ fits in the dynamic table.
@@ -961,7 +961,7 @@ class HTTP2::Header::EncodingContext
   # To keep the dynamic table size lower than or equal to @limit,
   # remove one or more entries at the end of the dynamic table.
   #
-  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:372
+  # pkg:gem/http-2#lib/http/2/header/encoding_context.rb:375
   def size_check?(cmdsize); end
 end
 
@@ -1351,20 +1351,20 @@ class HTTP2::Stream
   # pkg:gem/http-2#lib/http/2/stream.rb:81
   def initialize(connection:, id:, weight: T.unsafe(nil), dependency: T.unsafe(nil), exclusive: T.unsafe(nil), parent: T.unsafe(nil), state: T.unsafe(nil)); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:174
+  # pkg:gem/http-2#lib/http/2/stream.rb:170
   def <<(frame); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:190
+  # pkg:gem/http-2#lib/http/2/stream.rb:186
   def calculate_content_length(data_length); end
 
   # Sends a RST_STREAM indicating that the stream is no longer needed.
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:294
+  # pkg:gem/http-2#lib/http/2/stream.rb:290
   def cancel; end
 
   # Chunk data into max_size, yield each chunk, then return final chunk
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:275
+  # pkg:gem/http-2#lib/http/2/stream.rb:271
   def chunk_data(payload, max_size); end
 
   # Sends a RST_STREAM frame which closes current stream - this does not
@@ -1372,7 +1372,7 @@ class HTTP2::Stream
   #
   # @param error [:Symbol] optional reason why stream was closed
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:289
+  # pkg:gem/http-2#lib/http/2/stream.rb:285
   def close(error = T.unsafe(nil)); end
 
   # Reason why connection was closed.
@@ -1380,7 +1380,7 @@ class HTTP2::Stream
   # pkg:gem/http-2#lib/http/2/stream.rb:66
   def closed; end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:108
+  # pkg:gem/http-2#lib/http/2/stream.rb:104
   def closed?; end
 
   # Sends DATA frame containing response payload.
@@ -1388,7 +1388,7 @@ class HTTP2::Stream
   # @param payload [String]
   # @param end_stream [Boolean] indicates last response DATA frame
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:257
+  # pkg:gem/http-2#lib/http/2/stream.rb:253
   def data(payload, end_stream: T.unsafe(nil)); end
 
   # pkg:gem/http-2#lib/http/2/stream.rb:59
@@ -1401,7 +1401,7 @@ class HTTP2::Stream
   # @param end_headers [Boolean] indicates that no more headers will be sent
   # @param end_stream [Boolean] indicates that no payload will be sent
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:229
+  # pkg:gem/http-2#lib/http/2/stream.rb:225
   def headers(headers, end_headers: T.unsafe(nil), end_stream: T.unsafe(nil)); end
 
   # Stream ID (odd for client initiated streams, even otherwise).
@@ -1419,20 +1419,20 @@ class HTTP2::Stream
   # pkg:gem/http-2#lib/http/2/stream.rb:55
   def parent; end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:236
+  # pkg:gem/http-2#lib/http/2/stream.rb:232
   def promise(headers, end_headers: T.unsafe(nil), &block); end
 
   # Processes incoming HTTP 2.0 frames. The frames must be decoded upstream.
   #
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:115
+  # pkg:gem/http-2#lib/http/2/stream.rb:111
   def receive(frame); end
 
   # Sends a RST_STREAM indicating that the stream has been refused prior
   # to performing any application processing.
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:300
+  # pkg:gem/http-2#lib/http/2/stream.rb:296
   def refuse; end
 
   # pkg:gem/http-2#lib/http/2/stream.rb:59
@@ -1444,7 +1444,7 @@ class HTTP2::Stream
   # @param weight [Integer] new stream weight value
   # @param dependency [Integer] new stream dependency stream
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:248
+  # pkg:gem/http-2#lib/http/2/stream.rb:244
   def reprioritize(weight: T.unsafe(nil), dependency: T.unsafe(nil), exclusive: T.unsafe(nil)); end
 
   # Processes outgoing HTTP 2.0 frames. Data frames may be automatically
@@ -1453,7 +1453,7 @@ class HTTP2::Stream
   #
   # @param frame [Hash]
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:204
+  # pkg:gem/http-2#lib/http/2/stream.rb:200
   def send(frame); end
 
   # Stream state as defined by HTTP 2.0.
@@ -1461,7 +1461,7 @@ class HTTP2::Stream
   # pkg:gem/http-2#lib/http/2/stream.rb:52
   def state; end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:176
+  # pkg:gem/http-2#lib/http/2/stream.rb:172
   def verify_trailers(frame); end
 
   # Stream priority as set by initiator.
@@ -1476,7 +1476,7 @@ class HTTP2::Stream
   #
   # @param increment [Integer]
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:307
+  # pkg:gem/http-2#lib/http/2/stream.rb:303
   def window_update(increment); end
 
   private
@@ -1485,31 +1485,31 @@ class HTTP2::Stream
   # states count toward the maximum number of streams that an endpoint is
   # permitted to open.
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:632
+  # pkg:gem/http-2#lib/http/2/stream.rb:628
   def activate_stream_in_conn; end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:638
+  # pkg:gem/http-2#lib/http/2/stream.rb:634
   def close_stream_in_conn(*args); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:643
+  # pkg:gem/http-2#lib/http/2/stream.rb:639
   def complete_transition(frame); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:670
+  # pkg:gem/http-2#lib/http/2/stream.rb:666
   def end_stream?(frame); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:687
+  # pkg:gem/http-2#lib/http/2/stream.rb:683
   def error(error = T.unsafe(nil), msg: T.unsafe(nil)); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:606
+  # pkg:gem/http-2#lib/http/2/stream.rb:602
   def event(newstate); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:689
+  # pkg:gem/http-2#lib/http/2/stream.rb:685
   def manage_state(frame); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:654
+  # pkg:gem/http-2#lib/http/2/stream.rb:650
   def process_priority(frame); end
 
-  # pkg:gem/http-2#lib/http/2/stream.rb:679
+  # pkg:gem/http-2#lib/http/2/stream.rb:675
   def stream_error(error = T.unsafe(nil), msg: T.unsafe(nil)); end
 
   # HTTP 2.0 Stream States
@@ -1526,7 +1526,7 @@ class HTTP2::Stream
   # `---------------------->|        |<----------------------'
   #                         +--------+
   #
-  # pkg:gem/http-2#lib/http/2/stream.rb:348
+  # pkg:gem/http-2#lib/http/2/stream.rb:344
   def transition(frame, sending); end
 end
 
