@@ -2,7 +2,7 @@
   "settings": {},
   "rules": [
     {
-      "patterns": ["^\/worlds$"],
+      "patterns": ["^\/home$", "^\/worlds$"],
       "properties": {
         "presentation": "replace_root"
       }
