@@ -76,6 +76,7 @@ class PostComposerTest < ApplicationSystemTestCase
       find("button[aria-label='shared with #{other_friend.name} without a notification']").click
       click_button "close"
     end
+    assert_no_selector "dialog[open]", visible: :all
 
     assert_selector "label", exact_text: "on by default"
     within(find("[data-slot='field-set']", text: "but not with...")) do
