@@ -47,6 +47,7 @@ Rails.application.routes.draw do
   end
   resource :account_time_zone, path: "/account/time_zone", only: :update
   resource :account_app_visits, path: "/account/app_visits", only: :create
+  post "/account/notifications/reconcile", to: "account_notifications#reconcile"
   resource :account_email_address_confirmation,
     path: "/account/email_address_confirmation",
     only: [ :show, :create ] do
