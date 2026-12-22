@@ -58,7 +58,7 @@ class Components::WorldInvitationAlert < Components::Base
               end
             end
 
-            div(class: "flex flex-col gap-3") do
+            dialog_content.scrollbody(class: "flex flex-col gap-3") do
               p(class: "text-sm text-muted-foreground") do
                 "pick the world you'd like to invite #{@recipient.name} to:"
               end

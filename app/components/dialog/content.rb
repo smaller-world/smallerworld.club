@@ -89,6 +89,17 @@ class Components::Dialog::Content < Components::Base
     render Components::Dialog::Header.new(**attributes, &content)
   end
 
+  sig { params(attributes: T.untyped, content: T.proc.void).void }
+  def scrollbody(**attributes, &content)
+    div(
+      **mix(
+        { class: "dialog-scrollbody", data: { slot: "dialog-scrollbody" } },
+        attributes,
+      ),
+      &content
+    )
+  end
+
   sig do
     params(
       show_close_button: T::Boolean,

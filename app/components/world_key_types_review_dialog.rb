@@ -20,24 +20,36 @@ class Components::WorldKeyTypesReviewDialog < Components::Base
           header.title do
             "introducing key types!"
           end
-          header.description do
-            "when i made smaller world, i had this cute idea of giving each of my friends a " \
-              "key to my inner world."
-          end
-          header.description do
-            "but as my world grew, i realized that (1) i actually have different types of " \
-              "friends that i share different things with, and (2) i have perception anxiety :P"
-          end
-          header.description do
-            "so to really share and be myself, i needed to be able to give different friends " \
-            "different types of keys to my world. so that's why i made key types!*"
-          end
-          header.description(class: "text-xs") do
-            "*also shoutout to isabel for giving me feedback telling me that she missed key types"
-          end
         end
+        content.scrollbody(class: "flex flex-col gap-6") do
+          key_types_introduction
+          Components::WorldKeyTypesReviewForm(review: @review)
+        end
+      end
+    end
+  end
 
-        Components::WorldKeyTypesReviewForm(review: @review)
+  private
+
+  # == Helpers ==
+
+  sig { void }
+  def key_types_introduction
+    div(class: "flex flex-col gap-1.5 text-muted-foreground") do
+      p do
+        "when i made smaller world, i had this cute idea of giving each of my friends a " \
+          "key to my inner world."
+      end
+      p do
+        "but as my world grew, i realized that (1) i actually have different types of " \
+          "friends that i share different things with, and (2) i have perception anxiety :P"
+      end
+      p do
+        "so to really share and be myself, i needed to be able to give different friends " \
+        "different types of keys to my world. so that's why i made key types!*"
+      end
+      p(class: "text-xs") do
+        "*also shoutout to isabel for giving me feedback telling me that she missed key types"
       end
     end
   end

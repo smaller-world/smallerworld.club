@@ -485,16 +485,16 @@ class Components::PostForm < Components::Base
                 "share this post with..."
               end
             end
-            sharing_dialog_content
+            sharing_dialog_body(dialog_content)
           end
         end
       end
     end
   end
 
-  sig { void }
-  def sharing_dialog_content
-    div(class: "flex flex-col gap-4") do
+  sig { params(dialog_content: Components::Dialog::Content).void }
+  def sharing_dialog_body(dialog_content)
+    dialog_content.scrollbody(class: "flex flex-col gap-4") do
       Components::Field(orientation: :horizontal, class: "px-4") do |field|
         field.label(
           for: "post_form_notify_by_default_mirror",

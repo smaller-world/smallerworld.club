@@ -92,7 +92,7 @@ class Components::WorldEnableNotificationsAlert < Components::Base
               "enable notifications in app settings"
             end
           end
-          div(class: "flex flex-col gap-4") do
+          dialog_content.scrollbody(class: "space-y-4") do
             div(class: "hidden with-app-settings-bridge:flex flex-col gap-2 my-4") do
               Components::Button(size: :lg, class: "self-center", data: {
                 controller: "app-settings-bridge",
