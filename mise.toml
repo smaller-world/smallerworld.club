@@ -75,7 +75,7 @@ alias = "srb"
 [tasks."audit:ruby"]
 description = "Scan Ruby dependencies and code for security issues"
 run = [
-  "bin/bundler-audit check --ignore CVE-2026-85396",
+  "bin/bundler-audit check --ignore CVE-2026-152881",
   "bin/brakeman --no-pager",
 ]
 

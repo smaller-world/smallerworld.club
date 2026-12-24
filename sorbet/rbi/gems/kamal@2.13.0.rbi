@@ -21,49 +21,49 @@ class Kamal::Cli::Accessory < ::Kamal::Cli::Base
   # pkg:gem/kamal#lib/kamal/cli/accessory.rb:6
   def boot(name, prepare: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:134
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:136
   def details(name); end
 
   # pkg:gem/kamal#lib/kamal/cli/accessory.rb:63
   def directories(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:150
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:152
   def exec(name, *cmd); end
 
   # pkg:gem/kamal#lib/kamal/cli/main.rb:237
   def help(command = T.unsafe(nil), subcommand = T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:200
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:202
   def logs(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:224
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:230
   def pull_image(name); end
 
   # pkg:gem/kamal#lib/kamal/cli/accessory.rb:78
   def reboot(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:237
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:243
   def remove(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:250
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:256
   def remove_container(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:262
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:268
   def remove_image(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:274
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:280
   def remove_service_directory(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:126
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:128
   def restart(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:93
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:95
   def start(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:109
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:111
   def stop(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:287
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:293
   def upgrade(name); end
 
   # pkg:gem/kamal#lib/kamal/cli/accessory.rb:44
@@ -71,19 +71,28 @@ class Kamal::Cli::Accessory < ::Kamal::Cli::Base
 
   private
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:321
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:351
   def accessory_hosts(accessory); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:313
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:343
   def error_on_missing_accessory(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:332
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:362
   def prepare(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:325
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:355
   def remove_accessory(name); end
 
-  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:304
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:322
+  def remove_superseded_images(name, image_ids); end
+
+  # Read the image the accessory is on before its container goes, so the old
+  # image can be removed once the new one is up.
+  #
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:312
+  def superseded_image_ids(name); end
+
+  # pkg:gem/kamal#lib/kamal/cli/accessory.rb:334
   def with_accessory(name); end
 end
 
@@ -116,28 +125,28 @@ class Kamal::Cli::App < ::Kamal::Cli::Base
   # pkg:gem/kamal#lib/kamal/cli/app.rb:194
   def images; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:254
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:256
   def live; end
 
   # pkg:gem/kamal#lib/kamal/cli/app.rb:207
   def logs; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:265
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:267
   def maintenance; end
 
   # pkg:gem/kamal#lib/kamal/cli/app.rb:244
   def remove; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:306
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:308
   def remove_app_directories; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:276
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:278
   def remove_container(version); end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:286
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:288
   def remove_containers; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:296
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:298
   def remove_images; end
 
   # pkg:gem/kamal#lib/kamal/cli/app.rb:171
@@ -149,27 +158,27 @@ class Kamal::Cli::App < ::Kamal::Cli::Base
   # pkg:gem/kamal#lib/kamal/cli/app.rb:63
   def stop; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:317
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:319
   def version; end
 
   private
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:344
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:346
   def current_running_version(host: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:365
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:367
   def host_boot_groups; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:326
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:328
   def hosts_removing_all_roles; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:330
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:332
   def using_version(new_version); end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:353
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:355
   def version_or_latest; end
 
-  # pkg:gem/kamal#lib/kamal/cli/app.rb:357
+  # pkg:gem/kamal#lib/kamal/cli/app.rb:359
   def with_lock_if_stopping; end
 end
 
@@ -368,82 +377,88 @@ class Kamal::Cli::Base < ::Thor
 
   private
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:135
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:141
   def acquire_lock; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:150
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:156
   def acquire_lock_with_wait; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:215
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:221
   def capture_lock_status; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:269
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:275
   def command; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:125
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:131
   def confirming(question); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:310
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:321
   def ensure_docker_installed; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:295
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:306
   def ensure_run_directory; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:201
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:207
   def execute_lock_acquire(message); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:208
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:214
   def execute_lock_release; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:287
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:298
   def first_invocation; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:52
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:58
   def initialize_commander; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:87
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:93
   def modify(lock: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:256
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:262
   def on(*args, &block); end
 
   # pkg:gem/kamal#lib/kamal/cli/base.rb:48
   def options_with_subcommand_class_options; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:262
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:268
   def pre_connect_if_required; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:78
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:84
   def print_runtime; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:193
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:199
   def raise_if_locked; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:186
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:192
   def release_lock; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:291
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:302
   def reset_invocation(cli_class); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:224
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:230
   def run_hook(hook, **extra_details); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:93
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:99
   def say(message = T.unsafe(nil), *_arg1); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:280
+  # Class options given after a subcommand (`kamal app exec --skip-hooks ...`) are only in the
+  # subcommand class options, so check those too.
+  #
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:54
+  def skip_hooks?; end
+
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:286
   def subcommand; end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:301
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:312
   def with_env(env); end
 
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:104
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:110
   def with_lock; end
 
   # Raw output is written straight to stdout for piping, so silence SSHKit's
   # command echoing that would otherwise corrupt the byte stream.
   #
-  # pkg:gem/kamal#lib/kamal/cli/base.rb:100
+  # pkg:gem/kamal#lib/kamal/cli/base.rb:106
   def with_raw_output(raw, &block); end
 
   class << self
@@ -823,7 +838,7 @@ end
 
 # pkg:gem/kamal#lib/kamal/cli/secrets.rb:1
 class Kamal::Cli::Secrets < ::Kamal::Cli::Base
-  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:22
+  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:17
   def extract(name, secrets); end
 
   # pkg:gem/kamal#lib/kamal/cli/secrets.rb:7
@@ -832,15 +847,15 @@ class Kamal::Cli::Secrets < ::Kamal::Cli::Base
   # pkg:gem/kamal#lib/kamal/cli/main.rb:258
   def help(command = T.unsafe(nil), subcommand = T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:32
+  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:27
   def print; end
 
   private
 
-  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:39
+  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:34
   def initialize_adapter(adapter); end
 
-  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:43
+  # pkg:gem/kamal#lib/kamal/cli/secrets.rb:38
   def return_or_puts(value, inline: T.unsafe(nil)); end
 end
 
@@ -1112,13 +1127,16 @@ class Kamal::Commands::Accessory < ::Kamal::Commands::Base
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def cmd(*_arg0, **_arg1, &_arg2); end
 
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:112
+  def current_image_id; end
+
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def directories(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:110
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:122
   def ensure_env_directory; end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:88
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:90
   def ensure_local_file_present(local_file); end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
@@ -1127,23 +1145,23 @@ class Kamal::Commands::Accessory < ::Kamal::Commands::Base
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def env_directory(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:57
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:59
   def execute_in_existing_container(*command, interactive: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:76
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:78
   def execute_in_existing_container_over_ssh(*command); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:64
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:66
   def execute_in_new_container(*command, interactive: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:80
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:82
   def execute_in_new_container_over_ssh(*command); end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def files(*_arg0, **_arg1, &_arg2); end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:50
-  def follow_logs(timestamps: T.unsafe(nil), grep: T.unsafe(nil), grep_options: T.unsafe(nil)); end
+  def follow_logs(host:, timestamps: T.unsafe(nil), since: T.unsafe(nil), lines: T.unsafe(nil), grep: T.unsafe(nil), grep_options: T.unsafe(nil)); end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def hosts(*_arg0, **_arg1, &_arg2); end
@@ -1175,19 +1193,25 @@ class Kamal::Commands::Accessory < ::Kamal::Commands::Base
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def publish_args(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:94
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:96
   def pull_image; end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def registry(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:102
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:104
   def remove_container; end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:106
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:108
   def remove_image; end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:98
+  # Refuses while any container still references it, so nothing has to compare
+  # the old image against the new one.
+  #
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:118
+  def remove_image_id(image_id); end
+
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:100
   def remove_service_directory; end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
@@ -1196,8 +1220,8 @@ class Kamal::Commands::Accessory < ::Kamal::Commands::Base
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:15
   def run(host: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:84
-  def run_over_ssh(command); end
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:86
+  def run_over_ssh(command, host: T.unsafe(nil)); end
 
   # pkg:gem/kamal#lib/kamal/commands/accessory.rb:5
   def running_proxy?(*_arg0, **_arg1, &_arg2); end
@@ -1222,7 +1246,7 @@ class Kamal::Commands::Accessory < ::Kamal::Commands::Base
 
   private
 
-  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:115
+  # pkg:gem/kamal#lib/kamal/commands/accessory.rb:127
   def service_filter; end
 end
 
@@ -1416,7 +1440,7 @@ end
 # pkg:gem/kamal#lib/kamal/commands/app/logging.rb:1
 module Kamal::Commands::App::Logging
   # pkg:gem/kamal#lib/kamal/commands/app/logging.rb:9
-  def follow_logs(host:, container_id: T.unsafe(nil), timestamps: T.unsafe(nil), lines: T.unsafe(nil), grep: T.unsafe(nil), grep_options: T.unsafe(nil)); end
+  def follow_logs(host:, container_id: T.unsafe(nil), timestamps: T.unsafe(nil), since: T.unsafe(nil), lines: T.unsafe(nil), grep: T.unsafe(nil), grep_options: T.unsafe(nil)); end
 
   # pkg:gem/kamal#lib/kamal/commands/app/logging.rb:2
   def logs(container_id: T.unsafe(nil), timestamps: T.unsafe(nil), since: T.unsafe(nil), lines: T.unsafe(nil), grep: T.unsafe(nil), grep_options: T.unsafe(nil)); end
@@ -1671,150 +1695,157 @@ class Kamal::Commands::Builder < ::Kamal::Commands::Base
   def validate_image(*_arg0, **_arg1, &_arg2); end
 end
 
-# pkg:gem/kamal#lib/kamal/commands/builder/base.rb:1
+# pkg:gem/kamal#lib/kamal/commands/builder/base.rb:3
 class Kamal::Commands::Builder::Base < ::Kamal::Commands::Base
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def arches(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def args(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:6
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:8
   def argumentize(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:47
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:49
   def build_context; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:43
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:45
   def build_options; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def cache_from(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def cache_to(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:13
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:15
   def clean; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def docker_driver?(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def dockerfile(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def driver(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:60
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:62
   def first_mirror; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:33
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:35
   def info; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:39
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:41
   def inspect_builder; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def local_arches(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:64
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:66
   def login_to_registry_locally?; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def pack?(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def pack_builder(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def pack_buildpacks(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def provenance(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:29
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:31
   def pull; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:17
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:19
   def push(export_action = T.unsafe(nil), tag_as_dirty: T.unsafe(nil), no_cache: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:68
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:70
   def push_env; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def remote(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def remote_arches(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def sbom(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def secrets(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def ssh(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:7
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:9
   def target(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:51
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:53
   def validate_image; end
 
   private
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:94
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:96
   def build_args; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:83
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:85
   def build_cache; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:102
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:104
   def build_dockerfile; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:90
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:92
   def build_labels; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:98
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:100
   def build_secrets; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:114
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:116
   def build_ssh; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:73
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:75
   def build_tag_names(tag_as_dirty: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:79
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:81
   def build_tag_options(tag_as_dirty: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:110
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:112
   def build_target; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:126
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:128
   def builder_config; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:118
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:120
   def builder_provenance; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:122
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:124
   def builder_sbom; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:134
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:136
   def driver_options; end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:140
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:142
   def platform_options(arches); end
 
-  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:130
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:132
   def registry_config; end
+
+  # Buildx caches registry credentials on the builder, so a builder must not
+  # be shared between registry accounts. The digest is an identifier, not a
+  # secret: the name reveals which account an app pushes to.
+  #
+  # pkg:gem/kamal#lib/kamal/commands/builder/base.rb:149
+  def registry_digest; end
 end
 
-# pkg:gem/kamal#lib/kamal/commands/builder/base.rb:2
+# pkg:gem/kamal#lib/kamal/commands/builder/base.rb:4
 class Kamal::Commands::Builder::Base::BuilderError < ::StandardError; end
 
-# pkg:gem/kamal#lib/kamal/commands/builder/base.rb:4
+# pkg:gem/kamal#lib/kamal/commands/builder/base.rb:6
 Kamal::Commands::Builder::Base::ENDPOINT_DOCKER_HOST_INSPECT = T.let(T.unsafe(nil), String)
 
 # pkg:gem/kamal#lib/kamal/commands/builder/clone.rb:1
@@ -2176,6 +2207,9 @@ class Kamal::Commands::Prune < ::Kamal::Commands::Base
   # pkg:gem/kamal#lib/kamal/commands/prune.rb:28
   def active_image_list; end
 
+  # pkg:gem/kamal#lib/kamal/commands/prune.rb:39
+  def destination_filter; end
+
   # pkg:gem/kamal#lib/kamal/commands/prune.rb:35
   def service_filter; end
 
@@ -2185,19 +2219,19 @@ end
 
 # pkg:gem/kamal#lib/kamal/commands/registry.rb:1
 class Kamal::Commands::Registry < ::Kamal::Commands::Base
-  # pkg:gem/kamal#lib/kamal/commands/registry.rb:35
+  # pkg:gem/kamal#lib/kamal/commands/registry.rb:33
   def local?; end
 
   # pkg:gem/kamal#lib/kamal/commands/registry.rb:2
-  def login(registry_config: T.unsafe(nil)); end
+  def login(password_file:, registry_config: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/registry.rb:13
+  # pkg:gem/kamal#lib/kamal/commands/registry.rb:11
   def logout(registry_config: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/commands/registry.rb:28
+  # pkg:gem/kamal#lib/kamal/commands/registry.rb:26
   def remove; end
 
-  # pkg:gem/kamal#lib/kamal/commands/registry.rb:19
+  # pkg:gem/kamal#lib/kamal/commands/registry.rb:17
   def setup(registry_config: T.unsafe(nil)); end
 end
 
@@ -2218,46 +2252,46 @@ class Kamal::Configuration
   include ::Kamal::Configuration::Validation
   extend ::Kamal::Configuration::Validation::ClassMethods
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:54
+  # pkg:gem/kamal#lib/kamal/configuration.rb:55
   def initialize(raw_config, destination: T.unsafe(nil), version: T.unsafe(nil), validate: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:101
+  # pkg:gem/kamal#lib/kamal/configuration.rb:102
   def abbreviated_version; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:196
+  # pkg:gem/kamal#lib/kamal/configuration.rb:197
   def absolute_image; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def accessories; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:128
+  # pkg:gem/kamal#lib/kamal/configuration.rb:129
   def accessory(name); end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def aliases; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:132
+  # pkg:gem/kamal#lib/kamal/configuration.rb:133
   def all_hosts; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:160
+  # pkg:gem/kamal#lib/kamal/configuration.rb:161
   def allow_empty_roles?; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:256
+  # pkg:gem/kamal#lib/kamal/configuration.rb:257
   def app_directory; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:144
+  # pkg:gem/kamal#lib/kamal/configuration.rb:145
   def app_hosts; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:252
+  # pkg:gem/kamal#lib/kamal/configuration.rb:253
   def apps_directory; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:12
   def argumentize(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:276
+  # pkg:gem/kamal#lib/kamal/configuration.rb:277
   def asset_path; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:264
+  # pkg:gem/kamal#lib/kamal/configuration.rb:265
   def assets_directory; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
@@ -2266,61 +2300,61 @@ class Kamal::Configuration
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def builder; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:236
+  # pkg:gem/kamal#lib/kamal/configuration.rb:237
   def deploy_timeout; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:14
   def destination; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:240
+  # pkg:gem/kamal#lib/kamal/configuration.rb:241
   def drain_timeout; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def env; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:260
+  # pkg:gem/kamal#lib/kamal/configuration.rb:261
   def env_directory; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:292
+  # pkg:gem/kamal#lib/kamal/configuration.rb:293
   def env_tag(name); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:284
+  # pkg:gem/kamal#lib/kamal/configuration.rb:285
   def env_tags; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:280
+  # pkg:gem/kamal#lib/kamal/configuration.rb:281
   def error_pages_path; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:296
+  # pkg:gem/kamal#lib/kamal/configuration.rb:297
   def hooks_output_for(hook); end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:11
   def hooks_path; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:140
+  # pkg:gem/kamal#lib/kamal/configuration.rb:141
   def host_accessories(host); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:136
+  # pkg:gem/kamal#lib/kamal/configuration.rb:137
   def host_roles(host); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:180
+  # pkg:gem/kamal#lib/kamal/configuration.rb:181
   def image; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:11
   def labels(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:200
+  # pkg:gem/kamal#lib/kamal/configuration.rb:201
   def latest_image; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:204
+  # pkg:gem/kamal#lib/kamal/configuration.rb:205
   def latest_tag; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def logging; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:228
+  # pkg:gem/kamal#lib/kamal/configuration.rb:229
   def logging_args; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:112
+  # pkg:gem/kamal#lib/kamal/configuration.rb:113
   def minimum_version; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:12
@@ -2329,67 +2363,67 @@ class Kamal::Configuration
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def output; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:148
+  # pkg:gem/kamal#lib/kamal/configuration.rb:149
   def primary_host; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:156
+  # pkg:gem/kamal#lib/kamal/configuration.rb:157
   def primary_role; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:152
+  # pkg:gem/kamal#lib/kamal/configuration.rb:153
   def primary_role_name; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def proxy; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:172
+  # pkg:gem/kamal#lib/kamal/configuration.rb:173
   def proxy_accessories; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def proxy_boot; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:176
+  # pkg:gem/kamal#lib/kamal/configuration.rb:177
   def proxy_hosts; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:168
+  # pkg:gem/kamal#lib/kamal/configuration.rb:169
   def proxy_role_names; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:164
+  # pkg:gem/kamal#lib/kamal/configuration.rb:165
   def proxy_roles; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:187
+  # pkg:gem/kamal#lib/kamal/configuration.rb:188
   def proxy_run(host); end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:14
   def raw_config; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:232
+  # pkg:gem/kamal#lib/kamal/configuration.rb:233
   def readiness_delay; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def registry; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:192
+  # pkg:gem/kamal#lib/kamal/configuration.rb:193
   def repository; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:212
+  # pkg:gem/kamal#lib/kamal/configuration.rb:213
   def require_destination?; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:216
+  # pkg:gem/kamal#lib/kamal/configuration.rb:217
   def retain_containers; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:124
+  # pkg:gem/kamal#lib/kamal/configuration.rb:125
   def role(name); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:120
+  # pkg:gem/kamal#lib/kamal/configuration.rb:121
   def roles; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:248
+  # pkg:gem/kamal#lib/kamal/configuration.rb:249
   def run_directory; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:14
   def secrets; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:272
+  # pkg:gem/kamal#lib/kamal/configuration.rb:273
   def secrets_path; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
@@ -2398,10 +2432,10 @@ class Kamal::Configuration
   # pkg:gem/kamal#lib/kamal/configuration.rb:11
   def service(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:116
+  # pkg:gem/kamal#lib/kamal/configuration.rb:117
   def service_and_destination; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:208
+  # pkg:gem/kamal#lib/kamal/configuration.rb:209
   def service_with_version; end
 
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
@@ -2410,255 +2444,270 @@ class Kamal::Configuration
   # pkg:gem/kamal#lib/kamal/configuration.rb:15
   def sshkit; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:244
+  # pkg:gem/kamal#lib/kamal/configuration.rb:245
   def stop_timeout; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:305
+  # pkg:gem/kamal#lib/kamal/configuration.rb:306
   def to_h; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:97
+  # pkg:gem/kamal#lib/kamal/configuration.rb:98
   def version; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:93
+  # pkg:gem/kamal#lib/kamal/configuration.rb:94
   def version=(version); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:220
+  # pkg:gem/kamal#lib/kamal/configuration.rb:221
   def volume_args; end
 
   private
 
   # Will raise ArgumentError if any required config keys are missing
   #
-  # pkg:gem/kamal#lib/kamal/configuration.rb:325
+  # pkg:gem/kamal#lib/kamal/configuration.rb:326
   def ensure_destination_if_required; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:408
+  # pkg:gem/kamal#lib/kamal/configuration.rb:409
   def ensure_local_registry_remote_builder_has_ssh_url; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:418
+  # pkg:gem/kamal#lib/kamal/configuration.rb:419
   def ensure_no_conflicting_proxy_runs; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:383
+  # pkg:gem/kamal#lib/kamal/configuration.rb:384
   def ensure_no_traefik_reboot_hooks; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:393
+  # pkg:gem/kamal#lib/kamal/configuration.rb:394
   def ensure_one_host_for_ssl_roles; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:333
+  # pkg:gem/kamal#lib/kamal/configuration.rb:334
   def ensure_required_keys_present; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:377
+  # pkg:gem/kamal#lib/kamal/configuration.rb:378
   def ensure_retain_containers_valid; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:399
+  # pkg:gem/kamal#lib/kamal/configuration.rb:400
   def ensure_unique_hosts_for_ssl_roles; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:435
+  # pkg:gem/kamal#lib/kamal/configuration.rb:436
   def ensure_valid_hooks_output!; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:369
+  # pkg:gem/kamal#lib/kamal/configuration.rb:370
   def ensure_valid_kamal_version; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:363
+  # pkg:gem/kamal#lib/kamal/configuration.rb:364
   def ensure_valid_service_name; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:450
+  # pkg:gem/kamal#lib/kamal/configuration.rb:451
   def git_version; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:427
+  # pkg:gem/kamal#lib/kamal/configuration.rb:428
   def proxy_runs(host); end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:431
+  # pkg:gem/kamal#lib/kamal/configuration.rb:432
   def role_names; end
 
-  # pkg:gem/kamal#lib/kamal/configuration.rb:444
+  # pkg:gem/kamal#lib/kamal/configuration.rb:445
   def validate_hooks_output_level!(level, hook = T.unsafe(nil)); end
 
   class << self
     # pkg:gem/kamal#lib/kamal/configuration.rb:20
     def create_from(config_file:, destination: T.unsafe(nil), version: T.unsafe(nil)); end
 
-    # pkg:gem/kamal#lib/kamal/configuration.rb:28
+    # pkg:gem/kamal#lib/kamal/configuration.rb:26
     def load_raw_config(config_file:, destination: T.unsafe(nil)); end
 
     private
 
-    # pkg:gem/kamal#lib/kamal/configuration.rb:49
+    # pkg:gem/kamal#lib/kamal/configuration.rb:50
     def destination_config_file(base_config_file, destination); end
 
-    # pkg:gem/kamal#lib/kamal/configuration.rb:37
+    # pkg:gem/kamal#lib/kamal/configuration.rb:38
     def load_config_file(file); end
 
-    # pkg:gem/kamal#lib/kamal/configuration.rb:33
+    # pkg:gem/kamal#lib/kamal/configuration.rb:34
     def load_config_files(*files); end
   end
 end
 
-# pkg:gem/kamal#lib/kamal/configuration/accessory.rb:1
+# pkg:gem/kamal#lib/kamal/configuration/accessory.rb:3
 class Kamal::Configuration::Accessory
   include ::Kamal::Configuration::Validation
   extend ::Kamal::Configuration::Validation::ClassMethods
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:10
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:12
   def initialize(name, config:); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:6
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:8
   def argumentize(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:112
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:113
   def cmd; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:88
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:89
   def directories; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:8
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:10
   def env; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:60
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:61
   def env_args; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:64
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:65
   def env_directory; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:76
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:77
   def files; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:34
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:37
   def hosts; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:30
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:33
   def image; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:56
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:57
   def label_args; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:52
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:53
   def labels; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:8
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:10
   def name; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:44
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:45
   def network_args; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:104
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:105
   def option_args; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:6
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:8
   def optionize(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:38
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:41
   def port; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:8
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:10
   def proxy; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:48
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:49
   def publish_args; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:8
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:10
   def registry; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:108
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:109
   def restart_policy; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:116
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:117
   def running_proxy?; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:68
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:69
   def secrets_io; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:72
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:73
   def secrets_path; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:26
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:29
   def service_name; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:100
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:101
   def volume_args; end
 
   private
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:227
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:234
   def absolute_path?(path); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:121
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:122
   def accessory_config; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:121
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:122
   def config; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:145
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:146
   def default_labels; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:176
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:183
   def docker_options; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:273
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:288
+  def ensure_bound_publish(port_config, key); end
+
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:280
+  def ensure_valid_port; end
+
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:317
   def ensure_valid_roles; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:219
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:226
   def expand_host_path(host_path); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:223
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:230
   def expand_host_path_for_volume(host_path); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:149
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:150
   def expand_local_file(local_file); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:168
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:175
   def expand_remote_file(remote_file); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:259
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:266
   def extract_hosts_from_config_with_tag(tag); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:235
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:242
   def hosts_from_host; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:239
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:246
   def hosts_from_hosts; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:243
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:250
   def hosts_from_roles; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:251
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:258
   def hosts_from_tags; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:123
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:124
   def initialize_env; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:130
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:131
   def initialize_proxy; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:138
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:139
   def initialize_registry; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:269
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:276
   def network; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:193
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:200
   def parse_path_config(config, default_mode:); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:184
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:191
   def path_volumes(paths); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:164
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:158
   def read_dynamic_file(local_file); end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:180
+  # Render with a per-call ENV constant so parallel host threads cannot
+  # clobber process-global ENV (SSHKit runs on(hosts) in :parallel).
+  #
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:164
+  def render_dynamic_erb(template); end
+
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:310
+  def require_bind_host!(port_config, key); end
+
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:187
   def restart_policy_option; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:231
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:238
   def service_data_directory; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:172
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:179
   def specific_volumes; end
 
-  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:157
-  def with_env_loaded; end
+  # pkg:gem/kamal#lib/kamal/configuration/accessory.rb:303
+  def valid_ip?(str); end
 end
 
-# pkg:gem/kamal#lib/kamal/configuration/accessory.rb:4
+# pkg:gem/kamal#lib/kamal/configuration/accessory.rb:6
 Kamal::Configuration::Accessory::DEFAULT_NETWORK = T.let(T.unsafe(nil), String)
 
 # pkg:gem/kamal#lib/kamal/configuration/alias.rb:1
@@ -4136,6 +4185,12 @@ class Kamal::Secrets::Adapters::Base
 
   private
 
+  # Runs the command directly, without a shell, and returns its output, setting $? like backticks.
+  # Pass credentials through env so they never appear in a process's command line.
+  #
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/base.rb:36
+  def capture_command(*argv, env: T.unsafe(nil)); end
+
   # pkg:gem/kamal#lib/kamal/secrets/adapters/base.rb:26
   def check_dependencies!; end
 
@@ -4153,10 +4208,10 @@ end
 class Kamal::Secrets::Adapters::Bitwarden < ::Kamal::Secrets::Adapters::Base
   private
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:73
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:72
   def check_dependencies!; end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:77
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:76
   def cli_installed?; end
 
   # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:24
@@ -4172,7 +4227,7 @@ class Kamal::Secrets::Adapters::Bitwarden < ::Kamal::Secrets::Adapters::Base
   def login(account); end
 
   # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:67
-  def run_command(command, session: T.unsafe(nil), raw: T.unsafe(nil)); end
+  def run_command(*command, session: T.unsafe(nil), raw: T.unsafe(nil)); end
 
   # pkg:gem/kamal#lib/kamal/secrets/adapters/bitwarden.rb:63
   def signedin?(account); end
@@ -4359,40 +4414,46 @@ class Kamal::Secrets::Adapters::OnePassword < ::Kamal::Secrets::Adapters::Base
 
   private
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:96
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:105
   def check_dependencies!; end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:100
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:109
   def cli_installed?; end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:39
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:48
   def fetch_all_secrets(from:, account:, session:); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:18
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:27
   def fetch_secrets(secrets, from:, account:, session:); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:26
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:35
   def fetch_specified_secrets(secrets, from:, account:, session:); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:75
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:84
   def fields_map(fields_json); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:13
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:22
   def loggedin?(account); end
 
   # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:5
   def login(account); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:83
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:92
   def op_item_get(vault, item, account:, session:, fields: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:51
+  # `op signin` prints the session as a shell export, e.g. `export OP_SESSION_<id>="<token>"`.
+  # Keep it as env for subsequent `op` calls rather than passing it as `--session` on the command line.
+  #
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:16
+  def session_env(signin_output); end
+
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:60
   def to_options(**options); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:69
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:78
   def vault_items(from); end
 
-  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:55
+  # pkg:gem/kamal#lib/kamal/secrets/adapters/one_password.rb:64
   def vaults_items_fields(secrets); end
 end
 
@@ -4497,57 +4558,65 @@ module Kamal::Utils
 
   # Return a list of escaped shell arguments using the same named argument against the passed attributes (hash or array).
   #
-  # pkg:gem/kamal#lib/kamal/utils.rb:9
+  # pkg:gem/kamal#lib/kamal/utils.rb:15
   def argumentize(argument, attributes, sensitive: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/utils.rb:95
+  # pkg:gem/kamal#lib/kamal/utils.rb:102
   def docker_arch; end
 
-  # pkg:gem/kamal#lib/kamal/utils.rb:66
+  # pkg:gem/kamal#lib/kamal/utils.rb:72
   def escape_ascii_shell_value(value); end
 
   # Escape a value to make it safe for shell use.
   #
-  # pkg:gem/kamal#lib/kamal/utils.rb:60
+  # pkg:gem/kamal#lib/kamal/utils.rb:66
   def escape_shell_value(value); end
 
   # Apply a list of host or role filters, including wildcard matches
   #
-  # pkg:gem/kamal#lib/kamal/utils.rb:73
+  # pkg:gem/kamal#lib/kamal/utils.rb:80
   def filter_specific_items(filters, items); end
 
   # Flattens a one-to-many structure into an array of two-element arrays each containing a key-value pair
   #
-  # pkg:gem/kamal#lib/kamal/utils.rb:35
+  # pkg:gem/kamal#lib/kamal/utils.rb:41
   def flatten_args(args); end
 
-  # pkg:gem/kamal#lib/kamal/utils.rb:91
+  # pkg:gem/kamal#lib/kamal/utils.rb:98
   def join_commands(commands); end
 
-  # pkg:gem/kamal#lib/kamal/utils.rb:107
+  # pkg:gem/kamal#lib/kamal/utils.rb:114
   def older_version?(version, other_version); end
 
   # Returns a list of shell-dashed option arguments. If the value is true, it's treated like a value-less option.
   #
-  # pkg:gem/kamal#lib/kamal/utils.rb:24
+  # pkg:gem/kamal#lib/kamal/utils.rb:30
   def optionize(args, with: T.unsafe(nil), escape: T.unsafe(nil)); end
 
-  # pkg:gem/kamal#lib/kamal/utils.rb:46
+  # pkg:gem/kamal#lib/kamal/utils.rb:52
   def redacted(value); end
 
   # Marks sensitive values for redaction in logs and human-visible output.
   # Pass `redaction:` to change the default `"[REDACTED]"` redaction, e.g.
   # `sensitive "#{arg}=#{secret}", redaction: "#{arg}=xxxx"
   #
-  # pkg:gem/kamal#lib/kamal/utils.rb:42
+  # pkg:gem/kamal#lib/kamal/utils.rb:48
   def sensitive(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/utils.rb:87
+  # pkg:gem/kamal#lib/kamal/utils.rb:94
   def stable_sort!(elements, &block); end
 end
 
 # pkg:gem/kamal#lib/kamal/utils.rb:6
 Kamal::Utils::DOLLAR_SIGN_WITHOUT_SHELL_EXPANSION_REGEX = T.let(T.unsafe(nil), Regexp)
+
+# String#dump escapes a '#' that precedes '{', '$' or '@' with a backslash. A shell
+# keeps that backslash inside double quotes, so strip it, leaving any escaped
+# backslashes before it alone. For example, dump turns '#{x}' into '"\#{x}"';
+# this removes only the backslash before #, producing '"#{x}"'.
+#
+# pkg:gem/kamal#lib/kamal/utils.rb:12
+Kamal::Utils::DUMP_ESCAPED_INTERPOLATION_HASH_REGEX = T.let(T.unsafe(nil), Regexp)
 
 # pkg:gem/kamal#lib/kamal/utils/sensitive.rb:4
 class Kamal::Utils::Sensitive
@@ -4577,15 +4646,9 @@ end
 # pkg:gem/kamal#lib/kamal/version.rb:2
 Kamal::VERSION = T.let(T.unsafe(nil), String)
 
-class Net::SSH::Service::Forward
-  include ::NetSshForwardingNoPuts
-end
-
-# Avoid net-ssh debug, until https://github.com/net-ssh/net-ssh/pull/953 is merged
-#
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:212
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:225
 module NetSshForwardingNoPuts
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:213
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:226
   def puts(*_arg0); end
 end
 
@@ -4602,8 +4665,13 @@ class SSHKit::Backend::Abstract
   # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:18
   def capture_with_pretty_json(*args, **kwargs); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:22
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:35
   def puts_by_host(host, output, type: T.unsafe(nil), quiet: T.unsafe(nil), raw: T.unsafe(nil)); end
+
+  # The password goes through a private file so it never appears in a process's command line
+  #
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:23
+  def registry_login(registry_config = T.unsafe(nil)); end
 end
 
 # Our execution pattern is for the CLI execute args lists returned
@@ -4613,29 +4681,29 @@ end
 # Support this by using kwargs for CLI options and merging with the
 # args-extracted options.
 #
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:40
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:53
 module SSHKit::Backend::Abstract::CommandEnvMerge
   private
 
   # Destructure options to pluck out env for merge
   #
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:53
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:66
   def build_command(args, env: T.unsafe(nil), **options); end
 
   # Override to merge options returned by commands in the args list with
   # options passed by the CLI and pass them along as kwargs.
   #
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:45
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:58
   def command(args, options); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:58
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:71
   def default_command_options; end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:62
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:75
   def env_for(env); end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:73
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:86
 class SSHKit::Backend::Netssh < ::SSHKit::Backend::Abstract
   include ::SSHKit::Backend::Netssh::DnsRetriableConnection
   include ::SSHKit::Backend::Netssh::LimitConcurrentStartsInstance
@@ -4644,83 +4712,83 @@ class SSHKit::Backend::Netssh < ::SSHKit::Backend::Abstract
   extend ::SSHKit::Backend::Netssh::DnsRetriable
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:69
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:82
 class SSHKit::Backend::Netssh::Configuration
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:70
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:83
   def dns_retries; end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:70
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:83
   def dns_retries=(_arg0); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:70
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:83
   def max_concurrent_starts; end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:70
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:83
   def max_concurrent_starts=(_arg0); end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:131
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:144
 module SSHKit::Backend::Netssh::ConnectSsh
   private
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:133
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:146
   def connect_ssh(*_arg0, **_arg1, &_arg2); end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:74
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:87
 module SSHKit::Backend::Netssh::DnsRetriable
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:80
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:93
   def with_dns_retry(hostname, retries: T.unsafe(nil), base: T.unsafe(nil), max_sleep: T.unsafe(nil), jitter: T.unsafe(nil)); end
 
   private
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:107
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:120
   def dns_retry_sleep(attempt, base:, jitter:, max_sleep:); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:96
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:109
   def retryable_dns_error?(error); end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:78
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:91
 SSHKit::Backend::Netssh::DnsRetriable::DNS_ERROR_MESSAGE = T.let(T.unsafe(nil), Regexp)
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:75
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:88
 SSHKit::Backend::Netssh::DnsRetriable::DNS_RETRY_BASE = T.let(T.unsafe(nil), Float)
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:77
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:90
 SSHKit::Backend::Netssh::DnsRetriable::DNS_RETRY_JITTER = T.let(T.unsafe(nil), Float)
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:76
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:89
 SSHKit::Backend::Netssh::DnsRetriable::DNS_RETRY_MAX = T.let(T.unsafe(nil), Float)
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:139
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:152
 module SSHKit::Backend::Netssh::DnsRetriableConnection
   private
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:141
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:154
   def connect_ssh(*_arg0, **_arg1, &_arg2); end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:114
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:127
 module SSHKit::Backend::Netssh::LimitConcurrentStartsClass
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:117
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:130
   def configure(&block); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:115
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:128
   def start_semaphore; end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:147
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:160
 module SSHKit::Backend::Netssh::LimitConcurrentStartsInstance
   private
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:160
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:173
   def connect_ssh(*_arg0, **_arg1, &_arg2); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:164
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:177
   def with_concurrency_limit(&block); end
 
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:149
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:162
   def with_ssh(&block); end
 end
 
@@ -4730,7 +4798,7 @@ end
 
 module SSHKit::Runner; end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:175
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:188
 class SSHKit::Runner::Parallel < ::SSHKit::Runner::Abstract
   include ::SSHKit::Runner::Parallel::CompleteAll
 end
@@ -4741,13 +4809,13 @@ end
 # We'll patch it to wait for them all to complete, and to record all the threads that errored so we can see when a
 # problem occurs on multiple hosts.
 #
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:181
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:194
 module SSHKit::Runner::Parallel::CompleteAll
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:182
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:195
   def execute; end
 end
 
-# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:219
+# pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:233
 module SSHKitDslRoles
   # Execute on hosts grouped by role.
   #
@@ -4765,6 +4833,6 @@ module SSHKitDslRoles
   #     # deploy role to host
   #   end
   #
-  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:235
+  # pkg:gem/kamal#lib/kamal/sshkit_with_ext.rb:249
   def on_roles(roles, hosts:, parallel: T.unsafe(nil), &block); end
 end
