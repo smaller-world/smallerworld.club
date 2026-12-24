@@ -19,6 +19,9 @@ module GeneratedPathHelpersModule
   def account_email_address_confirmation_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def account_notifications_reconcile_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def account_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

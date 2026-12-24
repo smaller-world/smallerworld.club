@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -167,6 +167,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_000000) do
     t.timestamptz "received_at"
     t.uuid "recipient_id", null: false
     t.datetime "updated_at", null: false
+    t.timestamptz "revoked_at"
     t.index ["noticeable_type", "noticeable_id"], name: "index_notifications_on_noticeable"
     t.index ["recipient_id"], name: "index_notifications_on_recipient_id"
   end

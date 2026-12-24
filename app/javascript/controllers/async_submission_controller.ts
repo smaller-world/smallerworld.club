@@ -18,7 +18,10 @@ export default class AsyncSubmissionController extends Controller<HTMLFormElemen
     const { action, method } = this.element;
     this.context.logDebugActivity("submit", { action });
     console.debug(`Started submission to ${action}`);
-    void fetch(action, { method, body: data })
+    const accept = this.element.dataset.asyncSubmissionAccept;
+    const headers = new Headers();
+    if (accept) headers.set("Accept", accept);
+    void fetch(action, { method, body: data, headers })
       .then((response) => response.json())
       .then(
         ({ error, ...payload }) => {

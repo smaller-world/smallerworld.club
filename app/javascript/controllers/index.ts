@@ -30,6 +30,7 @@ import ConfettiController from "./confetti_controller";
 import ConnectionController from "./connection_controller";
 import CreateWorldFormController from "./create_world_form_controller";
 import CurrentTimeZoneInputController from "./current_time_zone_input_controller";
+import DeliveredNotificationsBridgeController from "./delivered_notifications_bridge_controller";
 import DevicePushTokenFormController from "./device_push_token_form_controller";
 import DialogController from "./dialog_controller";
 import DisableWhileSubmittingController from "./disable_while_submitting_controller";
@@ -147,6 +148,10 @@ application.register(
   NotificationTokenBridgeController,
 );
 /* eslint-enable @typescript-eslint/no-unsafe-argument */
+application.register(
+  "delivered-notifications-bridge",
+  DeliveredNotificationsBridgeController,
+);
 application.register("page-load-bridge", PageLoadBridgeController);
 application.register(
   "notification-permission-bridge",

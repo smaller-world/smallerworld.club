@@ -19,6 +19,9 @@ module GeneratedUrlHelpersModule
   def account_email_address_confirmation_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def account_notifications_reconcile_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def account_time_zone_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

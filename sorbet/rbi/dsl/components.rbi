@@ -38,6 +38,10 @@ module Components
   sig { params(user: ::User, attributes: T.untyped).void }
   def AccountForm(user:, **attributes); end
 
+  # source://app/components/account_notification_reconciliation_form.rb:4
+  sig { params(attributes: T.untyped).void }
+  def AccountNotificationReconciliationForm(**attributes); end
+
   # source://app/components/account_time_zone_form.rb:4
   sig { params(current_user: ::User, attributes: T.untyped).void }
   def AccountTimeZoneForm(current_user:, **attributes); end
@@ -702,6 +706,10 @@ module Components
     # source://app/components/account_form.rb:4
     sig { params(user: ::User, attributes: T.untyped).void }
     def AccountForm(user:, **attributes); end
+
+    # source://app/components/account_notification_reconciliation_form.rb:4
+    sig { params(attributes: T.untyped).void }
+    def AccountNotificationReconciliationForm(**attributes); end
 
     # source://app/components/account_time_zone_form.rb:4
     sig { params(current_user: ::User, attributes: T.untyped).void }

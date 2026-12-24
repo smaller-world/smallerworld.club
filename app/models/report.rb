@@ -92,6 +92,7 @@ class Report < ApplicationRecord
 
   # == Hooks ==
 
+  after_save :revoke_suppressed_notifications
   after_create_commit :deliver_created_notification_later
   after_create_commit :trigger_reportable_callback
 
@@ -137,6 +138,14 @@ class Report < ApplicationRecord
   private
 
   # == Callbacks ==
+
+  sig { void }
+  def revoke_suppressed_notifications
+    return unless reportable_type == "Post" && resolution != "dismissed"
+    return unless previously_new_record? || saved_change_to_resolution?
+
+    Post.lock.find_by(id: reportable_id)&.revoke_inaccessible_notifications!
+  end
 
   sig { void }
   def trigger_reportable_callback

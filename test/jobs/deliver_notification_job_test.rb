@@ -54,9 +54,11 @@ class DeliverNotificationJobTest < ActiveJob::TestCase
 
   test "another friend's pending report blocks a queued notification" do
     reporter = users(:jane)
-    assert_queued_notification_discarded(other_friend: reporter) do |post, _key|
+    notification = assert_queued_notification_skipped(other_friend: reporter) do |post, _key|
       post.reports.create!(reporter:, category: "spam")
     end
+    assert_predicate notification.reload, :revoked?
+    assert_not notification.delivered?
   end
 
   test "withdrawing a queued notification keeps the post readable" do
@@ -68,8 +70,16 @@ class DeliverNotificationJobTest < ActiveJob::TestCase
 
   private
 
-  sig { params(other_friend: T.nilable(User), change: T.proc.params(post: Post, key: WorldKey).void).void }
-  def assert_queued_notification_discarded(other_friend: nil, &change)
+  sig { params(change: T.proc.params(post: Post, key: WorldKey).void).void }
+  def assert_queued_notification_discarded(&change)
+    notification = assert_queued_notification_skipped(&change)
+    assert_not Notification.exists?(notification.id)
+  end
+
+  sig do
+    params(other_friend: T.nilable(User), change: T.proc.params(post: Post, key: WorldKey).void).returns(Notification)
+  end
+  def assert_queued_notification_skipped(other_friend: nil, &change)
     friend = users(:sue)
     devices(:sues_phone).update!(push_token: "test-push-token")
     world = worlds(:bobs_world_two)
@@ -89,6 +99,6 @@ class DeliverNotificationJobTest < ActiveJob::TestCase
       end
     end
 
-    assert_not Notification.exists?(notification.id)
+    notification
   end
 end

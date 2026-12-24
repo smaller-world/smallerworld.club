@@ -158,6 +158,7 @@ class Components::AppLayout < Components::Base
         if (current_user = Current.user)
           # Auto-update user time zone
           Components::AccountTimeZoneForm(current_user:)
+          Components::AccountNotificationReconciliationForm() if hotwire_native_app?
         end
       end
     end
