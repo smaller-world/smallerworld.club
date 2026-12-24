@@ -61,7 +61,7 @@
 #     puts "#{name}: #{sent}/#{total}"
 #   end
 #
-# Whenever a new chunk of data is recieved for or sent to a file, the callback
+# Whenever a new chunk of data is received for or sent to a file, the callback
 # will be invoked, indicating the name of the file (local for downloads,
 # remote for uploads), the number of bytes that have been sent or received
 # so far for the file, and the size of the file.
@@ -90,6 +90,7 @@
 #   be sent to indicate the modification and access times of each file.
 # * "-r" -- recursive transfers should be allowed. Without this, it is an
 #   error to upload or download a directory.
+# * "-l" -- limit the bandwidth used by the transfer, in Kbit/s.
 #
 # After those flags, the name of the remote file/directory should be passed
 # as the sole non-switch argument to scp.
@@ -188,7 +189,7 @@
 # of zero.
 # ++
 #
-# source://net-scp//lib/net/scp/errors.rb#1
+# pkg:gem/net-scp#lib/net/scp/errors.rb:1
 class Net::SCP
   include ::Net::SSH::Loggable
   include ::Net::SCP::Download
@@ -197,9 +198,7 @@ class Net::SCP
   # Creates a new Net::SCP session on top of the given Net::SSH +session+
   # object.
   #
-  # @return [SCP] a new instance of SCP
-  #
-  # source://net-scp//lib/net/scp.rb#251
+  # pkg:gem/net-scp#lib/net/scp.rb:253
   def initialize(session); end
 
   # Inititiate a synchronous (non-blocking) download from +remote+ to +local+.
@@ -211,6 +210,8 @@ class Net::SCP
   # * :preserve - the atime and mtime of the file should be preserved.
   # * :verbose - the process should result in verbose output on the server
   #   end (useful for debugging).
+  # * :limit - the bandwidth limit in Kbit/s (see #upload).
+  # * :quote - how +remote+ is quoted for the remote shell (see #upload).
   #
   # This method will return immediately, returning the Net::SSH::Connection::Channel
   # object that will support the download. To wait for the download to finish,
@@ -220,7 +221,7 @@ class Net::SCP
   #   channel = scp.download("/remote/path", "/local/path")
   #   channel.wait
   #
-  # source://net-scp//lib/net/scp.rb#304
+  # pkg:gem/net-scp#lib/net/scp.rb:325
   def download(remote, local, options = T.unsafe(nil), &progress); end
 
   # Same as #download, but blocks until the download finishes. Identical to
@@ -235,13 +236,13 @@ class Net::SCP
   #
   #   data = download!("/remote/path")
   #
-  # source://net-scp//lib/net/scp.rb#319
+  # pkg:gem/net-scp#lib/net/scp.rb:340
   def download!(remote, local = T.unsafe(nil), options = T.unsafe(nil), &progress); end
 
   # The underlying Net::SSH session that acts as transport for the SCP
   # packets.
   #
-  # source://net-scp//lib/net/scp.rb#247
+  # pkg:gem/net-scp#lib/net/scp.rb:249
   def session; end
 
   # Inititiate a synchronous (non-blocking) upload from +local+ to +remote+.
@@ -249,13 +250,26 @@ class Net::SCP
   #
   # * :recursive - the +local+ parameter refers to a local directory, which
   #   should be uploaded to a new directory named +remote+ on the remote
-  #   server.
+  #   server. Broken symlinks in it are skipped with a warning, and once
+  #   everything else is uploaded a Net::SCP::Error listing them is raised.
   # * :preserve - the atime and mtime of the file should be preserved.
   # * :verbose - the process should result in verbose output on the server
   #   end (useful for debugging).
   # * :chunk_size - the size of each "chunk" that should be sent. Defaults
   #   to 2048. Changing this value may improve throughput at the expense
   #   of decreasing interactivity.
+  # * :limit - the bandwidth limit in Kbit/s, a positive Integer, like
+  #   <tt>scp -l</tt>. The remote scp enforces it.
+  # * :quote - how +remote+ is quoted in the scp command run by the remote
+  #   shell. :posix (the default) escapes it for a POSIX shell, leaving a
+  #   leading "~" or "~/" unescaped so it expands to the remote home
+  #   directory ("~user/" is not expanded). :windows is for Win32-OpenSSH,
+  #   whose shell may be cmd.exe or PowerShell: backslashes become "/", the
+  #   path is wrapped in double quotes, and paths containing a double or curly
+  #   quote, $, `, %, !, CR, LF or NUL raise ArgumentError. :none sends the
+  #   path unchanged, for servers that don't run a shell (some routers and
+  #   appliances); never use it with untrusted input. A callable is given
+  #   +remote+ and returns the string to send.
   #
   # This method will return immediately, returning the Net::SSH::Connection::Channel
   # object that will support the upload. To wait for the upload to finish,
@@ -265,14 +279,14 @@ class Net::SCP
   #   channel = scp.upload("/local/path", "/remote/path")
   #   channel.wait
   #
-  # source://net-scp//lib/net/scp.rb#276
+  # pkg:gem/net-scp#lib/net/scp.rb:291
   def upload(local, remote, options = T.unsafe(nil), &progress); end
 
   # Same as #upload, but blocks until the upload finishes. Identical to
   # calling #upload and then calling the #wait method on the channel object
   # that is returned. The return value is not defined.
   #
-  # source://net-scp//lib/net/scp.rb#283
+  # pkg:gem/net-scp#lib/net/scp.rb:302
   def upload!(local, remote, options = T.unsafe(nil), &progress); end
 
   private
@@ -282,7 +296,7 @@ class Net::SCP
   # #await_response_state), at which point the state machine will pick up
   # at +next_state+ and continue processing.
   #
-  # source://net-scp//lib/net/scp.rb#396
+  # pkg:gem/net-scp#lib/net/scp.rb:447
   def await_response(channel, next_state); end
 
   # The action invoked while the state machine remains in the "await
@@ -292,35 +306,49 @@ class Net::SCP
   # next state (see +await_response+). If the response is not a 0, an
   # exception is raised.
   #
-  # @raise [Net::SCP::Error]
-  #
-  # source://net-scp//lib/net/scp.rb#409
+  # pkg:gem/net-scp#lib/net/scp.rb:460
   def await_response_state(channel); end
+
+  # Closes the IO opened by the library; an IO passed in by the caller is
+  # left open.
+  #
+  # pkg:gem/net-scp#lib/net/scp.rb:438
+  def close_owned_io(channel); end
 
   # The action invoked when the state machine is in the "finish" state.
   # It just tells the server not to expect any more data from this end
   # of the pipe, and allows the pipe to drain until the server closes it.
   #
-  # source://net-scp//lib/net/scp.rb#420
+  # pkg:gem/net-scp#lib/net/scp.rb:471
   def finish_state(channel); end
+
+  # Runs the action for the current state. If it raises, the transfer is
+  # aborted and the channel closed, so the error surfaces once and the
+  # session stays usable.
+  #
+  # pkg:gem/net-scp#lib/net/scp.rb:427
+  def process_state(channel); end
 
   # Invoked to report progress back to the client. If a callback was not
   # set, this does nothing.
   #
-  # source://net-scp//lib/net/scp.rb#426
+  # pkg:gem/net-scp#lib/net/scp.rb:478
   def progress_callback(channel, name, sent, total); end
+
+  # pkg:gem/net-scp#lib/net/scp.rb:485
+  def quote_remote(remote, quote); end
 
   # Constructs the scp command line needed to initiate and SCP session
   # for the given +mode+ (:upload or :download) and with the given options
-  # (:verbose, :recursive, :preserve). Returns the command-line as a
+  # (:verbose, :recursive, :preserve, :limit). Returns the command-line as a
   # string, ready to execute.
   #
-  # source://net-scp//lib/net/scp.rb#331
+  # pkg:gem/net-scp#lib/net/scp.rb:352
   def scp_command(mode, options); end
 
   # Imported from ruby 1.9.2 shellwords.rb
   #
-  # source://net-scp//lib/net/scp.rb#431
+  # pkg:gem/net-scp#lib/net/scp.rb:506
   def shellescape(path); end
 
   # Opens a new SSH channel and executes the necessary SCP command over
@@ -328,7 +356,7 @@ class Net::SCP
   # sets up a state machine to use to process the upload or download.
   # (See Net::SCP::Upload and Net::SCP::Download).
   #
-  # source://net-scp//lib/net/scp.rb#344
+  # pkg:gem/net-scp#lib/net/scp.rb:370
   def start_command(mode, local, remote, options = T.unsafe(nil), &callback); end
 
   class << self
@@ -340,7 +368,7 @@ class Net::SCP
     # to the #download! method. If a block is given, it will be used to report
     # progress (see "Progress Reporting", under Net::SCP).
     #
-    # source://net-scp//lib/net/scp.rb#238
+    # pkg:gem/net-scp#lib/net/scp.rb:240
     def download!(host, username, remote, local = T.unsafe(nil), options = T.unsafe(nil), &progress); end
 
     # Starts up a new SSH connection and instantiates a new SCP session on
@@ -348,7 +376,7 @@ class Net::SCP
     # SSH session is closed automatically when the block terminates. If no
     # block is given, the SCP session is returned.
     #
-    # source://net-scp//lib/net/scp.rb#201
+    # pkg:gem/net-scp#lib/net/scp.rb:203
     def start(host, username, options = T.unsafe(nil)); end
 
     # Starts up a new SSH connection using the +host+ and +username+ parameters,
@@ -359,7 +387,7 @@ class Net::SCP
     # to the #upload! method. If a block is given, it will be used to report
     # progress (see "Progress Reporting", under Net::SCP).
     #
-    # source://net-scp//lib/net/scp.rb#224
+    # pkg:gem/net-scp#lib/net/scp.rb:226
     def upload!(host, username, local, remote, options = T.unsafe(nil), &progress); end
   end
 end
@@ -368,7 +396,7 @@ end
 # a remote server. It exposes no public methods. See Net::SCP#download for
 # a discussion of how to use Net::SCP to download data.
 #
-# source://net-scp//lib/net/scp/download.rb#8
+# pkg:gem/net-scp#lib/net/scp/download.rb:8
 module Net::SCP::Download
   private
 
@@ -379,60 +407,84 @@ module Net::SCP::Download
   # readiness to proceed. Then, the state machine is placed into the
   # "read directive" state (see #read_directive_state).
   #
-  # source://net-scp//lib/net/scp/download.rb#17
+  # pkg:gem/net-scp#lib/net/scp/download.rb:17
   def download_start_state(channel); end
 
   # Finishes off the read, sets the times for the file (if any), and then
   # jumps to either #finish_state (for single-file downloads) or
   # #read_directive_state (for recursive downloads). A 0-byte is sent to the
-  # server to indicate that the file was recieved successfully.
+  # server to indicate that the file was received successfully.
   #
-  # source://net-scp//lib/net/scp/download.rb#77
+  # pkg:gem/net-scp#lib/net/scp/download.rb:94
   def finish_read_state(channel); end
+
+  # The name comes from the server, so anything but a single path component
+  # would let a malicious server write outside the target (CVE-2019-6111).
+  #
+  # pkg:gem/net-scp#lib/net/scp/download.rb:181
+  def local_path_for(channel, name); end
+
+  # A symlink planted at a server-named path must not redirect the write;
+  # the caller's own target may be a symlink on purpose (net-sftp#162).
+  #
+  # pkg:gem/net-scp#lib/net/scp/download.rb:202
+  def open_local_file(path, perm, nofollow); end
 
   # Parses the given +text+ to extract which SCP directive it contains. It
   # then returns a hash with at least one key, :type, which describes what
   # type of directive it is. The hash may also contain other, directive-specific
   # data.
   #
-  # source://net-scp//lib/net/scp/download.rb#94
+  # pkg:gem/net-scp#lib/net/scp/download.rb:111
   def parse_directive(text); end
 
   # Reads data from the channel for as long as there is data remaining to
   # be read. As soon as there is no more data to read for the current file,
   # the state machine switches to #finish_read_state.
   #
-  # source://net-scp//lib/net/scp/download.rb#64
+  # pkg:gem/net-scp#lib/net/scp/download.rb:67
   def read_data_state(channel); end
 
   # This state parses the next full line (up to a new-line) for the next
   # directive. (See the SCP protocol documentation in Net::SCP for the
   # possible directives).
   #
-  # source://net-scp//lib/net/scp/download.rb#34
+  # pkg:gem/net-scp#lib/net/scp/download.rb:34
   def read_directive_state(channel); end
 
   # Sets the new directory as the current directory, creates the directory
   # if it does not exist, and then falls back into #read_directive_state.
   #
-  # source://net-scp//lib/net/scp/download.rb#124
+  # pkg:gem/net-scp#lib/net/scp/download.rb:141
   def read_directory(channel, directive); end
 
   # Opens the given file locally, and switches to #read_data_state to do the
   # actual read.
   #
-  # source://net-scp//lib/net/scp/download.rb#147
+  # pkg:gem/net-scp#lib/net/scp/download.rb:162
   def read_file(channel, directive); end
+
+  # OpenSSH's CVE-2019-6111 check: the flags mirror its brace expansion plus fnmatch(3) with flags 0.
+  #
+  # pkg:gem/net-scp#lib/net/scp/download.rb:195
+  def requested_name?(remote, name); end
+
+  # Writes +data+ to the local IO, retrying after partial writes. A write
+  # returning something other than an Integer is taken to have written all
+  # of it, as for sinks like uri/open-scp's that return the buffer.
+  #
+  # pkg:gem/net-scp#lib/net/scp/download.rb:79
+  def write_fully(channel, data); end
 end
 
-# source://net-scp//lib/net/scp/errors.rb#3
+# pkg:gem/net-scp#lib/net/scp/errors.rb:3
 class Net::SCP::Error < ::RuntimeError; end
 
 # This module implements the state machine for uploading information to
 # a remote server. It exposes no public methods. See Net::SCP#upload for
 # a discussion of how to use Net::SCP to upload data.
 #
-# source://net-scp//lib/net/scp/upload.rb#8
+# pkg:gem/net-scp#lib/net/scp/upload.rb:8
 module Net::SCP::Upload
   private
 
@@ -442,66 +494,85 @@ module Net::SCP::Upload
   # before moving to #next_item_state. Otherwise, sets the next thing to
   # upload and moves to #upload_current_state.
   #
-  # source://net-scp//lib/net/scp/upload.rb#92
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:103
   def next_item_state(channel); end
 
   # If the :preserve option is set, send a 'T' directive and wait for the
   # server to respond before proceeding to either #upload_file_state or
   # #upload_directory_state, depending on what is being uploaded.
   #
-  # source://net-scp//lib/net/scp/upload.rb#126
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:164
   def preserve_attributes_if_requested(channel); end
 
-  # If any data remains to be transferred from the current file, sends it.
-  # Otherwise, sends a 0-byte and transfers to #next_item_state.
+  # Once the remote has closed the channel, raises a Net::SCP::Error listing
+  # the entries skipped by #skip_broken_symlink, if any.
   #
-  # source://net-scp//lib/net/scp/upload.rb#74
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:150
+  def raise_if_entries_skipped(channel); end
+
+  # If any of the announced bytes remain to be transferred from the current
+  # file, sends the next chunk of them. Otherwise, sends a 0-byte and
+  # transfers to #next_item_state. Data beyond the size announced in the 'C'
+  # directive is never read, as the server would take it as the next directive.
+  #
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:77
   def send_data_state(channel); end
 
   # Sets the given +path+ as the new current item to upload.
   #
-  # source://net-scp//lib/net/scp/upload.rb#110
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:122
   def set_current(channel, path); end
+
+  # Returns true if +path+ is a symlink whose target doesn't exist, after
+  # logging a warning and recording it for #raise_if_entries_skipped.
+  #
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:140
+  def skip_broken_symlink(channel, path); end
 
   # Determines what the next thing to upload is, and branches. If the next
   # item is a file, goes to #upload_file_state. If it is a directory, goes
   # to #upload_directory_state.
   #
-  # source://net-scp//lib/net/scp/upload.rb#31
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:31
   def upload_current_state(channel); end
 
   # After transferring attributes (if requested), sends a 'D' directive and
   # awaites the server's 0-byte response. Then goes to #next_item_state.
   #
-  # source://net-scp//lib/net/scp/upload.rb#46
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:46
   def upload_directory_state(channel); end
 
   # After transferring attributes (if requested), sends a 'C' directive and
   # awaits the server's 0-byte response. Then goes to #send_data_state.
   #
-  # source://net-scp//lib/net/scp/upload.rb#59
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:60
   def upload_file_state(channel); end
 
   # The start state for uploads. Simply sets up the upload scaffolding,
   # sets the current item to upload, and jumps to #upload_current_state.
   #
-  # source://net-scp//lib/net/scp/upload.rb#17
+  # pkg:gem/net-scp#lib/net/scp/upload.rb:17
   def upload_start_state(channel); end
 end
 
 # The default read chunk size, if an explicit chunk-size is not specified
 # by the client.
 #
-# source://net-scp//lib/net/scp/upload.rb#13
+# pkg:gem/net-scp#lib/net/scp/upload.rb:13
 Net::SCP::Upload::DEFAULT_CHUNK_SIZE = T.let(T.unsafe(nil), Integer)
+
+# Inside double quotes cmd.exe still expands % and !, PowerShell expands $ and `, and PowerShell also ends a string at U+2018..U+201E.
+#
+# pkg:gem/net-scp#lib/net/scp.rb:483
+Net::SCP::WINDOWS_UNSAFE = T.let(T.unsafe(nil), Regexp)
 
 module Net::SSH::Connection; end
 
-# source://net-scp//lib/net/scp.rb#456
+# pkg:gem/net-scp#lib/net/scp.rb:531
 class Net::SSH::Connection::Session
   # Provides a convenient way to initialize a SCP session given a Net::SSH
   # session. Returns the Net::SCP instance, ready to use.
   #
-  # source://net-scp//lib/net/scp.rb#459
+  # pkg:gem/net-scp#lib/net/scp.rb:534
   def scp; end
 end
