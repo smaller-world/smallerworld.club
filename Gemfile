@@ -168,6 +168,9 @@ gem "resend", "~> 1.18"
 # More compact message from ActiveSupport::MessageVerifier
 gem "msgpack", "~> 1.8"
 
+# Make Ruby raise a NameError if you read an undefined instance variable
+gem "strict_ivars", "~> 1.0", require: false
+
 group :development, :test do
   # Run tests with Minitest
   gem "minitest", "~> 6.1.0"

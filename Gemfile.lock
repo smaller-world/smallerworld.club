@@ -616,6 +616,9 @@ GEM
     standardwebhooks (1.1.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
+    strict_ivars (1.0.2)
+      prism
+      require-hooks (~> 0.2)
     superform (0.7.0)
       phlex-rails (~> 2.0)
       zeitwerk (~> 2.6)
@@ -754,6 +757,7 @@ DEPENDENCIES
   sorbet-runtime
   standardwebhooks (~> 1.1)
   stimulus-rails
+  strict_ivars (~> 1.0)
   superform (~> 0.7.0)
   tapioca (>= 0.19.2)
   telnyx (~> 5.175)
@@ -983,6 +987,7 @@ CHECKSUMS
   ssrf_filter (1.6.0) sha256=78d15bc26d0385c931f46f12a9c1cbb90e6556bd96b95f25e5a5f786c8dcf999
   standardwebhooks (1.1.0) sha256=356ba711c14def4fb27310e4163b26bd5cccf325212c3440cabadd825e4be11f
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
+  strict_ivars (1.0.2) sha256=091a01c00403e07d82addb50da06dd6da807ed6af6a113cdf05325c2d26d14fd
   superform (0.7.0) sha256=3527068275c55e740cb446aeb7f67c7e05c70db22484ffa63af4dadfcece9c24
   tapioca (0.19.2) sha256=938731b07811aee8d23871b1aee8861d464fbaf2cfffbf79a62b0c869a5120ec
   telnyx (5.175.0) sha256=a42eb6920ebd624ecb4580eae4f68694c844ffc20102cac44c98711832617bb2
