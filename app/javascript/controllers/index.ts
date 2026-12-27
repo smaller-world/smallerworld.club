@@ -89,6 +89,7 @@ import UppyController from "./uppy_controller";
 import UppyGroupController from "./uppy_group_controller";
 import WorldNewPostDialogController from "./world_new_post_dialog_controller";
 import WorldPostFiltersFormController from "./world_post_filters_form_controller";
+import WorldsEntranceController from "./worlds_entrance_controller";
 
 // == Library helpers
 application.register("turnstile", TurnstileController);
@@ -185,6 +186,7 @@ application.register("popover", PopoverController);
 
 // == Specific components
 application.register("device-push-token-form", DevicePushTokenFormController);
+application.register("worlds-entrance", WorldsEntranceController);
 application.register("world-post-filters-form", WorldPostFiltersFormController);
 application.register("world-new-post-dialog", WorldNewPostDialogController);
 application.register("create-world-form", CreateWorldFormController);

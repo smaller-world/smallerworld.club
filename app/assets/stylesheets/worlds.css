@@ -7,6 +7,10 @@
     @apply border-primary/40;
   }
 
+  .world-item {
+    @apply starting:scale-95;
+  }
+
   .world-icon {
     box-shadow: 0 0 var(--shadow-spread) -5px
       var(--tw-shadow-color, rgb(0 0 0 / 0.5));

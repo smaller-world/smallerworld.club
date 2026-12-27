@@ -51,9 +51,13 @@ class Views::Worlds::Index < Views::Base
           element: :div,
           class: "flex-1 gap-8 justify-center",
           data: {
-            controller: "transition-group connection",
+            controller: "transition-group worlds-entrance",
             transition_group_item_delay_value: 100,
-            action: "connection:connect->transition-group#start",
+            action: [
+              "worlds-entrance:start->transition-group#start",
+              "transition-group:start->transition-group#startNext",
+              "turbo:before-cache@document->worlds-entrance#finish",
+            ],
           },
         ) do
           owned_worlds
@@ -144,16 +148,13 @@ class Views::Worlds::Index < Views::Base
         world = world_key.world!
         badge_count = world_key[:unread_count]
         li(
-          class: "hidden starting:opacity-0 starting:scale-95",
           data: {
             hidden_inline: true,
+            worlds_entrance_target: "item",
             transition_group_target: "item",
             controller: "transition",
-            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart",
-            action: [
-              "transition-group:start->transition#enter",
-              "transition-group:start->transition-group#startNext",
-            ],
+            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart starting:scale-95 starting:opacity-0",
+            action: "transition-group:start->transition#enter",
           },
         ) do
           link_to(world, class: "world-icon-container hover:underline") do
@@ -179,16 +180,13 @@ class Views::Worlds::Index < Views::Base
       @pending_world_invitations.find_each do |invitation|
         world = invitation.world!
         li(
-          class: "hidden starting:opacity-0 starting:scale-95",
           data: {
             hidden_inline: true,
+            worlds_entrance_target: "item",
             transition_group_target: "item",
             controller: "transition",
-            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart",
-            action: [
-              "transition-group:start->transition#enter",
-              "transition-group:start->transition-group#startNext",
-            ],
+            transition_enter: "world-enter",
+            action: "transition-group:start->transition#enter",
           },
         ) do
           link_to(invitation, class: "world-icon-container hover:underline") do
@@ -211,12 +209,12 @@ class Views::Worlds::Index < Views::Base
 
       if hotwire_native_app? && !ios_app_on_mac?
         li(
-          class: "hidden starting:opacity-0 starting:scale-95",
           data: {
             hidden_inline: true,
+            worlds_entrance_target: "item",
             transition_group_target: "item",
             controller: "transition",
-            transition_enter: "transition-[scale,opacity] duration-300 ease-in-quart",
+            transition_enter: "world-enter",
             action: "transition-group:start->transition#enter",
           },
         ) do
