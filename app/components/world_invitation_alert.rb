@@ -22,31 +22,40 @@ class Components::WorldInvitationAlert < Components::Base
 
   sig { override.void }
   def view_template
-    Components::Alert(**mix({ class: "flex flex-col gap-2" }, @attributes)) do |alert|
-      alert.title do
-        "you can see #{@recipient.name}'s posts, but #{@recipient.name} can't see yours!"
-      end
-      div(class: "self-end") do
+    Components::Item(
+      variant: :muted,
+      role: "alert",
+      **mix({ class: "@container" }, @attributes),
+    ) do |item|
+      item.content(class: "gap-2") do |item_content|
+        item_content.title(class: "line-clamp-none") do
+          "you can see #{@recipient.name}'s posts, but #{@recipient.name} can't see yours!"
+        end
+
         if @other_worlds.none?
           button_link_to(
             [ :new, @primary_world, :invitation, recipient_id: @recipient.id ],
             size: :sm,
-            variant: :secondary,
+            variant: :default,
+            class: "self-start h-auto min-h-8 whitespace-normal text-left",
             data: {
               controller: "return-to-self",
             },
-          ) do
-            "give #{@recipient.name} a key to your world?"
+          ) do |button|
+            button.inline_start_icon("huge/key-02")
+            span { "give #{@recipient.name} a key to your world?" }
           end
         else
           Components::Dialog() do |dialog|
             dialog.with_trigger do
               Components::Button(
                 size: :sm,
-                variant: :secondary,
+                variant: :default,
+                class: "self-start h-auto min-h-8 whitespace-normal text-left",
                 data: { action: "dialog#open" },
-              ) do
-                "give #{@recipient.name} a key to your world?"
+              ) do |button|
+                button.inline_start_icon("huge/key-02")
+                span { "give #{@recipient.name} a key to your world?" }
               end
             end
             dialog.with_content do |dialog_content|

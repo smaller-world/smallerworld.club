@@ -19,14 +19,13 @@ module ButtonLinkTo
       icon: T.nilable(String),
       icon_class: T.nilable(String),
       attributes: T.untyped,
-      content: T.nilable(T.proc.returns(T.anything)),
+      content: T.nilable(T.proc.params(component: Components::Button).void),
     ).void
   end
   def button_link_to(*args, icon: nil, icon_class: nil, **attributes, &content)
     if args.size > 1
       label, target = args
     else
-      label_html = capture(&content) if content
       target = args.first
     end
 
@@ -37,18 +36,18 @@ module ButtonLinkTo
       **attributes,
     ) do |button|
       if icon.present?
-        if label || label_html
+        if label || content
           button.inline_start_icon(icon, class: icon_class)
         else
           Icon(icon, class: icon_class)
         end
-        if label_html
-          raw(label_html) # rubocop:disable Rails/OutputSafety
+        if content
+          yield(button)
         elsif label
           span { label }
         end
-      elsif label_html
-        raw(label_html) # rubocop:disable Rails/OutputSafety
+      elsif content
+        yield(button)
       else
         plain(label)
       end

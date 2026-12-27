@@ -25,7 +25,7 @@ class Components::AppNavigationBar < Components::Base
       icon: T.nilable(String),
       icon_class: T.nilable(String),
       attributes: T.untyped,
-      content: T.nilable(T.proc.returns(T.anything)),
+      content: T.nilable(T.proc.params(component: Components::Button).void),
     ).void
   end
   def button_link_to(*args, variant: :ghost, icon: nil, icon_class: nil, **attributes, &content)

@@ -35,7 +35,7 @@ class Components::TryAppAlert < Components::Base
         button_link_to(
           "get the app",
           install_path,
-          variant: :outline,
+          variant: :default,
           icon: "huge/app-store",
           size: :sm,
           class: "self-start gap-1.5",
