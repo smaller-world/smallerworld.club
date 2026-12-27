@@ -38,7 +38,8 @@ class Views::Worlds::Index < Views::Base
   def view_template
     Components::AppLayout(
       page_title: ("your worlds" unless hotwire_native_app?),
-      force_header: true,
+      show_header: true,
+      class: "[&>main]:gap-8",
     ) do |app_layout|
       if show_try_app_alert?
         app_layout.with_alert do

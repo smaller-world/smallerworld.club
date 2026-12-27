@@ -16,7 +16,7 @@ class Components::AppLayout < Components::Base
     params(
       page_title: T.nilable(T.any(String, T::Array[String])),
       title: T.nilable(String),
-      force_header: T.nilable(TrueClass),
+      show_header: T.nilable(TrueClass),
       disable_cache: T::Boolean,
       container_size: T.any(Symbol, String),
       attributes: T.untyped,
@@ -25,7 +25,7 @@ class Components::AppLayout < Components::Base
   def initialize(
     page_title: nil,
     title: nil,
-    force_header: nil,
+    show_header: nil,
     disable_cache: false,
     container_size: :lg,
     **attributes
@@ -40,7 +40,7 @@ class Components::AppLayout < Components::Base
       T.nilable(String),
     )
     @title = title
-    @force_header = force_header
+    @show_header = show_header
     @disable_cache = disable_cache
     @container_size = container_size
 
@@ -139,7 +139,7 @@ class Components::AppLayout < Components::Base
         },
         body_attributes,
       )) do
-        if @force_header || !hotwire_native_app?
+        if @show_header || !hotwire_native_app?
           Components::AppHeader()
         end
         main do
