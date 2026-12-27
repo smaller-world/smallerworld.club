@@ -31,7 +31,9 @@ class Views::WorldKeyGrants::New < Views::Base
       end
 
       app_layout.page_container do
-        Components::WorldKeyGrantForm(grant: @grant)
+        turbo_frame_tag("world_key_grant_form", target: "_top") do
+          Components::WorldKeyGrantForm(grant: @grant)
+        end
       end
     end
   end

@@ -3,8 +3,8 @@
     @apply gap-12;
   }
 
-  .world-key-grant-form-qr-code-frame {
-    @apply flex flex-col gap-4 empty:hidden;
+  .world-key-grant-form-invitation {
+    @apply flex flex-col gap-4;
 
     &:has(.world-key-grant-form-copy-invite-link-button:not([data-copied])) {
       .world-key-grant-form-invite-link-warning {

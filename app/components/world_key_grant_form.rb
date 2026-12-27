@@ -30,7 +30,6 @@ class Components::WorldKeyGrantForm < Components::Base
           class: "world-key-grant-form",
           data: {
             controller: "submit",
-            turbo_frame: "world_key_grant_form_qr_code",
           },
         },
         @attributes,
@@ -45,6 +44,8 @@ class Components::WorldKeyGrantForm < Components::Base
         end
         form.Field(:key_type_id).radios(
           @world.key_types.alphabetical,
+          id: "world_key_grant_key_types_#{@world.id}",
+          data: { turbo_permanent: true },
           class:
             if @world.key_types.size.even?
               "grid-cols-[min-content_min-content] place-content-center"
@@ -73,10 +74,13 @@ class Components::WorldKeyGrantForm < Components::Base
             end
           end
         end
+        form.error_for(:key_type_id, class: "text-center")
         edit_key_types_button
       end
 
-      qr_code_frame(form:)
+      if @grant.errors.empty? && (key_type_id = @grant.key_type_id)
+        invitation(key_type_id:)
+      end
     end
   end
 
@@ -126,51 +130,47 @@ class Components::WorldKeyGrantForm < Components::Base
     end
   end
 
-  sig { params(form: Components::Form[WorldKeyGrant]).returns(T.untyped) }
-  def qr_code_frame(form:)
-    turbo_frame_tag("world_key_grant_form_qr_code", class: "world-key-grant-form-qr-code-frame") do
-      if @grant.valid? && (key_type_id = @grant.key_type_id)
-        url = grant_url(key_type_id:)
+  sig { params(key_type_id: String).void }
+  def invitation(key_type_id:)
+    url = grant_url(key_type_id:)
 
-        Components::Badge(class: "self-center") do
-          "now, get your friend to scan this qr code:"
+    section(class: "world-key-grant-form-invitation") do
+      Components::Badge(class: "self-center") do
+        "now, get your friend to scan this qr code:"
+      end
+      qr_code(url)
+      div(class: "self-center flex flex-col gap-3 max-w-xs") do
+        div(class: "flex items-center gap-3") do
+          Components::Separator(class: "flex-1 shrink")
+          span(class: "text-xs text-muted-foreground") { "or" }
+          Components::Separator(class: "flex-1 shrink")
         end
-        qr_code(url)
-        div(class: "self-center flex flex-col gap-3 max-w-xs") do
-          div(class: "flex items-center gap-3") do
-            Components::Separator(class: "flex-1 shrink")
-            span(class: "text-xs text-muted-foreground") { "or" }
-            Components::Separator(class: "flex-1 shrink")
-          end
-          Components::Button(
-            type: :button,
-            variant: :secondary,
-            size: :xs,
-            class: "world-key-grant-form-copy-invite-link-button self-center",
-            data: {
-              controller: "clipboard flash-text",
-              clipboard_copy_value: url,
-              flash_text_content_value: "invite link copied!",
-              action: "clipboard#copy clipboard:copied->flash-text#flash",
-            },
-          ) do |button|
-            button.inline_start_icon("huge/link-01")
-            span(data: { flash_text_target: "container" }) do
-              "copy invite link"
-            end
-          end
-          if (key_type = @grant.key_type)
-            p(class: "world-key-grant-form-invite-link-warning") do
-              plain("anyone with this link will be able to join your world as ")
-              span(class: "text-key-foreground", data: { key_color: key_type.color }) do
-                key_type.name
-              end
-              plain("!")
-            end
+        Components::Button(
+          type: :button,
+          variant: :secondary,
+          size: :xs,
+          class: "world-key-grant-form-copy-invite-link-button self-center",
+          data: {
+            controller: "clipboard flash-text",
+            clipboard_copy_value: url,
+            flash_text_content_value: "invite link copied!",
+            action: "clipboard#copy clipboard:copied->flash-text#flash",
+          },
+        ) do |button|
+          button.inline_start_icon("huge/link-01")
+          span(data: { flash_text_target: "container" }) do
+            "copy invite link"
           end
         end
-      else
-        form.error_for(:key_type_id, class: "text-center")
+        if (key_type = @grant.key_type)
+          p(class: "world-key-grant-form-invite-link-warning") do
+            plain("anyone with this link will be able to join your world as ")
+            span(class: "text-key-foreground", data: { key_color: key_type.color }) do
+              key_type.name
+            end
+            plain("!")
+          end
+        end
       end
     end
   end
