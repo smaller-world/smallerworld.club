@@ -6,8 +6,8 @@ class Views::Pages::Landing < Views::Base
 
   sig { override.void }
   def view_template
-    Components::AppLayout(title:) do
-      main(class: "flex flex-col items-center gap-8 py-10 overflow-x-clip") do
+    Components::AppLayout(title:, show_footer: true) do
+      section(class: "flex flex-col items-center gap-8 py-10 overflow-x-clip") do
         div(class: "flex flex-col items-center gap-4 mt-12 md:mt-20") do
           image_tag("app_on_homescreen-square.png", class: "size-24 rounded-xl")
           div(class: "flex flex-col items-center gap-1 text-center text-balance") do
@@ -20,30 +20,16 @@ class Views::Pages::Landing < Views::Base
           end
         end
 
-        button_link_to(
-          "get the app!",
-          install_path,
-          variant: :default,
-          size: :xl,
-          icon: "huge/app-store",
-          class: "mb-4 md:mb-8",
-        )
+        div(class: "flex items-center gap-4") do
+          button_link_to("get the app", install_path, variant: :default, size: :xl, icon: "huge/app-store")
+          button_link_to("learn more", about_path, variant: :secondary, size: :xl)
+        end
 
         div(class: "w-full px-4 space-y-2") do
           p(class: "text-xs text-muted-foreground text-center text-balance max-w-xs mx-auto sm:max-w-none") do
             "see and share posts like these, alongside the people already in your life today."
           end
           app_screenshots
-        end
-
-        div(class: "flex flex-col gap-1 text-center") do
-          link_to("see our terms and policies", policies_path, class: "link text-xs")
-          link_to(
-            "contact us",
-            support_path,
-            class: "link text-xs",
-            data: { turbo_stream: true },
-          )
         end
       end
     end

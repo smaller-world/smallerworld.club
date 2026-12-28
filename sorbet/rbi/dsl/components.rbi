@@ -60,6 +60,10 @@ module Components
   sig { params(attributes: T.untyped).void }
   def AppFlashes(**attributes); end
 
+  # source://app/components/app_footer.rb:4
+  sig { params(attributes: T.untyped).void }
+  def AppFooter(**attributes); end
+
   # source://app/components/app_header.rb:4
   sig { params(attributes: T.untyped).void }
   def AppHeader(**attributes); end
@@ -69,14 +73,15 @@ module Components
     params(
       page_title: T.nilable(T.any(::String, T::Array[::String])),
       title: T.nilable(::String),
-      force_header: T.nilable(::TrueClass),
+      show_header: T.nilable(::TrueClass),
+      show_footer: T::Boolean,
       disable_cache: T::Boolean,
       container_size: T.any(::String, ::Symbol),
       attributes: T.untyped,
       content: T.proc.params(instance: Components::AppLayout).void
     ).void
   end
-  def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), container_size: T.unsafe(nil), **attributes, &content); end
+  def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), show_header: T.unsafe(nil), show_footer: T.unsafe(nil), disable_cache: T.unsafe(nil), container_size: T.unsafe(nil), **attributes, &content); end
 
   # source://app/components/app_navigation_bar.rb:4
   sig do
@@ -725,6 +730,10 @@ module Components
     sig { params(attributes: T.untyped).void }
     def AppFlashes(**attributes); end
 
+    # source://app/components/app_footer.rb:4
+    sig { params(attributes: T.untyped).void }
+    def AppFooter(**attributes); end
+
     # source://app/components/app_header.rb:4
     sig { params(attributes: T.untyped).void }
     def AppHeader(**attributes); end
@@ -734,14 +743,15 @@ module Components
       params(
         page_title: T.nilable(T.any(::String, T::Array[::String])),
         title: T.nilable(::String),
-        force_header: T.nilable(::TrueClass),
+        show_header: T.nilable(::TrueClass),
+        show_footer: T::Boolean,
         disable_cache: T::Boolean,
         container_size: T.any(::String, ::Symbol),
         attributes: T.untyped,
         content: T.proc.params(instance: Components::AppLayout).void
       ).void
     end
-    def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), force_header: T.unsafe(nil), disable_cache: T.unsafe(nil), container_size: T.unsafe(nil), **attributes, &content); end
+    def AppLayout(page_title: T.unsafe(nil), title: T.unsafe(nil), show_header: T.unsafe(nil), show_footer: T.unsafe(nil), disable_cache: T.unsafe(nil), container_size: T.unsafe(nil), **attributes, &content); end
 
     # source://app/components/app_navigation_bar.rb:4
     sig do

@@ -17,6 +17,7 @@ class Components::AppLayout < Components::Base
       page_title: T.nilable(T.any(String, T::Array[String])),
       title: T.nilable(String),
       show_header: T.nilable(TrueClass),
+      show_footer: T::Boolean,
       disable_cache: T::Boolean,
       container_size: T.any(Symbol, String),
       attributes: T.untyped,
@@ -26,6 +27,7 @@ class Components::AppLayout < Components::Base
     page_title: nil,
     title: nil,
     show_header: nil,
+    show_footer: false,
     disable_cache: false,
     container_size: :lg,
     **attributes
@@ -41,6 +43,7 @@ class Components::AppLayout < Components::Base
     )
     @title = title
     @show_header = show_header
+    @show_footer = show_footer
     @disable_cache = disable_cache
     @container_size = container_size
 
@@ -150,6 +153,7 @@ class Components::AppLayout < Components::Base
           end
           raw(content_html) # rubocop:disable Rails/OutputSafety
         end
+        Components::AppFooter() if @show_footer
         confetti_canvas
         logs_container
         toasts_container

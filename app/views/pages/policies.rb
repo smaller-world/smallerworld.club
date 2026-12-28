@@ -123,7 +123,7 @@ class Views::Pages::Policies < Views::Base
             "opt out of SMS messages, START to opt back in, or HELP for help. " \
             "Smaller World does not send marketing text messages through this " \
             "program. For support, ")
-          a(href: contact_href, class: contact_link_class) do
+          a(href: new_contact_request_path, class: contact_link_class) do
             "please contact us by email"
           end
           plain(".")
@@ -204,13 +204,13 @@ class Views::Pages::Policies < Views::Base
       {
         friendly_title: "Got questions?",
         friendly: -> {
-          a(href: contact_href, class: contact_link_class) { "Email us anytime." }
+          a(href: new_contact_request_path, class: contact_link_class) { "Email us anytime." }
         },
         legal_title: "Contact",
         legal: -> {
           plain("For questions regarding these terms, our privacy practices, or " \
             "SMS login verification, ")
-          a(href: contact_href, class: contact_link_class) do
+          a(href: new_contact_request_path, class: contact_link_class) do
             "please contact us by email"
           end
           plain(".")
@@ -228,7 +228,10 @@ class Views::Pages::Policies < Views::Base
         "Terms of Use & Privacy Policy"
       end
       p(class: "text-sm text-muted-foreground") do
-        "Last updated: July 17, 2025"
+        "Last updated: December 27, 2026"
+      end
+      p(class: "text-sm text-balance") do
+        "smaller world, operated by 1001446365 Ontario Inc., Ontario, Canada"
       end
     end
   end
@@ -303,15 +306,5 @@ class Views::Pages::Policies < Views::Base
   sig { returns(String) }
   def contact_link_class
     "font-medium text-primary underline-offset-4 hover:underline"
-  end
-
-  sig { returns(String) }
-  def contact_href
-    encoded_subject = ERB::Util.url_encode("Terms of Use & Privacy Policy")
-    email_address = ActionMailer::Base.email_address_with_name(
-      SmallerWorld.application.contact_email_address,
-      "smaller world team",
-    )
-    "mailto:#{email_address}?subject=#{encoded_subject}"
   end
 end

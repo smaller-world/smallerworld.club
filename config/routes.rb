@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   # == Pages
   scope controller: :pages do
     root action: :landing
+    get :about
     get :policies
   end
 
