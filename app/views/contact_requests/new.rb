@@ -30,6 +30,11 @@ class Views::ContactRequests::New < Views::Base
             card.content do
               contact_request_form
             end
+            card.footer do
+              span(class: "mx-auto text-muted-foreground text-xs") do
+                "team [at] smallerworld.club"
+              end
+            end
           end
         end
       end

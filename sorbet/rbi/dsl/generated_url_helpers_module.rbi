@@ -178,6 +178,9 @@ module GeneratedUrlHelpersModule
   def post_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def privacy_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def pwa_manifest_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -305,6 +308,9 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def switch_admin_user_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def terms_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def test_device_push_token_url(*args); end

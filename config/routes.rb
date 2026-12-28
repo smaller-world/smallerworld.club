@@ -32,6 +32,8 @@ Rails.application.routes.draw do
     get :about
     get :policies
   end
+  get "/privacy" => redirect("/policies", status: 302)
+  get "/terms" => redirect("/policies", status: 302)
 
   # == Authentication
   resource :session, only: [ :new, :destroy ]

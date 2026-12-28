@@ -178,6 +178,9 @@ module GeneratedPathHelpersModule
   def post_type_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def privacy_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def pwa_manifest_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -305,6 +308,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def switch_admin_user_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def terms_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def test_device_push_token_path(*args); end
