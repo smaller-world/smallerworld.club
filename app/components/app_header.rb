@@ -137,17 +137,24 @@ class Components::AppHeader < Components::Base
   def general_items
     items = T.let([], T::Array[MenuItem])
     unless hotwire_native_app?
-      items << MenuItem.new do |content|
-        content.link_item_to(root_path) do
-          image_tag("logo.png", class: "size-4")
-          span { "about smaller world" }
+      unless current_page?(root_path)
+        items << MenuItem.new do |content|
+          content.link_item_to(root_path) do
+            "homepage"
+          end
+        end
+      end
+      unless current_page?(about_path)
+        items << MenuItem.new do |content|
+          content.link_item_to(about_path) do
+            "about"
+          end
         end
       end
     end
     items << MenuItem.new do |content|
       content.link_item_to(new_contact_request_path) do
-        Icon("huge/mail-01")
-        span { "contact us" }
+        "contact us"
       end
     end
     items

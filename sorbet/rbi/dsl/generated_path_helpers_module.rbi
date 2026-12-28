@@ -10,6 +10,9 @@ module GeneratedPathHelpersModule
   include ::ActionDispatch::Routing::PolymorphicRoutes
 
   sig { params(args: T.untyped).returns(String) }
+  def about_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def accept_world_key_grant_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
