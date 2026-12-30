@@ -120,7 +120,7 @@ gem "lexxy", "~> 1.0.4"
 gem "countries", "~> 8.1"
 
 # Implement permissions with Action Policy
-gem "action_policy", "~> 0.7.6"
+gem "action_policy", "~> 0.7.9"
 
 # Render QR codes
 gem "rqrcode", "~> 3.2"
