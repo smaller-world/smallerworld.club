@@ -230,9 +230,9 @@ class User < ApplicationRecord
   end
   def notifications_received_since_app_last_visited
     if (visited_at = app_last_visited_at)
-      received_notifications.where("created_at > ?", visited_at)
+      received_notifications.active.where("created_at > ?", visited_at)
     else
-      received_notifications
+      received_notifications.active
     end
   end
 

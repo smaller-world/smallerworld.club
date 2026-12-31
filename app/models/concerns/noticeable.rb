@@ -9,14 +9,22 @@ module Noticeable
   abstract!
   requires_ancestor { ActiveRecord::Base }
 
-  # == Type Aliases ==
-
   included do
     T.bind(self, T.class_of(ActiveRecord::Base))
 
     # == Associations ==
 
-    has_many :notifications, as: :noticeable, dependent: :destroy
+    has_many :notifications, as: :noticeable, dependent: (name == "Post" ? nil : :destroy)
+  end
+
+  sig { void }
+  def revoke_notifications!
+    Notification.revoke_all!(Notification.where(noticeable: self))
+  end
+
+  sig { params(recipient: User).void }
+  def revoke_notification_for!(recipient)
+    Notification.revoke_all!(Notification.where(noticeable: self, recipient:))
   end
 
   # == Interface ==

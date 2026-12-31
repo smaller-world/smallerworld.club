@@ -153,6 +153,8 @@ class Post < ApplicationRecord
   before_validation :filter_hidden_from_user_ids!, if: :hidden_from_user_ids?
   before_validation :filter_user_ids_to_notify!, if: :user_ids_to_notify?
   before_save :set_plain_body
+  after_update :revoke_inaccessible_notifications!, if: :audience_changed?
+  after_destroy :revoke_notifications!
   after_save :preserve_images_attachments_ordering, if: :images_attachments_changed?
   after_save_commit :create_notifications, if: [ :user_ids_to_notify?, :notification_selection_changed? ]
   broadcasts_world_items
@@ -185,12 +187,13 @@ class Post < ApplicationRecord
       .where(Report.arel_table[:reportable_id].eq(Post.arel_table[:id]))
     where.not(reported.arel.exists)
   }
-  scope :visible_to, ->(user) {
+  scope :visible_to, ->(user) { visible_to_recipient(user.id) }
+  scope :visible_to_recipient, ->(recipient_id) {
     recipient_posts = Post.with_recipient_keys
-      .where(world_keys: { recipient_id: user.id })
+      .where(WorldKey.arel_table[:recipient_id].eq(recipient_id))
       .select(:id)
 
-    where(world_id: user.owned_worlds.select(:id))
+    where(world_id: World.where(World.arel_table[:owner_id].eq(recipient_id)).select(:id))
       .or(where(id: recipient_posts).unreported)
   }
   scope :favorited, -> { where.not(favorited_at: nil) }
@@ -218,6 +221,12 @@ class Post < ApplicationRecord
   end
 
   # == Notifications ==
+
+  sig { void }
+  def revoke_inaccessible_notifications!
+    visible = Post.visible_to_recipient(Notification.arel_table[:recipient_id])
+    Notification.revoke_all!(notifications.where.not(noticeable_id: visible.select(:id)))
+  end
 
   sig { returns(User::PrivateRelation) }
   def type_subscribers
@@ -368,6 +377,12 @@ class Post < ApplicationRecord
 
   # == Callbacks ==
 
+  sig { returns(T::Boolean) }
+  def audience_changed?
+    saved_change_to_visible_to_key_type_ids? || saved_change_to_visible_to_user_ids? ||
+      saved_change_to_hidden_from_user_ids?
+  end
+
   sig { void }
   def set_user_ids_to_notify
     self.user_ids_to_notify = notify_by_default? ? subscribers.pluck(:id) : []
@@ -428,9 +443,13 @@ class Post < ApplicationRecord
   sig { void }
   def create_notifications
     Post.transaction do
+      # Lock keys before the post, matching the order used by historical preservation.
+      recipients = WorldKey.where(world_id:, recipient_id: user_ids_to_notify)
+        .order(:id).lock("FOR SHARE").pluck(:recipient_id)
+
       # Serialize notification creation for this post across overlapping saves.
       if (post = Post.lock.find_by(id:))
-        post.users_to_notify
+        post.users_to_notify.where(id: recipients)
           .where.not(id: post.notifications.select(:recipient_id))
           .find_each do |user|
             post.notifications.create!(

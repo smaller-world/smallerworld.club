@@ -97,6 +97,8 @@ class WorldKey < ApplicationRecord
   after_create_commit :create_notification_for_world_owner!
   after_create_commit :broadcast_world_keys_page_refresh
   after_update :update_visibility_on_posts, if: [ :preserve_historical_access?, :saved_change_to_type_id? ]
+  after_update :revoke_inaccessible_notifications, if: :saved_change_to_type_id?
+  after_destroy :revoke_inaccessible_notifications
 
   # == Scopes ==
 
@@ -263,6 +265,13 @@ class WorldKey < ApplicationRecord
   sig { void }
   def broadcast_world_keys_page_refresh
     broadcast_refresh_to(world!, :keys)
+  end
+
+  sig { void }
+  def revoke_inaccessible_notifications
+    inaccessible = Post.where(world_id:).where.not(id: Post.visible_to(recipient!).select(:id))
+    notifications = Notification.where(recipient_id:, noticeable_type: "Post", noticeable_id: inaccessible.select(:id))
+    Notification.revoke_all!(notifications)
   end
 
   sig { void }
